@@ -693,7 +693,7 @@
   "summary": "8 V65 decisions reproduced independently, 0 problems. Official pairs compared 3, register matches compared 234"
  },
  "zz-audit.five_results": {
-  "at": "2027-01-01T11:00:32.714771+00:00",
+  "at": "2027-01-01T11:05:29.756433+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2027-01-01T10:46:50.077457+00:00",
@@ -2642,7 +2642,7 @@
     "wins": 2
    }
   },
-  "seconds": 9.7,
+  "seconds": 6.6,
   "summary": "Official five · 3 wins from 9 verified, 1 pending, 2 skipped"
  },
  "zz-audit.ideas_check": {
@@ -3879,7 +3879,7 @@
   "summary": "live over earlier: Needs more unseen games: 20 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2027-01-01T11:00:22.933201+00:00",
+  "at": "2027-01-01T11:05:23.087612+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -3891,7 +3891,7 @@
    "verified": 102,
    "void": 3
   },
-  "seconds": 0.71,
+  "seconds": 0.69,
   "summary": "106 frozen picks checked, unchanged. V52 series (includes challenger days) won 2 of 19"
  },
  "zz-audit.trials": {
@@ -3930,9 +3930,12 @@
   "summary": "V66 shadow · 11 locks reviewed · 3 settled"
  },
  "zz-critic.review": {
-  "at": "2027-01-01T11:00:23.025722+00:00",
+  "at": "2027-01-01T11:05:23.010189+00:00",
   "metrics": {
-   "asked": [],
+   "asked": [
+    "zz-market.history",
+    "zz-news.search"
+   ],
    "cases": [
     {
      "day": "2026-12-28",
@@ -3982,9 +3985,20 @@
       "Assuming independent matches, the chance of at least one of these events (Millwall score 2 or more or 3 or more goals) is 66%."
      ],
      "track": "official"
+    },
+    {
+     "day": "2027-01-02",
+     "engine": "V65",
+     "kind": "preview",
+     "text": [
+      "All 5 lines miss if this happens in Wigan v Bradford — 3 or more goals (41%).",
+      "Assuming independent matches, the chance of at least one of these events (3 or more goals or 3 or more goals) is 63%.",
+      "The highest estimate for 3 or more goals in Wigan v Bradford is 42%, from the exact-score prices."
+     ],
+     "track": "official"
     }
    ],
-   "spread": 0.00761,
+   "spread": 0.01581,
    "views": [
     {
      "at": "2026-12-31T13:00:57.886271+00:00",
@@ -4004,11 +4018,30 @@
        }
       }
      }
+    },
+    {
+     "at": "2027-01-01T11:05:22.486811+00:00",
+     "day": "2027-01-02",
+     "locked": false,
+     "note": "shared evidence: compared, never averaged or counted as votes",
+     "set_sha256": "9695ff0f07b788b2c203a0cb1d685929e66b92906a3f2e086b437b4bc8895ce8",
+     "spread": null,
+     "track": "official",
+     "views": {
+      "zz-critic": {
+       "chance_no_line_hits": 0.91341,
+       "one_event_ends_all": {
+        "chance": 0.40965,
+        "event": "3 or more goals",
+        "match": "Wigan v Bradford"
+       }
+      }
+     }
     }
    ]
   },
-  "seconds": 0.66,
-  "summary": "1 set reviewed, no team has to stay scoreless on every line"
+  "seconds": 0.49,
+  "summary": "2 sets reviewed, no team has to stay scoreless on every line"
  },
  "zz-critic.v66": {
   "at": "2027-01-01T11:00:23.702203+00:00",
@@ -4057,7 +4090,7 @@
   "summary": "Checked 3 due matches: 0 finals stored, 0 void"
  },
  "zz-data.five_inputs": {
-  "at": "2027-01-01T11:02:24.506746+00:00",
+  "at": "2027-01-01T11:06:54.495640+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2027-01-01T10:46:50.077457+00:00",
@@ -4089,7 +4122,7 @@
       "match": "Wigan v Bradford",
       "next_retry": "2027-01-01T11:12:33.322875+00:00",
       "no_retry": null,
-      "price_minutes": 178,
+      "price_minutes": 183,
       "price_state": "READY",
       "prices": {
        "accepted": 8,
@@ -4097,92 +4130,92 @@
         {
          "bookmaker": "1xBet",
          "expires": "2027-01-01T12:30:33.306925+00:00",
-         "provider_minutes": 178.1,
+         "provider_minutes": 182.6,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:33.306925+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "Bet365",
          "expires": "2027-01-01T12:30:33.306925+00:00",
-         "provider_minutes": 178.1,
+         "provider_minutes": 182.6,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:33.306925+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "Betano",
          "expires": "2027-01-01T12:30:33.306925+00:00",
-         "provider_minutes": 178.1,
+         "provider_minutes": 182.6,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:33.306925+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "Betfair",
          "expires": "2027-01-01T12:30:33.306925+00:00",
-         "provider_minutes": 178.1,
+         "provider_minutes": 182.6,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:33.306925+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "BetVictor",
          "expires": "2027-01-01T12:30:33.306925+00:00",
-         "provider_minutes": 178.1,
+         "provider_minutes": 182.6,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:33.306925+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "Marathonbet",
          "expires": "2027-01-01T12:30:33.306925+00:00",
-         "provider_minutes": 178.1,
+         "provider_minutes": 182.6,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:33.306925+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "SBO",
          "expires": "2027-01-01T12:30:33.306925+00:00",
-         "provider_minutes": 178.1,
+         "provider_minutes": 182.6,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:33.306925+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "William Hill",
          "expires": "2027-01-01T12:30:33.306925+00:00",
-         "provider_minutes": 178.1,
+         "provider_minutes": 182.6,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:33.306925+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         }
        ],
-       "checked_at": "2027-01-01T11:02:22.409870+00:00",
+       "checked_at": "2027-01-01T11:06:52.378700+00:00",
        "expires": "2027-01-01T12:30:33.306925+00:00",
        "rejected": 0,
        "state": "READY",
        "stored": 8,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 2,
+      "receipt_minutes": 6,
       "state": "ready",
       "stored": 8,
       "text": "Wigan v Bradford: 8 of 8 price lists accepted, good until 23:30 Sydney time",
@@ -4196,7 +4229,7 @@
       "match": "Cagliari v Genoa",
       "next_retry": "2027-01-01T11:12:34.414422+00:00",
       "no_retry": null,
-      "price_minutes": 167,
+      "price_minutes": 171,
       "price_state": "READY",
       "prices": {
        "accepted": 9,
@@ -4204,102 +4237,102 @@
         {
          "bookmaker": "1xBet",
          "expires": "2027-01-01T12:30:34.396616+00:00",
-         "provider_minutes": 166.7,
+         "provider_minutes": 171.2,
          "provider_update": "2027-01-01T08:15:38+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:34.396616+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "Bet365",
          "expires": "2027-01-01T12:30:34.396616+00:00",
-         "provider_minutes": 166.7,
+         "provider_minutes": 171.2,
          "provider_update": "2027-01-01T08:15:38+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:34.396616+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "Betano",
          "expires": "2027-01-01T12:30:34.396616+00:00",
-         "provider_minutes": 166.7,
+         "provider_minutes": 171.2,
          "provider_update": "2027-01-01T08:15:38+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:34.396616+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "Betfair",
          "expires": "2027-01-01T12:30:34.396616+00:00",
-         "provider_minutes": 166.7,
+         "provider_minutes": 171.2,
          "provider_update": "2027-01-01T08:15:38+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:34.396616+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "BetVictor",
          "expires": "2027-01-01T12:30:34.396616+00:00",
-         "provider_minutes": 166.7,
+         "provider_minutes": 171.2,
          "provider_update": "2027-01-01T08:15:38+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:34.396616+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "Marathonbet",
          "expires": "2027-01-01T12:30:34.396616+00:00",
-         "provider_minutes": 166.7,
+         "provider_minutes": 171.2,
          "provider_update": "2027-01-01T08:15:38+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:34.396616+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "Pinnacle",
          "expires": "2027-01-01T12:30:34.396616+00:00",
-         "provider_minutes": 166.7,
+         "provider_minutes": 171.2,
          "provider_update": "2027-01-01T08:15:38+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:34.396616+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "SBO",
          "expires": "2027-01-01T12:30:34.396616+00:00",
-         "provider_minutes": 166.7,
+         "provider_minutes": 171.2,
          "provider_update": "2027-01-01T08:15:38+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:34.396616+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         },
         {
          "bookmaker": "William Hill",
          "expires": "2027-01-01T12:30:34.396616+00:00",
-         "provider_minutes": 166.7,
+         "provider_minutes": 171.2,
          "provider_update": "2027-01-01T08:15:38+00:00",
          "reason": null,
          "receipt": "2027-01-01T11:00:34.396616+00:00",
-         "receipt_minutes": 1.8,
+         "receipt_minutes": 6.3,
          "state": "READY"
         }
        ],
-       "checked_at": "2027-01-01T11:02:22.409870+00:00",
+       "checked_at": "2027-01-01T11:06:52.378700+00:00",
        "expires": "2027-01-01T12:30:34.396616+00:00",
        "rejected": 0,
        "state": "READY",
        "stored": 9,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 2,
+      "receipt_minutes": 6,
       "state": "ready",
       "stored": 9,
       "text": "Cagliari v Genoa: 9 of 9 price lists accepted, good until 23:30 Sydney time",
@@ -4316,7 +4349,7 @@
    "research_only": true,
    "slates": []
   },
-  "seconds": 2.09,
+  "seconds": 2.11,
   "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-02: saved, not locked, 2 of 2 matches have prices the lock accepts"
  },
  "zz-data.freshness": {
@@ -4365,19 +4398,21 @@
   "summary": "Live data 9 min old, 0 finals overdue, 3149 of 7500 requests used"
  },
  "zz-data.players": {
-  "at": "2027-01-01T10:50:28.798460+00:00",
+  "at": "2027-01-01T11:05:29.793705+00:00",
   "metrics": {
    "have": 144,
    "live_change": false,
-   "requests_today": 17,
+   "requests_today": 18,
    "stored_now": 1,
    "v66_collection": {
-    "state": "current"
+    "dates": 3,
+    "state": "collected",
+    "used": 40
    },
    "wanted": 145
   },
-  "seconds": 6.46,
-  "summary": "144 of 145 match records stored for 12 teams, 17 of 30 requests used today"
+  "seconds": 7.34,
+  "summary": "144 of 145 match records stored for 12 teams, 18 of 30 requests used today"
  },
  "zz-data.v66": {
   "at": "2027-01-01T11:00:30.759191+00:00",
@@ -4540,7 +4575,7 @@
   "summary": "8 matches followed, 246 stored price answers; moved most: Millwall v Wolves: home +5.5%"
  },
  "zz-market.v66": {
-  "at": "2027-01-01T11:00:39.966868+00:00",
+  "at": "2027-01-01T11:05:31.780190+00:00",
   "metrics": {
    "compared": 1,
    "live_change": false,
@@ -4552,11 +4587,11 @@
      "checks": {
       "INSUFFICIENT_BOOKMAKERS": 4,
       "MISSING": 56,
-      "PROVIDER_EXPIRED": 36,
-      "RECEIPT_EXPIRED": 22,
-      "eligible": 3
+      "PROVIDER_EXPIRED": 28,
+      "RECEIPT_EXPIRED": 20,
+      "eligible": 13
      },
-     "sha": "7ab22b3db6546a8ebab79b9d023909ee55d3fcad14eb4775a711bf669c52674b",
+     "sha": "6aa6febfd59d30c7e7397c4c2a1b53ef443a297d3f771cf13238126149662a1e",
      "state": "preview"
     },
     "2027-01-03": {
@@ -4573,11 +4608,11 @@
    "research_only": true,
    "state": "post-lock"
   },
-  "seconds": 5.43,
+  "seconds": 9.21,
   "summary": "V66 shadow · 2 price-assisted dates · 1 independent legs compared"
  },
  "zz-news.search": {
-  "at": "2027-01-01T11:00:31.147424+00:00",
+  "at": "2027-01-01T11:05:35.255766+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2027-01-01T10:46:50.077457+00:00",
@@ -4607,15 +4642,15 @@
    "retry_at": {
     "gemini": "2027-01-01T12:00:17.243289+00:00"
    },
-   "searched_now": 0,
-   "searches_today": 38,
+   "searched_now": 2,
+   "searches_today": 40,
    "services": {
     "gemini": "quota_or_rate_limit",
     "openai": "working"
    }
   },
-  "seconds": 8.89,
-  "summary": "12 matches followed, 3 reported absences with a source, 38 of 48 searches used today"
+  "seconds": 12.82,
+  "summary": "12 matches followed, 3 reported absences with a source, 40 of 48 searches used today"
  },
  "zz-news.v66": {
   "at": "2027-01-01T11:00:31.513874+00:00",
@@ -4642,7 +4677,7 @@
   "summary": "V66 shadow · 0 confirmed team sheets"
  },
  "zz-pairs.daily_pick": {
-  "at": "2027-01-01T10:50:22.422463+00:00",
+  "at": "2027-01-01T11:05:22.614015+00:00",
   "metrics": {
    "locked_days": 19,
    "next": {
@@ -4661,11 +4696,11 @@
    "today_locked": true,
    "trial": "awaiting tested fit"
   },
-  "seconds": 0.15,
+  "seconds": 0.19,
   "summary": "V52 challenger is locked; next: 780 pairs compared for 2027-01-02, best estimate 10.6%"
  },
  "zz-pairs.early_pick": {
-  "at": "2027-01-01T10:55:22.927249+00:00",
+  "at": "2027-01-01T11:05:23.321192+00:00",
   "metrics": {
    "days": {
     "2027-01-02": "named",
@@ -4673,11 +4708,11 @@
    },
    "on": true
   },
-  "seconds": 0.45,
+  "seconds": 0.64,
   "summary": "Pair a day ahead · 2027-01-02: Wigan v Bradford and Cagliari v Genoa named, the scores lock at midnight; 2027-01-03: Olympique Béja v Club Africain and US Biskra v Olympique Akbou named, the scores lock at midnight"
  },
  "zz-pairs.five_select": {
-  "at": "2027-01-01T11:02:28.193318+00:00",
+  "at": "2027-01-01T11:06:58.414198+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2027-01-01T10:46:50.077457+00:00",
@@ -4724,7 +4759,7 @@
    "unofficial_previews": [],
    "v63_from_day": "2026-12-24",
    "v63_preview": {
-    "as_of": "2027-01-01T11:02:22.420523+00:00",
+    "as_of": "2027-01-01T11:06:52.390023+00:00",
     "coverage": 0.08627194864851212,
     "day": "2027-01-02",
     "expires": "2027-01-01T12:30:33.306925+00:00",
@@ -4892,7 +4927,7 @@
    "v63_started": "2026-12-23T03:18:19.850548+00:00",
    "v65_from_day": "2026-12-29",
    "v65_preview": {
-    "as_of": "2027-01-01T11:02:22.420523+00:00",
+    "as_of": "2027-01-01T11:06:52.390023+00:00",
     "combination": {
      "fifth_line": {
       "changed": false,
@@ -5067,7 +5102,7 @@
     "started": "2026-12-22T10:38:14.217102+00:00"
    }
   },
-  "seconds": 5.75,
+  "seconds": 6.0,
   "summary": "V65 Exact Five Double · Decision recorded"
  },
  "zz-pairs.study": {
@@ -5258,7 +5293,7 @@
   "summary": "2 of 19 V52 pairs won (includes challenger days). Most common miss: Neither real score was on any line"
  },
  "zz-pairs.v66": {
-  "at": "2027-01-01T11:00:28.332854+00:00",
+  "at": "2027-01-01T11:05:36.000648+00:00",
   "metrics": {
    "fixtures": 2447,
    "invalid": {},
@@ -5266,10 +5301,12 @@
    "live_change": false,
    "research_only": true,
    "state": "scanned",
-   "written": []
+   "written": [
+    "2027-01-02-preview"
+   ]
   },
-  "seconds": 1.06,
-  "summary": "V66 shadow · 2447 fixtures checked · 0 updates · 0 dates need review"
+  "seconds": 6.19,
+  "summary": "V66 shadow · 2447 fixtures checked · 1 updates · 0 dates need review"
  },
  "zz-pairs.week_plan": {
   "at": "2027-01-01T10:40:18.431611+00:00",
@@ -6068,7 +6105,7 @@
   "summary": "26 matches followed (6 official, 0 unofficial, 3 most predictable, 10 of V65's favourites for the week, 7 other matches of the coming days); 3 updated"
  },
  "zz-scores.register": {
-  "at": "2027-01-01T10:55:23.065216+00:00",
+  "at": "2027-01-01T11:05:23.160901+00:00",
   "metrics": {
    "added": 0,
    "live_change": false,
@@ -6080,7 +6117,7 @@
    "waiting": 0,
    "without_v64": 0
   },
-  "seconds": 0.63,
+  "seconds": 0.69,
   "summary": "0 matches added to the register, 243 so far, 1 frozen matches seen too late"
  },
  "zz-scores.v66": {
