@@ -1,24 +1,6 @@
 {
  "closed": [
   {
-   "agent": "zz-data",
-   "attempts": 1,
-   "created_at": "2026-12-31T06:00:29.962663+00:00",
-   "finished_at": "2026-12-31T06:00:33.854497+00:00",
-   "from": "zz-data",
-   "id": 71197,
-   "key": "recovery:zz-data.fetch_finals:overdue finals",
-   "kind": "fetch_finals",
-   "not_before": "2026-12-31T06:00:29.962663+00:00",
-   "payload": {
-    "matches": 1
-   },
-   "started_at": "2026-12-31T06:00:29.994456+00:00",
-   "status": "done",
-   "subject": "overdue finals",
-   "summary": "Checked 3 due matches: 0 finals stored, 0 void"
-  },
-  {
    "agent": "zz-audit",
    "attempts": 1,
    "created_at": "2026-12-31T06:00:33.745115+00:00",
@@ -1971,22 +1953,6 @@
    "summary": "Official five · 3 wins from 9 verified, 1 pending, 2 skipped"
   },
   {
-   "agent": "zz-data",
-   "attempts": 1,
-   "created_at": "2027-01-01T12:41:21.040678+00:00",
-   "finished_at": "2027-01-01T12:41:23.625291+00:00",
-   "from": "schedule",
-   "id": 83714,
-   "key": "schedule:zz-data.five_inputs",
-   "kind": "five_inputs",
-   "not_before": "2027-01-01T12:41:21.040678+00:00",
-   "payload": {},
-   "started_at": "2027-01-01T12:41:21.040751+00:00",
-   "status": "done",
-   "subject": null,
-   "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · 91 provisional pair(s) before final checks · named pair of 2027-01-02: saved, not locked, 2 of 2 matches have prices the lock accepts · unofficial pair of 2027-01-02: saved, not locked, 2 of 2 matches have prices the lock accepts"
-  },
-  {
    "agent": "zz-pairs",
    "attempts": 1,
    "created_at": "2027-01-01T12:41:51.029157+00:00",
@@ -3905,22 +3871,40 @@
    "status": "done",
    "subject": null,
    "summary": "V65 Exact Five Double · Five lines recorded. Claude checked both matches before the lock. Not confirmed: Wigan v Bradford: suspensions"
-  }
- ],
- "next": 83837,
- "open": [
+  },
   {
    "agent": "zz-audit",
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2027-01-01T13:00:22.109704+00:00",
+   "finished_at": "2027-01-01T13:00:44.955421+00:00",
    "from": "zz-pairs",
    "id": 83836,
    "key": "zz-pairs>zz-audit.five_results:Check official five for 2027-01-02",
    "kind": "five_results",
    "not_before": "2027-01-01T13:00:22.109704+00:00",
    "payload": {},
-   "status": "queued",
-   "subject": "Check official five for 2027-01-02"
+   "started_at": "2027-01-01T13:00:40.471320+00:00",
+   "status": "done",
+   "subject": "Check official five for 2027-01-02",
+   "summary": "Official five · 3 wins from 9 verified, 2 pending, 2 skipped"
+  },
+  {
+   "agent": "zz-audit",
+   "attempts": 1,
+   "created_at": "2027-01-01T13:00:40.468761+00:00",
+   "finished_at": "2027-01-01T13:00:48.974169+00:00",
+   "from": "schedule",
+   "id": 83837,
+   "key": "window:five_results",
+   "kind": "five_results",
+   "not_before": "2027-01-01T13:00:40.468761+00:00",
+   "payload": {},
+   "started_at": "2027-01-01T13:00:44.966568+00:00",
+   "status": "done",
+   "subject": null,
+   "summary": "Official five · 3 wins from 9 verified, 2 pending, 2 skipped"
   }
- ]
+ ],
+ "next": 83838,
+ "open": []
 }

@@ -1,12 +1,12 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 9114,
+   "completed": 9116,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-01T12:59:28.853844+00:00",
-   "last_result": "3 of 23 daily doubles won, 2.23 expected. Most common miss: neither real score was on any line (9 of 20)",
-   "last_success": "2027-01-01T12:59:28.853844+00:00",
+   "last_heartbeat": "2027-01-01T13:00:48.974169+00:00",
+   "last_result": "Official five · 3 wins from 9 verified, 2 pending, 2 skipped",
+   "last_success": "2027-01-01T13:00:48.974169+00:00",
    "learning": {
     "anomalous": false,
     "at": "2027-01-01T12:59:28.408776+00:00",
@@ -1035,18 +1035,6 @@
    "subject": "Al Kholood v Al-Hazm",
    "text": "Unofficial pair of 2027-01-01 not locked yet. Al Kholood v Al-Hazm: prices are 4 h 52 min old, close to the 6-hour limit. 8 of 8 price lists accepted, good until 01:07 Sydney time"
   },
-  "zz-data.five_inputs|named_ready|Al Nasr v Fanja": {
-   "code": "named_ready",
-   "first_seen": "2026-12-25T12:53:32.395174+00:00",
-   "last_seen": "2026-12-25T12:59:32.498986+00:00",
-   "level": "warn",
-   "owner": "zz-data",
-   "resolved_at": "2026-12-25T13:00:33.966368+00:00",
-   "source": "zz-data.five_inputs",
-   "status": "resolved",
-   "subject": "Al Nasr v Fanja",
-   "text": "Named pair of 2026-12-26 not locked yet. Al Nasr v Fanja: prices are 4 h 36 min old, close to the 6-hour limit. 6 of 6 price lists accepted, good until 01:18 Sydney time"
-  },
   "zz-data.five_inputs|named_ready|Al-Ittihad FC v Al Taawon": {
    "code": "named_ready",
    "first_seen": "2026-12-31T12:37:31.712519+00:00",
@@ -1128,18 +1116,6 @@
    "status": "resolved",
    "subject": "Fulham v Arsenal",
    "text": "Named pair of 2026-12-31 not locked yet. Fulham v Arsenal: prices are 4 h 54 min old, close to the 6-hour limit. 9 of 9 price lists accepted, good until 01:05 Sydney time"
-  },
-  "zz-data.five_inputs|named_ready|Kawkab Marrakech v FUS Rabat": {
-   "code": "named_ready",
-   "first_seen": "2026-12-25T12:50:37.484058+00:00",
-   "last_seen": "2026-12-25T12:59:32.498986+00:00",
-   "level": "warn",
-   "owner": "zz-data",
-   "resolved_at": "2026-12-25T13:00:33.966368+00:00",
-   "source": "zz-data.five_inputs",
-   "status": "resolved",
-   "subject": "Kawkab Marrakech v FUS Rabat",
-   "text": "Named pair of 2026-12-26 not locked yet. Kawkab Marrakech v FUS Rabat: prices are 4 h 39 min old, close to the 6-hour limit. 7 of 7 price lists accepted, good until 01:18 Sydney time"
   },
   "zz-data.five_inputs|named_ready|Leeds v Everton": {
    "code": "named_ready",
@@ -1592,15 +1568,6 @@
   }
  },
  "messages": [
-  {
-   "about": "match research 2026-12-31 23",
-   "answer": "75 match reports checked, 683 recent scores compared with verified finals, 0 wrong",
-   "at": "2026-12-31T23:00:26.653835+00:00",
-   "from": "zz-scores",
-   "outcome": "done",
-   "task": "matches_check",
-   "to": "zz-audit"
-  },
   {
    "about": "unusual evidence age",
    "answer": "3732 of 3732 key files readable",
@@ -2131,6 +2098,15 @@
    "outcome": "done",
    "task": "v66",
    "to": "zz-pairs"
+  },
+  {
+   "about": "Check official five for 2027-01-02",
+   "answer": "Official five · 3 wins from 9 verified, 2 pending, 2 skipped",
+   "at": "2027-01-01T13:00:44.955421+00:00",
+   "from": "zz-pairs",
+   "outcome": "done",
+   "task": "five_results",
+   "to": "zz-audit"
   }
  ],
  "orchestrator": {
