@@ -43,17 +43,17 @@ def main(root="data"):
         return sorted(rows, key=lambda m: rank.get(m.get("leagueId"), 99))
 
     now = client.now()
-    played, coming = matches(now - timedelta(days=2)), matches(now + timedelta(days=1))
-    if played:
-        event = {"eventid": played[0]["id"]}
-        for path in ("/football-get-hometeam-lineup", "/football-get-match-all-stats", "/football-get-match-detail"):
-            ask(FREE, path, event)
-    if coming:
-        event = {"eventid": coming[0]["id"]}
-        ask(FREE, "/football-event-odds", {**event, "countrycode": "GB"})
-        ask(FREE, "/football-get-hometeam-lineup", event)
-    ask(TIPS, "/api/v2/list-markets", first=True)
-    ask(TIPS, "/api/v2/predictions", {"market": "classic", "iso_date": (now + timedelta(days=1)).date().isoformat()})
+    squad = ask(FREE, "/football-get-list-player", {"teamid": "36"}, keep=False) or {}
+    out[-1]["squad"] = squad.get("response")
+    day = ask(FREE, "/football-get-matches-by-date", {"date": "20270102"}, keep=False) or {}
+    rows = (day.get("response") or {}).get("matches") or []
+    arsenal = next((m for m in rows if "Arsenal" in str(m.get("home"))), None)
+    out[-1]["match"] = arsenal
+    if arsenal:
+        ask(FREE, "/football-event-odds", {"eventid": arsenal["id"], "countrycode": "GB"})
+        ask(FREE, "/football-get-match-detail", {"eventid": arsenal["id"]})
+    stats = ask(FREE, "/football-get-match-all-stats", {"eventid": "4739248"}, keep=False) or {}
+    out[-1]["stats"] = [[x.get("competitorId"), x.get("name"), x.get("value")] for x in (stats.get("response") or {}).get("stats") or []]
     R.write(Path(root)/R.DIR/"look.json", {"at": now.isoformat(), "answers": out})
     for row in out:
         print(row["path"], row.get("status"), row.get("not_asked") or "")
