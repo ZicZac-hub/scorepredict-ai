@@ -1,7 +1,7 @@
 {
   "comparison_diagnostics": {
     "excluded_mismatched_evidence_pairs": 189,
-    "matched_market_time_controls": 721,
+    "matched_market_time_controls": 761,
     "policy": "Only compare v8 versus v9/v10 when input_digest and original evidence match; use preserved v8_control for a later market snapshot."
   },
   "evidence": "genuinely_frozen_pre_kickoff_only",
@@ -565,98 +565,98 @@
     },
     "days_evaluated": 13,
     "days_saved": [],
-    "near_research_available": 18,
+    "near_research_available": 19,
     "v14_robust_days_saved": []
   },
   "limitations": "Exact scores remain low probability. Retrospective replay and a market-disabled v8 fallback are not counted as verified v9/v10 results. Pending matches are not losses.",
   "models": {
     "v10": {
-      "exact_score_hits": 48,
-      "exact_score_rate": 0.10434782608695652,
-      "frozen_fixtures": 524,
-      "mean_expected_exact_hits": 67.4909136206075,
-      "mean_outcome_brier": 0.6145551119938745,
-      "mean_score_log_loss": 3.118117293831253,
-      "pending_fixtures": 64,
-      "top3_hit_rate": 0.30434782608695654,
-      "verified_fixtures": 460
+      "exact_score_hits": 51,
+      "exact_score_rate": 0.10625,
+      "frozen_fixtures": 528,
+      "mean_expected_exact_hits": 70.37555058231938,
+      "mean_outcome_brier": 0.6122436371385352,
+      "mean_score_log_loss": 3.1106608124328137,
+      "pending_fixtures": 48,
+      "top3_hit_rate": 0.30416666666666664,
+      "verified_fixtures": 480
     },
     "v12": {
-      "exact_score_hits": 72,
-      "exact_score_rate": 0.12521739130434784,
-      "frozen_fixtures": 782,
-      "mean_expected_exact_hits": 65.53726440209192,
-      "mean_outcome_brier": 0.6343605371455616,
-      "mean_score_log_loss": 3.0949636908548794,
-      "pending_fixtures": 207,
-      "top3_hit_rate": 0.2956521739130435,
-      "verified_fixtures": 575
+      "exact_score_hits": 76,
+      "exact_score_rate": 0.12773109243697478,
+      "frozen_fixtures": 783,
+      "mean_expected_exact_hits": 68.03918439780065,
+      "mean_outcome_brier": 0.6312580579521548,
+      "mean_score_log_loss": 3.08611721592489,
+      "pending_fixtures": 188,
+      "top3_hit_rate": 0.30084033613445377,
+      "verified_fixtures": 595
     },
     "v13": {
-      "exact_score_hits": 75,
-      "exact_score_rate": 0.13043478260869565,
-      "frozen_fixtures": 782,
-      "mean_expected_exact_hits": 64.77907656430833,
-      "mean_outcome_brier": 0.6343548171754965,
-      "mean_score_log_loss": 3.096057157099059,
-      "pending_fixtures": 207,
-      "top3_hit_rate": 0.2956521739130435,
-      "verified_fixtures": 575
+      "exact_score_hits": 80,
+      "exact_score_rate": 0.13445378151260504,
+      "frozen_fixtures": 783,
+      "mean_expected_exact_hits": 67.17529863526578,
+      "mean_outcome_brier": 0.6311304064652886,
+      "mean_score_log_loss": 3.087058015424578,
+      "pending_fixtures": 188,
+      "top3_hit_rate": 0.29747899159663865,
+      "verified_fixtures": 595
     },
     "v8": {
-      "exact_score_hits": 70,
-      "exact_score_rate": 0.12048192771084337,
-      "frozen_fixtures": 788,
-      "mean_expected_exact_hits": 65.18472430152258,
-      "mean_outcome_brier": 0.6354249989068739,
-      "mean_score_log_loss": 3.096930695402709,
-      "pending_fixtures": 207,
-      "top3_hit_rate": 0.29259896729776247,
-      "verified_fixtures": 581
+      "exact_score_hits": 75,
+      "exact_score_rate": 0.12479201331114809,
+      "frozen_fixtures": 789,
+      "mean_expected_exact_hits": 67.56939970618878,
+      "mean_outcome_brier": 0.6321943175129877,
+      "mean_score_log_loss": 3.087871170941203,
+      "pending_fixtures": 188,
+      "top3_hit_rate": 0.2978369384359401,
+      "verified_fixtures": 601
     },
     "v8_near": {
-      "exact_score_hits": 65,
-      "exact_score_rate": 0.12845849802371542,
-      "frozen_fixtures": 573,
-      "mean_expected_exact_hits": 56.96429255887293,
-      "mean_outcome_brier": 0.6331971955264457,
-      "mean_score_log_loss": 3.0903030435296723,
-      "pending_fixtures": 67,
-      "top3_hit_rate": 0.3102766798418972,
-      "verified_fixtures": 506
+      "exact_score_hits": 68,
+      "exact_score_rate": 0.12927756653992395,
+      "frozen_fixtures": 574,
+      "mean_expected_exact_hits": 59.345754383484824,
+      "mean_outcome_brier": 0.6304207084796097,
+      "mean_score_log_loss": 3.0817894474159315,
+      "pending_fixtures": 48,
+      "top3_hit_rate": 0.31749049429657794,
+      "verified_fixtures": 526
     },
     "v9": {
-      "exact_score_hits": 65,
-      "exact_score_rate": 0.1406926406926407,
-      "frozen_fixtures": 526,
-      "mean_expected_exact_hits": 53.352825777820485,
-      "mean_outcome_brier": 0.6144798580834356,
-      "mean_score_log_loss": 3.069622151210394,
-      "pending_fixtures": 64,
-      "top3_hit_rate": 0.31385281385281383,
-      "verified_fixtures": 462
+      "exact_score_hits": 68,
+      "exact_score_rate": 0.14107883817427386,
+      "frozen_fixtures": 530,
+      "mean_expected_exact_hits": 55.72947515570885,
+      "mean_outcome_brier": 0.6121360004175044,
+      "mean_score_log_loss": 3.060972843888474,
+      "pending_fixtures": 48,
+      "top3_hit_rate": 0.31742738589211617,
+      "verified_fixtures": 482
     }
   },
   "paired_original_v8_vs_near_v8": {
     "fresh_research_only_exact_hits": 6,
     "insufficient_to_claim_improvement": false,
-    "original_only_exact_hits": 5,
+    "original_only_exact_hits": 7,
     "purpose": "Observe the effect of newer verified pre-match information; NOT an equal-information model comparison.",
-    "same_fixture_verified": 505
+    "same_fixture_verified": 525
   },
   "paired_v8_v10": {
     "insufficient_to_claim_improvement": false,
-    "v10_only_hits": 15,
-    "v8_only_hits": 25,
-    "verified_same_fixture_count": 365
+    "v10_only_hits": 16,
+    "v8_only_hits": 26,
+    "verified_same_fixture_count": 385
   },
   "paired_v8_v12": {
     "insufficient_to_claim_improvement": false,
     "same_evidence_required": true,
     "v12_is_shadow_only": true,
     "v12_only_hits": 6,
-    "v8_only_hits": 6,
-    "verified_same_fixture_count": 416
+    "v8_only_hits": 7,
+    "verified_same_fixture_count": 436
   },
   "paired_v8_v13": {
     "insufficient_to_claim_improvement": false,
@@ -664,13 +664,13 @@
     "v13_is_shadow_only": true,
     "v13_only_hits": 4,
     "v8_only_hits": 1,
-    "verified_same_fixture_count": 416
+    "verified_same_fixture_count": 436
   },
   "paired_v8_v9": {
     "insufficient_to_claim_improvement": false,
     "v8_only_hits": 7,
     "v9_only_hits": 12,
-    "verified_same_fixture_count": 368
+    "verified_same_fixture_count": 388
   },
   "promotion_gate": "Never promote v9/v10/v12/v13/v14 as more accurate without sufficient same-evidence prospective results, calibration and uncertainty checks.",
   "v14_independently_selected_five_doubles": {

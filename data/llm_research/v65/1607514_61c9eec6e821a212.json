@@ -1,0 +1,617 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Club Africain",
+  "away_team_id": "988",
+  "baseline_predicted_score": null,
+  "baseline_probabilities": null,
+  "bound_to": {
+    "as_of": "2027-01-01T21:46:08.807554+00:00",
+    "day": "2027-01-03",
+    "engine": "V65",
+    "kind": "official preview",
+    "sha256": "8a17901b2576de1e26f412a7cbfa12214fba71748dfe88d656b0ee0b39770e8b"
+  },
+  "captured_at_utc": "2027-01-01T22:06:59.204532+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "away",
+    "outcome_probabilities": {
+      "away": 0.4824,
+      "draw": 0.2832,
+      "home": 0.2344
+    },
+    "provider_count": 5,
+    "suggested_score": [
+      0,
+      1
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1607514",
+  "home_team": "Olympique B\u00e9ja",
+  "home_team_id": "10625",
+  "input_digest": "61c9eec6e821a2125c67935dbf835e4d5d014a2a3dfe21afe65da91d6dd68129",
+  "kickoff_utc": "2027-01-02T13:00:00Z",
+  "models": {
+    "claude": "claude-sonnet-5-6",
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 5,
+  "requests": {
+    "claude": {
+      "accepted": true,
+      "asked_at": "2027-01-01T22:06:51.170382+00:00",
+      "dollars": 0.0119,
+      "input_tokens": 2961,
+      "latency_ms": 4710,
+      "model": "claude-sonnet-5-6",
+      "output_tokens": 598,
+      "stop_reason": "end_turn"
+    },
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2027-01-01T22:06:57.922117+00:00",
+      "latency_ms": 1282,
+      "model": "command-r7b-12-2024"
+    },
+    "deepseek": {
+      "accepted": false,
+      "asked_at": "2027-01-01T22:06:56.872057+00:00",
+      "latency_ms": 338,
+      "model": "deepseek-flash",
+      "reason": "invalid_or_expired_key"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2027-01-01T22:06:55.880422+00:00",
+      "latency_ms": 813,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "grok": {
+      "accepted": false,
+      "asked_at": "2027-01-01T22:06:56.693385+00:00",
+      "latency_ms": 178,
+      "model": "grok-4.3",
+      "reason": "invalid_or_expired_key"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2027-01-01T22:06:57.471567+00:00",
+      "latency_ms": 451,
+      "model": "openai/gpt-oss-20b"
+    },
+    "mistral": {
+      "accepted": false,
+      "asked_at": "2027-01-01T22:06:57.210879+00:00",
+      "latency_ms": 260,
+      "model": "mistral-small-latest",
+      "reason": "billing_required"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2027-01-01T22:06:47.872318+00:00",
+      "latency_ms": 3298,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2027-01-01T22:06:47.871279+00:00",
+  "research_history": [],
+  "research_history_digest": "61c9eec6e821a2125c67935dbf835e4d5d014a2a3dfe21afe65da91d6dd68129",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "stored match facts of this project"
+  ],
+  "research_league_evidence_digest": null,
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "absences": "no injury list for this competition",
+    "ai_prompt_format": "compact_v3",
+    "away_results": {
+      "all": {
+        "both_scored": 16,
+        "clean_sheets": 34,
+        "conceded": 0.5,
+        "drawn": 17,
+        "lost": 7,
+        "matches": 54,
+        "no_goal": 12,
+        "over_2_5": 13,
+        "scored": 1.24,
+        "won": 30
+      },
+      "last_10": {
+        "both_scored": 3,
+        "clean_sheets": 5,
+        "conceded": 0.6,
+        "drawn": 3,
+        "lost": 3,
+        "matches": 10,
+        "no_goal": 4,
+        "over_2_5": 2,
+        "scored": 0.8,
+        "won": 4
+      },
+      "latest": [
+        {
+          "day": "2026-12-27",
+          "fixture_id": "1607501",
+          "home": true,
+          "score": "2-1"
+        },
+        {
+          "day": "2026-12-23",
+          "fixture_id": "1607491",
+          "home": false,
+          "score": "0-1"
+        },
+        {
+          "day": "2026-12-19",
+          "fixture_id": "1647688",
+          "home": true,
+          "score": "0-1"
+        },
+        {
+          "day": "2026-12-12",
+          "fixture_id": "1607484",
+          "home": true,
+          "score": "2-0"
+        },
+        {
+          "day": "2026-12-09",
+          "fixture_id": "1607478",
+          "home": false,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-12-05",
+          "fixture_id": "1647679",
+          "home": true,
+          "score": "1-0"
+        }
+      ],
+      "usual_scores": [
+        [
+          "0-1",
+          8
+        ],
+        [
+          "0-0",
+          5
+        ],
+        [
+          "1-1",
+          4
+        ],
+        [
+          "1-0",
+          3
+        ],
+        [
+          "2-1",
+          2
+        ]
+      ],
+      "venue": {
+        "both_scored": 8,
+        "clean_sheets": 15,
+        "conceded": 0.54,
+        "drawn": 10,
+        "lost": 5,
+        "matches": 26,
+        "no_goal": 8,
+        "over_2_5": 5,
+        "scored": 0.92,
+        "won": 11
+      },
+      "venue_last_10": {
+        "both_scored": 5,
+        "clean_sheets": 4,
+        "conceded": 0.9,
+        "drawn": 5,
+        "lost": 3,
+        "matches": 10,
+        "no_goal": 3,
+        "over_2_5": 3,
+        "scored": 0.8,
+        "won": 2
+      }
+    },
+    "away_team": "Club Africain",
+    "bookmakers_home_draw_away_without_margin": [
+      {
+        "at": "2027-01-01T06:00:34.186301+00:00",
+        "bookmakers": 5,
+        "chances": [
+          0.133,
+          0.265,
+          0.602
+        ]
+      },
+      {
+        "at": "2027-01-01T21:15:42.600545+00:00",
+        "bookmakers": 7,
+        "chances": [
+          0.172,
+          0.286,
+          0.542
+        ]
+      }
+    ],
+    "confirmed_lineups": false,
+    "facts_made_at": "2027-01-01T21:40:01.620287+00:00",
+    "formations": null,
+    "home_results": {
+      "all": {
+        "both_scored": 18,
+        "clean_sheets": 10,
+        "conceded": 1.48,
+        "drawn": 12,
+        "lost": 24,
+        "matches": 44,
+        "no_goal": 21,
+        "over_2_5": 16,
+        "scored": 0.66,
+        "won": 8
+      },
+      "last_10": {
+        "both_scored": 9,
+        "clean_sheets": 1,
+        "conceded": 1.6,
+        "drawn": 5,
+        "lost": 5,
+        "matches": 10,
+        "no_goal": 1,
+        "over_2_5": 5,
+        "scored": 1.0,
+        "won": 0
+      },
+      "latest": [
+        {
+          "day": "2026-12-27",
+          "fixture_id": "1607504",
+          "home": false,
+          "score": "2-1"
+        },
+        {
+          "day": "2026-12-24",
+          "fixture_id": "1607497",
+          "home": true,
+          "score": "2-3"
+        },
+        {
+          "day": "2026-12-06",
+          "fixture_id": "1607488",
+          "home": true,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-11-29",
+          "fixture_id": "1607479",
+          "home": false,
+          "score": "2-1"
+        },
+        {
+          "day": "2026-11-20",
+          "fixture_id": "1607472",
+          "home": true,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-10-23",
+          "fixture_id": "1607464",
+          "home": false,
+          "score": "0-0"
+        }
+      ],
+      "usual_scores": [
+        [
+          "1-0",
+          4
+        ],
+        [
+          "1-1",
+          3
+        ],
+        [
+          "1-2",
+          3
+        ],
+        [
+          "0-0",
+          2
+        ],
+        [
+          "0-1",
+          2
+        ]
+      ],
+      "venue": {
+        "both_scored": 10,
+        "clean_sheets": 6,
+        "conceded": 1.43,
+        "drawn": 6,
+        "lost": 9,
+        "matches": 21,
+        "no_goal": 7,
+        "over_2_5": 10,
+        "scored": 0.9,
+        "won": 6
+      },
+      "venue_last_10": {
+        "both_scored": 8,
+        "clean_sheets": 1,
+        "conceded": 1.5,
+        "drawn": 3,
+        "lost": 4,
+        "matches": 10,
+        "no_goal": 1,
+        "over_2_5": 6,
+        "scored": 1.3,
+        "won": 3
+      }
+    },
+    "home_team": "Olympique B\u00e9ja",
+    "independent_sportmonks_xg": {
+      "status": "not_requested"
+    },
+    "kickoff_utc": "2027-01-02T13:00:00Z",
+    "league": "Ligue 1",
+    "meetings_seen_from_home": {
+      "home_side": {
+        "both_scored": 8,
+        "clean_sheets": 4,
+        "conceded": 1.3,
+        "drawn": 6,
+        "lost": 14,
+        "matches": 23,
+        "no_goal": 13,
+        "over_2_5": 5,
+        "scored": 0.57,
+        "won": 3
+      },
+      "latest": [
+        {
+          "at_this_ground": false,
+          "day": "2026-05-14",
+          "score": "1-1"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2025-11-23",
+          "score": "0-1"
+        },
+        {
+          "at_this_ground": false,
+          "day": "2025-02-23",
+          "score": "2-0"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2024-10-26",
+          "score": "1-1"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2024-01-03",
+          "score": "0-1"
+        },
+        {
+          "at_this_ground": false,
+          "day": "2023-10-22",
+          "score": "3-1"
+        }
+      ],
+      "matches": 23
+    },
+    "missing": [
+      "Injury list: our data provider has none for this competition.",
+      "Player minutes, shots and ratings: our data provider has none for this competition. Goals, starts and cards are counted from its match records instead.",
+      "Measured expected goals: our data provider has none for this competition.",
+      "Line-ups: not out yet. The app asks for them from 90 minutes before kick-off."
+    ],
+    "players_this_season": {
+      "away": {
+        "cards": [
+          [
+            "O. Bouguerra",
+            0,
+            1
+          ],
+          [
+            "S. Khan",
+            4,
+            0
+          ],
+          [
+            "A. Kante",
+            3,
+            0
+          ]
+        ],
+        "goals": 14,
+        "goals_named": 14,
+        "last_known": true,
+        "line_ups": 12,
+        "matches": 14,
+        "of": 15,
+        "players_started": 25,
+        "regulars": 7,
+        "scorers": [
+          [
+            "G. Zaalouni",
+            3,
+            0
+          ],
+          [
+            "H. Khadhraoui",
+            2,
+            0
+          ],
+          [
+            "S. Kadida",
+            2,
+            0
+          ],
+          [
+            "A. Kante",
+            1,
+            0
+          ]
+        ],
+        "sent_off_last": []
+      },
+      "home": {
+        "cards": [
+          [
+            "A. Sidibe",
+            5,
+            1
+          ],
+          [
+            "I. Ogoulola",
+            3,
+            1
+          ],
+          [
+            "F. Fadhli",
+            3,
+            0
+          ]
+        ],
+        "goals": 11,
+        "goals_named": 11,
+        "last_known": true,
+        "line_ups": 12,
+        "matches": 12,
+        "of": 13,
+        "players_started": 24,
+        "regulars": 8,
+        "scorers": [
+          [
+            "M. W. Djoumekou R.",
+            3,
+            0
+          ],
+          [
+            "M. H. Hadouchi",
+            2,
+            0
+          ],
+          [
+            "B. Hasni",
+            1,
+            0
+          ],
+          [
+            "F. Ben Hassine",
+            1,
+            0
+          ]
+        ],
+        "sent_off_last": [
+          "I. Ogoulola"
+        ]
+      }
+    },
+    "rest": {
+      "away_games_14d": 3,
+      "away_rest_days": 6.0,
+      "home_games_14d": 2,
+      "home_rest_days": 6.0
+    },
+    "statistical_forecast": "none is supplied, so that your answer stays independent"
+  },
+  "shared_evidence_sha256": "5a2c8984959bee0be0d7ecb68147c7fd5cc967d625bab98f84ad9922a7eebc1a",
+  "shared_prompt_sha256": "fef067232637c5e8c18a878a43ab9c5aa88804ff31f0c36f61110cd2dd682d2c",
+  "source_captured_at_utc": "2027-01-01T21:40:01.620287+00:00",
+  "source_forecast_id": null,
+  "source_model": "v65-evidence-1",
+  "verified_source_packet_sha256": null,
+  "votes": {
+    "claude": {
+      "away": 0.57,
+      "draw": 0.28,
+      "factors": [
+        "B\u00e9ja have no wins in their last 10 (5 draws, 5 losses), conceding 1.6 per game.",
+        "Club Africain concede 0.6 per game over their last 10 and 0.54 across the away-venue sample, but their last 10 away games show only 2 wins and 5 draws.",
+        "My judgement leans on that form and the latest market snapshot (about 17/29/54). No prior statistical forecast was supplied."
+      ],
+      "home": 0.15,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "Moderate to high. There are no separate 5- or 20-match windows (only last 10, all-match, venue and six latest results), and no injury list, confirmed lineups, formations, xG, shots, player minutes or ratings. These unkno"
+    },
+    "cohere": {
+      "away": 0.3,
+      "draw": 0.25,
+      "factors": [
+        "Home team has a slight edge in recent form",
+        "Away team has a strong away record",
+        "Both teams have a history of low-scoring matches"
+      ],
+      "home": 0.45,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "Medium"
+    },
+    "gemini": {
+      "away": 0.5,
+      "draw": 0.3,
+      "factors": [
+        "Club Africain's stronger overall defensive record and win rate relative to Olympique B\u00e9ja's struggles.",
+        "Olympique B\u00e9ja are winless in their last 10 matches, conceding an average of 1.6 goals.",
+        "Historical head-to-head encounters heavily favor Club Africain."
+      ],
+      "home": 0.2,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "Moderate uncertainty due to low-scoring tendencies and away venue dynamics."
+    },
+    "groqcloud": {
+      "away": 0.542,
+      "draw": 0.286,
+      "factors": [
+        "Home recent form poor (0 wins in last 10), Away recent form positive (4 wins in last 10)",
+        "Both teams have similar rest days (6) and similar goal\u2011scoring rates in last 10"
+      ],
+      "home": 0.172,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.5,
+      "draw": 0.3,
+      "factors": [
+        "Club Africain has a strong away record with a high win rate.",
+        "Olympique B\u00e9ja struggles defensively, conceding nearly 1.5 goals per match.",
+        "Recent form indicates an upward trend for Club Africain."
+      ],
+      "home": 0.2,
+      "score": [
+        1,
+        2
+      ],
+      "uncertainty": "Moderate"
+    }
+  }
+}
