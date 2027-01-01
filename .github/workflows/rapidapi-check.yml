@@ -1,0 +1,52 @@
+name: RapidAPI subscriptions
+
+# Looks which RapidAPI football APIs the key is subscribed to, and how much of each plan is left. It never subscribes and stops
+# before a plan's included requests are used up (rapidapi_client.py). Writes only data/rapidapi.
+on:
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: Also ask each subscribed API its sample questions (uses a few included requests)
+        type: boolean
+        default: false
+  push:
+    branches: ['rapidapi-*']
+    paths: ['data/rapidapi/catalogue.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rapidapi-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*.py
+            /data/rapidapi/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'requests>=2.31,<3'
+      - name: Ask RapidAPI
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          SAMPLES: ${{ (github.event_name == 'push' || inputs.samples) && '--samples' || '' }}
+        run: python rapidapi_probe.py $SAMPLES
+      - name: Keep the answer
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/rapidapi/subscriptions.json data/rapidapi/usage.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m 'data: RapidAPI subscriptions [skip ci]'
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep $i; done
+          exit 1
