@@ -24,7 +24,18 @@
   {
    "host": "free-api-live-football-data.p.rapidapi.com",
    "name": "Free API Live Football Data",
-   "upstream": "FotMob"
+   "upstream": "FotMob",
+   "samples": [
+    {
+     "path": "/football-get-matches-by-date",
+     "params": {
+      "date": "{today_plain}"
+     }
+    },
+    {
+     "path": "/football-get-all-leagues"
+    }
+   ]
   },
   {
    "host": "free-football-api-data.p.rapidapi.com",
@@ -109,7 +120,16 @@
   {
    "host": "flashscore-api1.p.rapidapi.com",
    "name": "FlashScore API",
-   "upstream": "Flashscore"
+   "upstream": "Flashscore",
+   "samples": [
+    {
+     "path": "/api/flashscore/v2/matches/list",
+     "params": {
+      "sport_id": "1",
+      "day": "0"
+     }
+    }
+   ]
   },
   {
    "host": "flash-live.p.rapidapi.com",
@@ -129,7 +149,22 @@
   {
    "host": "football597.p.rapidapi.com",
    "name": "Football data from ten sources",
-   "upstream": "several"
+   "upstream": "several",
+   "samples": [
+    {
+     "path": "/api/espn/scoreboard",
+     "params": {
+      "league": "ENG-Premier League"
+     }
+    },
+    {
+     "path": "/api/understat/teams/match_stats",
+     "params": {
+      "league": "ENG-Premier League",
+      "season": "2026-27"
+     }
+    }
+   ]
   },
   {
    "host": "football-data1.p.rapidapi.com",
@@ -244,7 +279,12 @@
   {
    "host": "premier-league18.p.rapidapi.com",
    "name": "Premier League 18",
-   "upstream": "unknown"
+   "upstream": "unknown",
+   "samples": [
+    {
+     "path": "/matches/today"
+    }
+   ]
   },
   {
    "host": "heisenbug-premier-league-live-scores-v1.p.rapidapi.com",
@@ -254,7 +294,16 @@
   {
    "host": "soccer-api-football-live-scores-stats-odds-predictions.p.rapidapi.com",
    "name": "Soccer API",
-   "upstream": "SportsAPI365"
+   "upstream": "SportsAPI365",
+   "samples": [
+    {
+     "path": "/msdata/v1/football/fixtures/today",
+     "params": {
+      "page": "1",
+      "limit": "10"
+     }
+    }
+   ]
   },
   {
    "host": "soccer-app4.p.rapidapi.com",
@@ -379,7 +428,12 @@
   {
    "host": "odds-feed.p.rapidapi.com",
    "name": "Odds Feed",
-   "upstream": "odds-feed"
+   "upstream": "odds-feed",
+   "samples": [
+    {
+     "path": "/api/v1/sports"
+    }
+   ]
   },
   {
    "host": "sport-odds1.p.rapidapi.com",

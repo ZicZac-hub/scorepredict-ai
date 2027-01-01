@@ -130,7 +130,8 @@ class Rapid:
             return "a host that is not in the catalogue"
         row, now = self.usage["hosts"].get(host) or {}, self.now()
         until = row.get("closed_until")
-        if until and now < utc(until):
+        # A subscription can be made at any moment, so a look for one is not held back by an earlier "not subscribed".
+        if until and now < utc(until) and not (ask_plan and row.get("last_state") in ("not subscribed", "no such API", "key refused")):
             return "closed until " + until
         for name, a in (row.get("allowances") or {}).items():
             if a.get("resets_at") and now >= utc(a["resets_at"]):
