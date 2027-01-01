@@ -60,7 +60,7 @@ AGENTS = {
     "independent-auditor": (21, "Independent auditor", STATISTICS, 10, "works every forecast out again with separate code", "nothing: it raises an alarm"),
     "continuous-research": (24, "Continuous research", STATISTICS, 60, "turns the running record into questions for the next study", "nothing until a person reviews an idea"),
     "data-integrity": (25, "Data integrity", PROGRAM, 30, "seals, duplicates, identities, times and leaks in every saved record, and the state of the database copy", "nothing: it raises an alarm"),
-    "claude-helper": (26, "Claude helper", OUTSIDE, 4, "asks Claude for line-ups, absences and prices that API-Football does not have yet, and compares its finds with API-Football later", "nothing: it has its own unofficial pick and its own record"),
+    "claude-helper": (26, "Claude helper", OUTSIDE, 4, "asks Claude for line-ups, absences and prices that API-Football does not have yet, then RapidAPI for what is still open, and compares its finds with API-Football later", "nothing: it has its own unofficial pick and its own record"),
     "system-health": (22, "System health", WATCH, 10, "late or failing workers, missed moments, allowances, messages", "nothing: it raises an alarm"),
 }
 
@@ -503,7 +503,7 @@ def claude_helper(w):
         if pick.get("state") == "made":
             found.append(f"{day}: unofficial pick {' and '.join(S.named(f) for f in pick['fixtures'])}, five lines {pick['coverage']:.1%}, {pick['web_matches_in_the_pair']} of its matches with web prices")
     return result(f"Claude: {got['service']}. {'; '.join(got['words']) or 'nothing is due'}. {r['prices']['compared']} of {U.NEEDED} price comparisons, unofficial", findings=found, missing=[] if got["service"] == "ready" else [f"Claude: {got['service']}"], sources=["web pages that Claude opened, each named in its answer", "API-Football for the comparison"], problems=got["faults"],
-                  matches=len(found), evidence={k: got[k] for k in ("service", "words", "spent_today", "record")}, after=U.next_look(w.root, w.now, days), requests=got["requests"], dollars=round(got["dollars"], 5), advice=[NO_CREDIT] if got["service"] == "billing problem" else ["the owner can now judge whether Claude may be a backup for prices"] if r["prices"]["ready_for_the_owner"] else [])
+                  matches=len(found), evidence={k: got[k] for k in ("service", "words", "spent_today", "record", "last_option")}, after=U.next_look(w.root, w.now, days), requests=got["requests"], dollars=round(got["dollars"], 5), advice=[NO_CREDIT] if got["service"] == "billing problem" else ["the owner can now judge whether Claude may be a backup for prices"] if r["prices"]["ready_for_the_owner"] else [])
 
 
 def outside_ai(w):

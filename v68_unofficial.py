@@ -6,6 +6,7 @@
   before every other question. A lock waits for it, half an hour at most, so this question may also start while V68's lock is held for it.
 * **Absences** that are missing for any chosen match in the last three hours before the lock, or right after it.
 * **Line-ups** from 52 minutes before each kickoff, twice at most.
+* **The last option**: RapidAPI, for what is still open after everybody else (``v68_last``), within its free plan.
 * **Compared later** with API-Football, by itself: web prices with its next prices, found line-ups with the real ones after the match.
   From ``NEEDED`` price comparisons on, the owner can judge whether Claude may be a backup. No program decides it.
 
@@ -24,6 +25,7 @@ import v68_collect as collector
 import v68_config as C
 import v68_engines as E
 import v68_helper as H
+import v68_last
 import v68_math as M
 import v68_pairs as L
 import v68_select as S
@@ -385,12 +387,13 @@ def faults(root):
     """Every helper record that was changed after it was saved."""
     base, out = H.folder(root), []
     out += [f"helper/asks/{p.parent.name}/{p.name} was changed after it was saved" for p in base.glob("asks/????-??-??/*.json") if not C.intact(C.read(p))]
+    out += v68_last.faults(root)
     return out + [f"helper/picks/{p.name} fails its own check" for p in base.glob("picks/????-??-??.json") if not sound(C.read(p))]
 
 
 # ------------------------------------------------------------------ one pass
 
-def step(root, clock, env, post, request, days, nearest, s, scores, github=None):
+def step(root, clock, env, post, request, days, nearest, s, scores, github=None, rapid=None):
     """Everything that is due for the helper now. ``nearest``: the next lock or later moment of V68. ``github``: how the owner is asked (``v68_budget``)."""
     now, words, cost, used = C.utc(clock()), [], 0., 0
     settings = C67.settings(root)
@@ -449,6 +452,11 @@ def step(root, clock, env, post, request, days, nearest, s, scores, github=None)
     if fits:
         for day in days:
             apart(K68.refresh, root, day, later)              # the cards with what was just found
+    near = nearest is not None and (nearest - later).total_seconds() < QUIET
+    last = apart(v68_last.step, root, clock, env, days, lambda d: S.opens(root, d, later)[0], not near, rapid) or {"state": "failed", "words": [], "sent": 0, "left_this_month": None}
+    words += [f"RapidAPI, {w}" for w in last["words"]]
+    for day in days if last["words"] else ():
+        apart(K68.refresh, root, day, C.utc(clock()), True)
     for day in days:
         recs = None if pick_path(root, day).exists() else answers_at_the_lock(root, day)
         if recs is None or not (S.decision(root, day) or later >= S.opens(root, day, later)[0] + C.timedelta(minutes=20)):
@@ -459,7 +467,7 @@ def step(root, clock, env, post, request, days, nearest, s, scores, github=None)
             unasked = "the day's money for price questions was used" if open_ and broke and service == "ready" else service
             words.append(f"{day}: unofficial pick {make_pick(root, day, clock, s, unasked)}")
     apart(grade, root, scores(), later)
-    return {"service": service, "words": words, "dollars": cost, "requests": used, "faults": wrong, "compared": new, "spent_today": H.spent(root, later.date().isoformat()), "record": record(root)}
+    return {"service": service, "words": words, "dollars": cost, "requests": used, "last_option": {k: last[k] for k in ("state", "sent", "left_this_month")}, "faults": wrong, "compared": new, "spent_today": H.spent(root, later.date().isoformat()), "record": record(root)}
 
 
 def next_look(root, now, days):

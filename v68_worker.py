@@ -85,7 +85,7 @@ def theirs(path):
     Every forecast that main has stays, and with it the engines' answers and the day's table it was made from."""
     parts = Path(path).parts
     kind, day = parts[2], Path(parts[3]).stem if len(parts) > 3 else ""
-    if kind in ONCE or kind == "helper" and parts[3] in ("asks", "picks"):
+    if kind in ONCE or kind == "helper" and parts[3] in ("asks", "picks") or kind == "helper" and parts[3:5] in (("last", "line-ups"), ("last", "statistics")):
         return Path(path).exists()
     if kind == "slates":
         return Path(PLACE, "decisions", f"{day}.json").exists()

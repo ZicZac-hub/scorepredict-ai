@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['v68_*.py', 'balanced_five.py', 'claude_costs.py', 'claude_first.py', 'data/v68/weights.json', 'data/v68/switch.json', 'data/v68/protocol.json', 'tests/test_v68_*.py', 'tests/test_claude_first.py', '.github/workflows/v68-testing.yml']
+    paths: ['v68_*.py', 'balanced_five.py', 'claude_costs.py', 'claude_first.py', 'rapidapi_client.py', 'data/rapidapi/catalogue.json', 'data/v68/weights.json', 'data/v68/switch.json', 'data/v68/protocol.json', 'tests/test_v68_*.py', 'tests/test_claude_first.py', '.github/workflows/v68-testing.yml']
 
 permissions:
   contents: write
@@ -38,7 +38,7 @@ jobs:
       - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
       - name: Test V68 before a new version starts
         if: github.event_name == 'push'
-        run: python -m pytest -q tests/test_v68_*.py tests/test_claude_first.py tests/test_claude_costs.py
+        run: python -m pytest -q tests/test_v68_*.py tests/test_rapidapi_client.py tests/test_claude_first.py tests/test_claude_costs.py
       # All keys are the project's existing ones and only the environment of this step holds them. v68_collect.py counts V68's own
       # requests and leaves the official reserve alone. v68_ai.py and v68_helper.py share one daily limit for Claude. Telegram stays a dry run until the
       # owner sets V68_TELEGRAM=send with a bot and a place of his own.
@@ -55,6 +55,8 @@ jobs:
           LLM_RESEARCH_ENABLED: ${{ vars.LLM_RESEARCH_ENABLED }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RAPIDAPI: ${{ vars.RAPIDAPI }}          # off: the last option is not asked (v68_last.py). It stops before its free plan is used up
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
           ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
