@@ -36,7 +36,7 @@ def text(at):
 
 
 def always(words):
-    for x in (P.TOP, P.NOTE, "1,334 of 8,469", "(15.8%)", "53 of 320", "(16.6%)", "43 of 297", "(14.5%)", "Card on 41 of 43 days, 7 won, stated 11.4%, needed 13.4% to break even", "12 to 14 winning cards in 100", "$72 to $88", "about 1,000 days"):
+    for x in (P.TOP, P.NOTE, "1,334 of 8,469", "(15.8%)", "53 of 320", "(16.6%)", "43 of 297", "(14.5%)", "Card on 41 of 43 days, 7 won, stated 11.4%, needed 13.4% to break even", "12 to 14 winning cards in 100", "$72 to $88", "about 1,000 days", "3 of 39 cards won (7.7%)"):
         assert x in words, x
     assert not re.search(r"undefined|\bnan\b|\bNone\b|guarantee|sure win", words)
 
@@ -52,6 +52,7 @@ def test_the_locked_card(tmp_path):
         assert f'<td class="n">{100*c:.2f}%</td><td class="n">{o:.2f}</td>' in words and line[0] in words
     for label, value in (("Stated chance", f"{100*rec['coverage']:.1f}%"), ("Win rate needed to break even", f"{100*rec['needed_to_break_even']:.1f}%"), ("Expected return per $100", f"${rec['expected_back_per_100']:.0f}")):
         assert f"<b>{value}</b><small>{label}</small>" in words
+    assert "Check first that your own account shows both matches" in words and "1 well-known leagues of Testland" in words
     assert "It begins with the first locked card" not in words and "0 of 0" in words             # the live record has no replay in it
 
 

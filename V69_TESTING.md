@@ -12,6 +12,7 @@ Page: `https://ziczacscorepredict-ai.streamlit.app/?view=v69`
 - **Results only.** Prices, injuries, line-ups, head-to-head records and AI opinions have no weight. Odds decide one thing: can the card be bet on?
 - **Lines.** The five likeliest. Never a sixth line or a second card.
 - **Bet on.** The card is the likeliest pair for which one bookmaker of the owner's list prices all five lines.
+- **Leagues.** Only matches of the leagues in the owner's list can be on the card (owner, 1 January 2027, before the first card). The list holds 40 well-known competitions that a Bet365 account in Australia should show. There is no official list, so it is a careful start and not a guarantee. The model and every forecast stay as they are.
 - **Saved beside it.** The best pair of every league, priced or not, marked "research only, not a card". It is graded and counted apart.
 
 ## A day, in Sydney time
@@ -30,7 +31,7 @@ Before a card is sealed: at least 4 usable matches, both fixture lists of the da
 Some points that are easy to miss:
 
 - **The full hour counts.** The looks at 11 pm and at midnight use what had been received by 23:00:00 and 00:00:00. So a match at exactly midnight can be on the 11 pm card. A look that starts less than 10 minutes late still stands for the full hour. A later one stands for its own moment. Nothing is sealed later than 45 minutes before the first kickoff, or after 4 am.
-- **Many cards can lock at 11 pm.** Midnight in Sydney is the afternoon in Europe and Africa, where many matches start. On the three stored days that were rehearsed before the release (30 December to 1 January) the card had a match at exactly midnight each time. The Bet365 test in the table below used the odds at midnight. So live cards can differ from the measured ones.
+- **Many cards can lock at 11 pm.** Midnight in Sydney is the afternoon in Europe and Africa, where many matches start. With every league that was so on 21 of 41 replay days, with the chosen leagues on 3 of 39. The Bet365 test in the table below used the odds at midnight. So live cards can differ from the measured ones.
 - **Two fixture lists.** A Sydney day lies in two of the provider's dates. Both lists must be fresh.
 - **The job did not run.** When V69 was off or its job did not run until 4 am, the day is sealed as "no card" with that reason at the next pass.
 - **A damaged record** is never shown, graded or replaced. `--check` reports it.
@@ -46,6 +47,8 @@ Some points that are easy to miss:
 With equal stakes the break-even rate can differ a little from the one on the card.
 
 ## What was measured before the start
+
+These tests were made with every league, before the list of leagues came. **Cards from the chosen leagues win less often and pay more when they win.** In a replay with the live rules and real Bet365 odds, 19 November to 31 December 2026, 3 of 39 cards won (7.7%), stated 8.1%, needed 9.4% to break even, about $90 expected back per $100. With every league the same replay gave 6 of 41, stated 12.5%, needed 14.5%, about $89 expected back. The best pair of the day in 2026 without looking at odds: 66 of 365 with every league, 21 of 305 with the chosen leagues. None of this is enough to show a difference in profit.
 
 | Test | Result |
 | --- | --- |
@@ -75,6 +78,10 @@ On GitHub: Actions, "V69 testing engine", "Run workflow", write the names into t
 On a computer: `python v69_worker.py --bookmakers "Bet365, Unibet"`, then commit `data/v69/settings.json`.
 
 Do not edit `data/v69/settings.json` by hand. It is sealed, and V69 stops when the seal is broken.
+
+## Change the leagues
+
+`python v69_worker.py --leagues "39, 40, 41"` with the whole new list, by the provider's numbers, then commit `data/v69/settings.json`. `data/v69/settings.json` holds the list with numbers, countries and names. A number that is not known is refused. The new list counts from the next look on. Between 6 pm and 11 pm the preview is made again with the next pass. A locked card stays.
 
 ## Switch it off, or take it back
 
@@ -110,7 +117,7 @@ python research/v69/check.py --replay
 ## Limits
 
 - It knows only what the other engines' collectors have stored. When they stop, V69 finds old lists or no odds and says "no card".
-- The odds are the provider's copy of the bookmaker's list and can be hours old. Check them again before you bet.
+- The odds are the provider's copy of the bookmaker's list and can be hours old. They are not read from the owner's account. Bet365 can show other matches in Australia than the provider lists, so check that both matches and all five scores are there before you bet.
 - A line's odds are the two exact-score odds multiplied. Whether the bookmaker accepts the double is not checked.
 - GitHub can start a job late. When no job ran until 4 am, the day is "no card" with that reason.
 - When the likeliest pair has a match without a fixed kickoff time, no card is sealed until the provider fixes the time. In the stored lists that is very rare.

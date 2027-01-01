@@ -123,7 +123,8 @@ def card_html(d):
         out.append("</table></div>")
         out.append(tiles((("Stated chance", pct(c["coverage"])), ("Win rate needed to break even", pct(c["needed_to_break_even"])), ("Expected return per $100", dollars(c["expected_back_per_100"])))))
         out.append(f'<small>Bookmaker: {escape(c["bookmaker"])}. Odds received {sydney(c["odds_received"][0])} and {sydney(c["odds_received"][1])}. '
-                   'The win rate needed assumes more money on the lines with shorter odds. The expected return assumes the same stake on each line.</small>')
+                   'The win rate needed assumes more money on the lines with shorter odds. The expected return assumes the same stake on each line.</small>'
+                   '<p><b>Check first that your own account shows both matches with these scores.</b> The odds come from the data provider, not from your account.</p>')
     for x in d["why"]:
         out.append(f"<p>{escape(x[:1].upper() + x[1:])}</p>")
     r = d["research_only"]
@@ -170,7 +171,8 @@ def empty_days(st, board):
 def replays(st):
     st.subheader("Replays, not live results")
     html(st, table(("Test", "Result"), REPLAYS) + "<small>Finished matches, worked out again with what was known before them. They are never counted in the live record. Expect about 12 to 14 winning cards in 100. "
-         "In the Bet365 test each $100 staked was expected to return about $72 to $88. Seven wins is too few to show a profit.</small>")
+         "In the Bet365 test each $100 staked was expected to return about $72 to $88. Seven wins is too few to show a profit.</small>"
+         "<p>All of these tests used every league. Cards from the chosen leagues win less often and pay more when they win. In a replay of them with real Bet365 odds, 19 November to 31 December 2026, 3 of 39 cards won (7.7%), stated 8.1%, needed 9.4% to break even.</p>")
 
 
 def render(st, root):
@@ -202,8 +204,9 @@ def render(st, root):
     empty_days(st, board)
     replays(st)
     books = " or ".join(settings["bookmakers"]) if settings else "the owner's bookmaker"
+    leagues = f", in {len(settings['leagues'])} well-known leagues of " + ", ".join(sorted({x["country"] if x["country"] != "World" else "the big continental cups" for x in settings["leagues"]}, key=lambda c: (c[0].islower(), c))) if settings else ""
     html(st, "<b>How it works</b><p>V69 is the equal average of four football forecasts. Only results of finished matches count. Prices, injuries, line-ups and AI opinions have no weight. "
-         f"The card is the likeliest pair of two matches for which {escape(books)} prices all five lines. It locks at midnight Sydney, or at 11 pm when one of its matches starts before 1 am. A locked card never changes. A win needs both exact 90-minute scores on the same line.</p>")
+         f"The card is the likeliest pair of two matches for which {escape(books)} prices all five lines{escape(leagues)}. It locks at midnight Sydney, or at 11 pm when one of its matches starts before 1 am. A locked card never changes. A win needs both exact 90-minute scores on the same line.</p>")
     st.caption(f"{C.VERSION} · mode {C.mode(root)}")
 
 
