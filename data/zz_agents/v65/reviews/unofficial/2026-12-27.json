@@ -25,11 +25,6 @@
    "text": "One event would have ended every line: Everton score 2 or more (43%)."
   },
   {
-   "kind": "missing evidence",
-   "status": "finding",
-   "text": "Everton v Sunderland: no goal and card minutes from the provider."
-  },
-  {
    "kind": "tactical mismatch",
    "status": "hypothesis",
    "text": "Brighton created 3.5 expected goals where 1.7 were forecast."
@@ -37,9 +32,20 @@
  ],
  "facts": [
   {
-   "missing": [
-    "goal and card minutes"
+   "goals": [
+    {
+     "kind": "Normal Goal",
+     "minute": 41,
+     "team": "Sunderland"
+    },
+    {
+     "kind": "Normal Goal",
+     "minute": 70,
+     "team": "Sunderland"
+    }
    ],
+   "missing": [],
+   "red_cards": [],
    "statistics": {
     "away": {
      "corners": 4.0,
@@ -148,8 +154,8 @@
    }
   ],
   "needs": [
-   "Everton score 2 or more in Everton v Sunderland: that alone ends every line. Chance 43%.",
-   "Either of the two likeliest endings happens with 60%."
+   "All 5 lines miss if this happens in Everton v Sunderland — Everton score 2 or more (43%).",
+   "Assuming independent matches, the chance of at least one of these events (Everton score 2 or more or 4 or more goals) is 60%."
   ]
  },
  "next_test": "Would 2-0 & 1-1 (with Everton score 2 or more in Everton v Sunderland) in place of 1-0 & 1-2 hit more often? Counted on matched pairs.",
@@ -162,5 +168,5 @@
  ],
  "track": "unofficial",
  "winning_line": null,
- "written_at": "2026-12-29T06:55:12.056856+00:00"
+ "written_at": "2027-01-01T12:24:47.069440+00:00"
 }
