@@ -1,0 +1,116 @@
+# V69, the "average of four" testing engine
+
+V69 makes at most one test card for each Sydney day: two matches, four different teams, five exact-score lines. **V65 stays the official engine.** V69 writes only below `data/v69`. It sends no request to a provider, an AI service or Telegram and has no key for one, so it cannot spend anything.
+
+Most cards lose. At the odds that were measured, the cards are expected to lose money over time.
+
+Page: `https://ziczacscorepredict-ai.streamlit.app/?view=v69`
+
+## The card
+
+- **Model.** The equal average of four football forecasts: Claude's ratings, V64's strength model and Gemini's fading strength model, each with the score atlas, and the fading model without the atlas. The model and the atlas are frozen. Their checksums are in `v69_config.py` and `data/v69/settings.json`, and another file is refused.
+- **Results only.** Prices, injuries, line-ups, head-to-head records and AI opinions have no weight. Odds decide one thing: can the card be bet on?
+- **Lines.** The five likeliest. Never a sixth line or a second card.
+- **Bet on.** The card is the likeliest pair for which one bookmaker of the owner's list prices all five lines.
+- **Saved beside it.** The best pair of every league, priced or not, marked "research only, not a card". It is graded and counted apart.
+
+## A day, in Sydney time
+
+| When | What happens |
+| --- | --- |
+| 6 pm to 11 pm the evening before | A preview every hour, "not locked, can change" |
+| 11 pm | A full look. Sealed now if the chosen card has a match before 1 am |
+| Midnight | Otherwise a full look with what had been received by midnight, then one card is sealed |
+| Until 4 am | After a look that failed or found no card: again every 10 minutes. Both matches start at least one hour later |
+| 4 am | Still nothing: "no card" is sealed with the reason. It is never filled in later |
+| After both matches | The card is graded from the repository's verified 90-minute scores |
+
+Before a card is sealed: at least 4 usable matches, both fixture lists of the day at most 16 hours old, the newest stored result at most 24 hours old, both matches still "not started" with the same teams and kickoff, the odds at most 12 hours old, and all five lines still in the bookmaker's newest list. A match whose kickoff time the provider has not fixed yet is not "not started".
+
+Some points that are easy to miss:
+
+- **The full hour counts.** The looks at 11 pm and at midnight use what had been received by 23:00:00 and 00:00:00. So a match at exactly midnight can be on the 11 pm card. A look that starts less than 10 minutes late still stands for the full hour. A later one stands for its own moment. Nothing is sealed later than 45 minutes before the first kickoff, or after 4 am.
+- **Many cards can lock at 11 pm.** Midnight in Sydney is the afternoon in Europe and Africa, where many matches start. On the three stored days that were rehearsed before the release (30 December to 1 January) the card had a match at exactly midnight each time. The Bet365 test in the table below used the odds at midnight. So live cards can differ from the measured ones.
+- **Two fixture lists.** A Sydney day lies in two of the provider's dates. Both lists must be fresh.
+- **The job did not run.** When V69 was off or its job did not run until 4 am, the day is sealed as "no card" with that reason at the next pass.
+- **A damaged record** is never shown, graded or replaced. `--check` reports it.
+
+## The figures on the card
+
+| Figure | Meaning |
+| --- | --- |
+| Stated chance | The chance of the five lines together, from the average of the four forecasts |
+| Win rate needed to break even | The sum of 1/odds. It assumes more money on the lines with shorter odds, so that every line pays the same |
+| Expected return per $100 | With the same stake on each of the five lines. The paper record uses equal stakes too |
+
+With equal stakes the break-even rate can differ a little from the one on the card.
+
+## What was measured before the start
+
+| Test | Result |
+| --- | --- |
+| All leagues, three replay periods | 1,334 of 8,469 cards won (15.8%) |
+| 1 January to 18 November 2026, all leagues | 53 of 320 (16.6%) |
+| Same period, leagues where the provider lists prices | 43 of 297 (14.5%) |
+| Real Bet365 odds at midnight, 19 November to 31 December 2026 | Card on 41 of 43 days, 7 won, stated 11.4%, needed 13.4% to break even |
+
+Expect about 12 to 14 winning cards in 100. In the Bet365 test each $100 staked was expected to return about $72 to $88. Seven wins is too few to show a profit. These are replays. They are never counted as live results.
+
+`python research/v69/check.py --replay` repeats the second row: 320 cards, 53 won, 320 identical. It uses the results that are stored today, so an old result that a collector adds later can turn a day on which two pairs were almost level. That happened on 1 January 2027: three results of July 2024 arrived (matches 1232388, 1232393 and 1232402), and 28 October 2026 took its second-best pair (13.453% against 13.450%), which won. The replay then gave 54 won and 319 identical, and without the three results exactly 53 and 320 again. The model and the measured numbers stay as they are.
+
+## The record, and when V65 may be replaced
+
+- **Won** only if both real scores stand on the same line. Otherwise lost, pending or void. A postponed, cancelled or abandoned match makes the card void. So does a kickoff that moved by more than 30 minutes, as in the repository's other records.
+- **Counted:** wins per settled card, and wins per 100 scheduled days with every void day and every day without a card included.
+- **On paper:** $100 a card in five equal stakes at the sealed odds, the return per $100 and the longest losing run.
+- **Beside V65 and V68:** only the Sydney days on which both cards are won or lost. Days only V69 won against days only the other won, with an exact paired test and a 95% interval of the gain. V65's and V68's card of a day is opened only after V69's own card of that day is sealed and settled.
+- **First review** after 100 settled V69 cards. V65 may be replaced only if the 95% interval of V69's gain lies entirely above zero and the owner approves it. If V65 wins 10% and V69 wins 14%, it takes about 1,000 days to show that.
+
+These rules are sealed in `data/v69/protocol.json` before the first card.
+
+## Change the bookmakers
+
+On GitHub: Actions, "V69 testing engine", "Run workflow", write the names into the field (for example `Bet365, Unibet`), "Run workflow". The names are checked against the stored odds. When a name is not known nothing is changed, and the run lists the names that can be used. The new list counts from the next look on. A locked card stays.
+
+On a computer: `python v69_worker.py --bookmakers "Bet365, Unibet"`, then commit `data/v69/settings.json`.
+
+Do not edit `data/v69/settings.json` by hand. It is sealed, and V69 stops when the seal is broken.
+
+## Switch it off, or take it back
+
+1. At once: set the repository variable `V69_ENGINE=off` (Settings, Secrets and variables, Actions, Variables), then press Actions, "V69 testing engine", "Run workflow" once. That short run stops the job that is going on. Without the press the next timer run does it, and GitHub's timer can be hours late. While the variable is off, only these short stop runs start.
+2. By commit: `{"mode": "off"}` in `data/v69/switch.json`. It counts from the next pass, about 5 minutes. The page then says that V69 is off. It cannot see the repository variable.
+3. Completely: revert the pull request. Nothing else depends on it.
+
+Saved records stay in every case, and V65 to V68 go on unchanged. Days on which V69 was off get "no card" when it is switched on again, and they count as scheduled days.
+
+## Files
+
+| File | Does |
+| --- | --- |
+| `v69_model.py`, `v69_atlas.json` | The maths and the frozen score corrections. Not to be changed |
+| `v69_data.py` | Reads stored results, fixture lists and odds |
+| `v69_config.py` | Switch, places, times, sealed settings, write-once saving |
+| `v69_worker.py` | The looks, the seal, publishing, `--check`, `--status`, `--bookmakers` |
+| `v69_results.py` | Grades, record, comparison |
+| `v69_site.py` | The page |
+| `.github/workflows/v69-testing.yml` | Keeps it running. A pass every five minutes, and at every moment of the table above |
+
+Saved below `data/v69`: `settings.json`, `protocol.json`, `switch.json`, `decisions/` and `skips/` (written once), `previews/` (the newest look and the list of all looks), `results/`, `scoreboard.json`.
+
+## Check it
+
+```
+python v69_worker.py --check       every seal, time, line, chance, odds and grade, worked out again
+python v69_worker.py --status      what is sealed and what comes next
+python -m pytest -q tests/test_v69_*.py
+python research/v69/check.py --replay
+```
+
+## Limits
+
+- It knows only what the other engines' collectors have stored. When they stop, V69 finds old lists or no odds and says "no card".
+- The odds are the provider's copy of the bookmaker's list and can be hours old. Check them again before you bet.
+- A line's odds are the two exact-score odds multiplied. Whether the bookmaker accepts the double is not checked.
+- GitHub can start a job late. When no job ran until 4 am, the day is "no card" with that reason.
+- When the likeliest pair has a match without a fixed kickoff time, no card is sealed until the provider fixes the time. In the stored lists that is very rare.

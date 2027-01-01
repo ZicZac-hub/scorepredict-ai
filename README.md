@@ -3,6 +3,8 @@
 > **V67 (29 Dec 2026, a test beside V65):** Two separate calculations, one from football results and one from bookmaker prices, are joined into one test pick a day. It is not official and is not shown to hit more often. See [V67](V67_TESTING.md).
 >
 > **V68 (31 Dec 2026, a test beside V65):** V65, V66 and V67 answer at one moment, are sealed, compared and then combined into one test pick a day from every match. It is not official and is not shown to hit more often. See [V68](V68_TESTING.md) and [what it took over](V68_FEATURES.md).
+>
+> **V69 (1 Jan 2027, a test beside V65):** Four football forecasts are averaged into one test card a day, two matches and five lines, only when the owner's bookmaker prices all five. It is not official, and at these odds it is expected to lose money. See [V69](V69_TESTING.md).
 
 > **Agents (20 Dec 2026, ten from 28 Dec):** Data, score research, the exact-five pick, independent audit, website and maintenance are checked around the clock by independent programs with a shared task queue. See [the ten agents](ZZ_AGENTS.md).
 

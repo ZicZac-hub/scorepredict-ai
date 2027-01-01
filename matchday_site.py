@@ -1427,6 +1427,17 @@ def _component():
 
 
 def render(st):
+    if st.query_params.get("view") == "v69":       # the V69 testing engine's own page, from its own saved records
+        import night_style
+        import v69_site
+        import website_data_sync
+        with _LOCK:
+            _STATE["sync_enabled"] = True
+        payload()
+        root = website_data_sync._MIRROR
+        _component(), night_style.apply(st)
+        v69_site.render(st, (root if root and (root / "data" / "v69").exists() else Path(__file__).parent) / "data")
+        return
     if st.query_params.get("view") == "v68":       # the V68 consensus testing engine's own page, from its own saved records
         import v68_site
         import website_data_sync
