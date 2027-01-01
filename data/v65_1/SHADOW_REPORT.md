@@ -1,6 +1,6 @@
 # V65.1 shadow record
 
-Updated Sat 02 Jan 2027, 03:25 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Sat 02 Jan 2027, 03:55 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
@@ -136,7 +136,7 @@ Stage 3:
 
 ## Is it better than V65?
 
-Not proven. The shadow run goes on. 3 of 60 days, 1 of 60 finished doubles, 65 of 1000 matches.
+Not proven. The shadow run goes on. 4 of 60 days, 1 of 60 finished doubles, 68 of 1000 matches.
 
 ## Every day
 
