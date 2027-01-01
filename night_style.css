@@ -1,0 +1,54 @@
+@font-face{font-family:Anton;src:url(component/matchday_site.ziczac_matchday/fonts/anton.woff) format("woff");font-display:swap}
+@font-face{font-family:"DM Sans";src:url(component/matchday_site.ziczac_matchday/fonts/dmsans.woff) format("woff");font-weight:100 1000;font-display:swap}
+
+.stApp{--base:#071713;--deep:#0a1e18;--surface:#102821;--raise:#193a30;--text:#f5f8f4;--mut:#acc3b9;--mint:#56e7ad;--gold:#f8cd64;--red:#ff938b;--line:rgba(172,195,185,.16);--line2:rgba(172,195,185,.32);
+  background:radial-gradient(120% 420px at 50% 0,#14382d 0,rgba(16,40,33,.35) 55%,transparent 100%),var(--base)!important;color:var(--text)}
+.stApp :is(p,li,label,input,button,a,td,th,small,summary,[data-testid="stCaptionContainer"],[data-testid="stMetricLabel"],[data-baseweb],[data-testid="stDateInputField"],[data-testid="stDateInputField"] *){font-family:"DM Sans",system-ui,-apple-system,sans-serif}
+.stApp [data-testid="stHeader"]{background:transparent}
+.stApp [data-testid="stMainBlockContainer"]{max-width:1120px;padding:28px 32px 72px}
+.stApp :is(h1,h2,h3){font-family:Anton,Impact,"Arial Narrow",sans-serif!important;font-weight:400!important;letter-spacing:.012em!important;line-height:1.1!important}
+.stApp h1{font-size:clamp(34px,5vw,48px)!important;padding:6px 0 4px!important}.stApp h3{font-size:25px!important;padding-top:14px!important}
+.stApp [data-testid="stCaptionContainer"]{opacity:1!important;color:var(--mut)!important}.stApp [data-testid="stCaptionContainer"] p{font-size:13.5px;line-height:1.5;max-width:76ch}
+.stApp [data-testid="stMarkdownContainer"] p{line-height:1.5}
+/* buttons and fields: mint is what can be used */
+.stApp :is([data-testid="stLinkButton"] a,.stButton button){min-height:44px;border:0!important;border-radius:10px;background:var(--surface)!important;color:var(--text)!important;box-shadow:inset 0 0 0 1px var(--line2);font-weight:700;transition:box-shadow .15s}
+.stApp :is([data-testid="stLinkButton"] a,.stButton button):hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.stApp :is(a,button,input,summary,[role=radio],[role=combobox]):focus-visible{outline:3px solid var(--gold)!important;outline-offset:2px}
+.stApp :is([data-baseweb="select"]>div,[data-baseweb="input"],[data-testid="stDateInputField"]){min-height:44px;border-radius:10px!important;border-color:var(--line2)!important;background:var(--surface)!important}
+.stApp [data-baseweb="input"] *{background-color:transparent!important}
+.stApp :is([data-testid="stSelectbox"],[data-testid="stDateInput"]){max-width:420px}
+/* the sections of one page, as tabs; the round marks give way to an underline */
+.stApp [data-testid="stRadio"] [role="radiogroup"]{display:flex;gap:0;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.stApp [data-testid="stRadio"] [role="radiogroup"]>*{flex:none}
+.stApp [data-testid="stRadio"] [role="radiogroup"] label{display:flex;align-items:center;min-height:46px;margin:0;padding:0 14px;color:var(--mut);box-shadow:inset 0 -3px 0 transparent;cursor:pointer}
+.stApp [data-testid="stRadio"] [role="radiogroup"] label :is(div:has(+input),div:has(+[data-testid="stMarkdownContainer"])){position:absolute;opacity:0;pointer-events:none}
+.stApp [data-testid="stRadio"] [role="radiogroup"] label p{font-size:15px;white-space:nowrap;color:inherit}
+.stApp [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked){color:var(--text);box-shadow:inset 0 -3px 0 var(--mint)}
+.stApp [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) p{font-weight:700}
+.stApp [data-testid="stRadio"] [role="radiogroup"] label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:-3px}
+/* figures, tables and opened parts on solid surfaces */
+.stApp [data-testid="stMetric"]{padding:12px 16px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.stApp [data-testid="stMetricValue"]{font-family:Anton,Impact,sans-serif!important;font-size:30px;font-variant-numeric:tabular-nums}.stApp [data-testid="stMetricValue"] *{font-family:inherit!important}
+.stApp [data-testid="stTable"]{overflow-x:auto;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.stApp [data-testid="stTable"] table{border:0!important;font-variant-numeric:tabular-nums}
+.stApp [data-testid="stTable"] :is(th,td){border:0!important;border-top:1px solid var(--line)!important;padding:10px 14px!important;color:var(--text)!important}
+.stApp [data-testid="stTable"] thead :is(th,td){border-top:0!important}.stApp [data-testid="stTable"] :is(thead th,tbody th){color:var(--mut)!important;font-size:13.5px}
+.stApp [data-testid="stDataFrame"]{border-radius:12px;overflow:hidden}
+.stApp [data-testid="stExpander"] details{border:0!important;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.stApp [data-testid="stExpander"] summary{min-height:48px;font-weight:700}.stApp [data-testid="stExpander"] summary:hover{color:var(--mint)}
+.stApp [data-testid="stAlertContainer"]{border-radius:12px}
+.stApp [data-testid="stImage"] img{border-radius:6px}
+/* the V67 card */
+.stApp .v67{border:0;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),0 14px 30px -22px #000;font-variant-numeric:tabular-nums}
+.stApp .v67 small{color:var(--mut);opacity:1}.stApp .v67 .top>b{font-size:17px}
+.stApp .v67 .state{border-radius:6px;background:var(--raise);font-size:13px;padding:4px 10px}
+.stApp .v67 .state:is([style*="1f9d55"],[style*="31, 157, 85"]){background:var(--mint)!important;color:var(--base)!important}.stApp .v67 .state:is([style*="d64545"],[style*="214, 69, 69"]){background:rgba(255,147,139,.14)!important;color:var(--red)!important;box-shadow:inset 0 0 0 1px rgba(255,147,139,.5)}
+.stApp .v67 .m{border-top-color:var(--line)}.stApp .v67 .m b{font-size:16px}
+.stApp .v67 :is(.fin,td.s){font-family:Anton,Impact,sans-serif!important;font-weight:400}.stApp .v67 .fin{font-size:26px}
+.stApp .v67 table{margin:10px 0 8px;border-radius:12px;overflow:hidden;background:var(--deep)}
+.stApp .v67 :is(th,td){padding:10px 14px}.stApp .v67 th{opacity:1;color:var(--mut);background:var(--raise);font-size:13px}
+.stApp .v67 td{border-top-color:var(--line)!important;color:var(--text)}.stApp .v67 td.s{font-size:22px}
+.stApp .v67 tr.hit td{background:rgba(86,231,173,.16);color:var(--mint)}
+.stApp .v67 .parts{background:#3c6b5b}.stApp .v67 .parts i{background:var(--gold)}
+@media(max-width:640px){.stApp [data-testid="stMainBlockContainer"]{padding:16px 16px 64px}.stApp .v67{padding:16px 14px}.stApp .v67 :is(th,td){padding:10px 8px}}
+@media(prefers-reduced-motion:reduce){.stApp *{transition:none!important;animation:none!important}}
