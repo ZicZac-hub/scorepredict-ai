@@ -1,6 +1,6 @@
 # V65.1 shadow record
 
-Updated Sat 02 Jan 2027, 03:56 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Sat 02 Jan 2027, 04:26 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
@@ -136,15 +136,15 @@ Stage 3:
 
 ## Is it better than V65?
 
-Not proven. The shadow run goes on. 4 of 60 days, 1 of 60 finished doubles, 85 of 1000 matches.
+Not proven. The shadow run goes on. 4 of 60 days, 1 of 60 finished doubles, 95 of 1000 matches.
 
 ## Every day
 
 | Day | Track | Matches | Stages | Scores | Main arm |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 | unofficial | Birmingham v Portsmouth and Leeds v Everton | 1, 2, 3 | ? and ? | pending |
-| 2027-01-02 | own | Wigan v Bradford and Cagliari v Genoa | 1, 2 | ? and ? | pending |
-| 2027-01-02 | official | Wigan v Bradford and Cagliari v Genoa | 1, 2 | ? and ? | pending |
+| 2027-01-02 | unofficial | Birmingham v Portsmouth and Leeds v Everton | 1, 2, 3 | 2-1 and ? | pending |
+| 2027-01-02 | own | Wigan v Bradford and Cagliari v Genoa | 1, 2 | 1-1 and ? | pending |
+| 2027-01-02 | official | Wigan v Bradford and Cagliari v Genoa | 1, 2 | 1-1 and ? | pending |
 | 2027-01-01 | unofficial | Al Kholood v Al-Hazm and Al-Ittihad FC v Al Taawon | 1, 3 | 1-3 and 2-2 | miss |
 | 2027-01-01 | own | Millwall v Wolves and Abha v Al-Fateh | 1, 2, 3 | 2-0 and 2-0 | miss |
 | 2027-01-01 | official | Millwall v Wolves and Abha v Al-Fateh | 1, 2, 3 | 2-0 and 2-0 | miss |
