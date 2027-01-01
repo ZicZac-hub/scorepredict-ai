@@ -1,22 +1,22 @@
 {
  "zz-audit.accuracy": {
-  "at": "2027-01-01T14:48:56.778534+00:00",
+  "at": "2027-01-01T14:58:56.194083+00:00",
   "metrics": {
    "after_extra_time": 18,
-   "finals": 3895,
+   "finals": 3901,
    "from_day": "2026-12-12",
    "games_mismatched": 0,
-   "games_pending": 42,
+   "games_pending": 36,
    "games_void": 21,
    "rates": {
     "exact_score": {
      "range": [
-      0.1079,
-      0.137
+      0.1085,
+      0.1377
      ],
      "rate": 12.2,
-     "settled": 1931,
-     "wins": 235
+     "settled": 1937,
+     "wins": 237
     },
     "five": {
      "chance_of_so_few": 0.808,
@@ -42,41 +42,41 @@
     },
     "win_draw_lose": {
      "range": [
-      0.4847,
-      0.5293
+      0.4842,
+      0.5287
      ],
-     "rate": 50.7,
-     "settled": 1931,
-     "wins": 979
+     "rate": 50.6,
+     "settled": 1937,
+     "wins": 981
     }
    },
    "wdl": {
     "frozen_market_model": {
-     "accuracy": 0.506938,
-     "brier": 0.592951,
+     "accuracy": 0.50598,
+     "brier": 0.593254,
      "calibration": [
       {
-       "expected": 0.378066,
+       "expected": 0.378123,
        "from": 0.3,
        "hits": 67,
-       "n": 191,
-       "observed": 0.350785,
+       "n": 192,
+       "observed": 0.348958,
        "to": 0.4
       },
       {
-       "expected": 0.44804,
+       "expected": 0.447893,
        "from": 0.4,
-       "hits": 170,
-       "n": 394,
-       "observed": 0.431472,
+       "hits": 171,
+       "n": 397,
+       "observed": 0.43073,
        "to": 0.5
       },
       {
-       "expected": 0.545992,
+       "expected": 0.5459,
        "from": 0.5,
        "hits": 152,
-       "n": 265,
-       "observed": 0.573585,
+       "n": 266,
+       "observed": 0.571429,
        "to": 0.6
       },
       {
@@ -88,11 +88,11 @@
        "to": 0.7
       },
       {
-       "expected": 0.742218,
+       "expected": 0.743116,
        "from": 0.7,
-       "hits": 46,
-       "n": 60,
-       "observed": 0.766667,
+       "hits": 47,
+       "n": 61,
+       "observed": 0.770492,
        "to": 0.8
       },
       {
@@ -112,46 +112,46 @@
        "to": 1.0
       }
      ],
-     "hits": 548,
-     "log_loss": 0.990962,
-     "n": 1081,
+     "hits": 550,
+     "log_loss": 0.991409,
+     "n": 1087,
      "range": [
-      0.4772,
-      0.5367
+      0.4763,
+      0.5356
      ]
     },
     "invalid_predictions": 0,
     "measured_xg": {
      "reported_without_receipts": 548,
-     "unavailable_or_unknown": 1358,
+     "unavailable_or_unknown": 1364,
      "with_receipts": 25
     },
     "on_market_matches": {
-     "accuracy": 0.506938,
-     "brier": 0.593335,
+     "accuracy": 0.50598,
+     "brier": 0.593647,
      "calibration": [
       {
-       "expected": 0.378383,
+       "expected": 0.37844,
        "from": 0.3,
        "hits": 69,
-       "n": 195,
-       "observed": 0.353846,
+       "n": 196,
+       "observed": 0.352041,
        "to": 0.4
       },
       {
-       "expected": 0.448177,
+       "expected": 0.448036,
        "from": 0.4,
-       "hits": 169,
-       "n": 391,
-       "observed": 0.432225,
+       "hits": 170,
+       "n": 394,
+       "observed": 0.431472,
        "to": 0.5
       },
       {
-       "expected": 0.545942,
+       "expected": 0.545862,
        "from": 0.5,
        "hits": 157,
-       "n": 269,
-       "observed": 0.583643,
+       "n": 270,
+       "observed": 0.581481,
        "to": 0.6
       },
       {
@@ -163,11 +163,11 @@
        "to": 0.7
       },
       {
-       "expected": 0.744093,
+       "expected": 0.74495,
        "from": 0.7,
-       "hits": 47,
-       "n": 61,
-       "observed": 0.770492,
+       "hits": 48,
+       "n": 62,
+       "observed": 0.774194,
        "to": 0.8
       },
       {
@@ -187,45 +187,45 @@
        "to": 1.0
       }
      ],
-     "hits": 548,
-     "log_loss": 0.991414,
-     "n": 1081,
+     "hits": 550,
+     "log_loss": 0.991874,
+     "n": 1087,
      "range": [
-      0.4772,
-      0.5367
+      0.4763,
+      0.5356
      ]
     },
     "prices_at_cutoff": {
      "expired": 167,
-     "fresh": 1081,
+     "fresh": 1087,
      "unknown": 683
     },
     "production": {
-     "accuracy": 0.506991,
-     "brier": 0.592685,
+     "accuracy": 0.506453,
+     "brier": 0.592861,
      "calibration": [
       {
-       "expected": 0.379746,
+       "expected": 0.379776,
        "from": 0.3,
        "hits": 117,
-       "n": 325,
-       "observed": 0.36,
+       "n": 326,
+       "observed": 0.358896,
        "to": 0.4
       },
       {
-       "expected": 0.447686,
+       "expected": 0.447611,
        "from": 0.4,
-       "hits": 305,
-       "n": 713,
-       "observed": 0.42777,
+       "hits": 306,
+       "n": 716,
+       "observed": 0.427374,
        "to": 0.5
       },
       {
-       "expected": 0.54548,
+       "expected": 0.545436,
        "from": 0.5,
        "hits": 267,
-       "n": 474,
-       "observed": 0.563291,
+       "n": 475,
+       "observed": 0.562105,
        "to": 0.6
       },
       {
@@ -237,11 +237,11 @@
        "to": 0.7
       },
       {
-       "expected": 0.744895,
+       "expected": 0.74537,
        "from": 0.7,
-       "hits": 86,
-       "n": 109,
-       "observed": 0.788991,
+       "hits": 87,
+       "n": 110,
+       "observed": 0.790909,
        "to": 0.8
       },
       {
@@ -261,19 +261,19 @@
        "to": 1.0
       }
      ],
-     "hits": 979,
-     "log_loss": 0.990354,
-     "n": 1931,
+     "hits": 981,
+     "log_loss": 0.990616,
+     "n": 1937,
      "range": [
-      0.4847,
-      0.5293
+      0.4842,
+      0.5287
      ]
     }
    },
    "website_agrees": null
   },
-  "seconds": 1.48,
-  "summary": "Win/draw/lose 50.7%, exact score 12.2%, exact five 3 of 24"
+  "seconds": 1.47,
+  "summary": "Win/draw/lose 50.6%, exact score 12.2%, exact five 3 of 24"
  },
  "zz-audit.engines": {
   "at": "2027-01-01T14:55:24.927573+00:00",
@@ -694,10 +694,10 @@
   "summary": "10 V65 decisions reproduced independently, 0 problems. Official pairs compared 4, register matches compared 248"
  },
  "zz-audit.five_results": {
-  "at": "2027-01-01T14:55:28.807513+00:00",
+  "at": "2027-01-01T15:00:30.501373+00:00",
   "metrics": {
    "engine_check": {
-    "as_of": "2027-01-01T14:52:24.260482+00:00",
+    "as_of": "2027-01-01T14:56:33.396656+00:00",
     "live_change": false,
     "mode": "shadow",
     "preview": null,
@@ -2388,7 +2388,7 @@
     "live_change": false,
     "matched": 10,
     "official_wins": 3,
-    "pending": 1,
+    "pending": 0,
     "recent": [
      {
       "confirmed": 0,
@@ -2417,13 +2417,16 @@
         "1-0"
        ]
       ],
-      "scores": null,
-      "status": "pending",
+      "scores": [
+       "1-1",
+       "2-0"
+      ],
+      "status": "verified",
       "teams": [
        "Hapoel Kfar Saba v Maccabi Herzliya",
        "Coastal Union v Mbeya City"
       ],
-      "won": null
+      "won": false
      },
      {
       "confirmed": 0,
@@ -2657,12 +2660,12 @@
     "research_only": true,
     "skipped": 0,
     "study_wins": 2,
-    "verified": 11,
+    "verified": 12,
     "void": 0,
     "wins": 2
    }
   },
-  "seconds": 3.86,
+  "seconds": 10.72,
   "summary": "Official five · 3 wins from 10 verified, 1 pending, 2 skipped"
  },
  "zz-audit.ideas_check": {
@@ -2706,18 +2709,18 @@
   "summary": "724 replayed doubles graded again, 0 differences"
  },
  "zz-audit.matches_check": {
-  "at": "2027-01-01T14:00:35.609235+00:00",
+  "at": "2027-01-01T15:00:30.829391+00:00",
   "metrics": {
-   "compared": 746,
+   "compared": 730,
    "live_change": false,
-   "reports": 83,
+   "reports": 81,
    "wrong": 0
   },
-  "seconds": 0.29,
-  "summary": "83 match reports checked, 746 recent scores compared with verified finals, 0 wrong"
+  "seconds": 0.28,
+  "summary": "81 match reports checked, 730 recent scores compared with verified finals, 0 wrong"
  },
  "zz-audit.misses": {
-  "at": "2027-01-01T14:48:57.236707+00:00",
+  "at": "2027-01-01T14:58:56.684601+00:00",
   "metrics": {
    "expected": 2.3,
    "median_joint_rank": 55,
@@ -3918,7 +3921,7 @@
    "wins": 3,
    "with_grids": 17
   },
-  "seconds": 0.44,
+  "seconds": 0.47,
   "summary": "3 of 24 daily doubles won, 2.3 expected. Most common miss: neither real score was on any line (10 of 21)"
  },
  "zz-audit.review": {
@@ -3945,7 +3948,7 @@
   "summary": "live over earlier: Needs more unseen games: 20 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2027-01-01T14:55:19.891433+00:00",
+  "at": "2027-01-01T15:00:19.728873+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -3957,7 +3960,7 @@
    "verified": 104,
    "void": 3
   },
-  "seconds": 0.65,
+  "seconds": 0.47,
   "summary": "111 frozen picks checked, unchanged. V52 series (includes challenger days) won 2 of 19"
  },
  "zz-audit.trials": {
@@ -3975,10 +3978,10 @@
   "summary": "Research trials won 0 of 0, official picks won 0 on those days"
  },
  "zz-audit.v66": {
-  "at": "2027-01-01T14:45:27.193182+00:00",
+  "at": "2027-01-01T15:00:33.081387+00:00",
   "metrics": {
    "checked": 13,
-   "compared": 180,
+   "compared": 182,
    "live_change": false,
    "market_checked": 2,
    "refused": 0,
@@ -3992,11 +3995,11 @@
     "midnight"
    ]
   },
-  "seconds": 1.0,
+  "seconds": 2.2,
   "summary": "V66 shadow · 13 locks reviewed · 3 settled"
  },
  "zz-critic.review": {
-  "at": "2027-01-01T14:55:19.813370+00:00",
+  "at": "2027-01-01T15:00:20.131403+00:00",
   "metrics": {
    "asked": [],
    "cases": [
@@ -4133,11 +4136,11 @@
     }
    ]
   },
-  "seconds": 0.48,
+  "seconds": 0.71,
   "summary": "3 sets reviewed, no team has to stay scoreless on every line"
  },
  "zz-critic.v66": {
-  "at": "2027-01-01T14:30:30.850291+00:00",
+  "at": "2027-01-01T15:00:20.580778+00:00",
   "metrics": {
    "live_change": false,
    "miss": 0.847079247238945,
@@ -4169,7 +4172,7 @@
     }
    ]
   },
-  "seconds": 0.49,
+  "seconds": 0.37,
   "summary": "V66 shadow · 84.7% estimated miss risk"
  },
  "zz-data.fetch_finals": {
@@ -4183,10 +4186,10 @@
   "summary": "Checked 3 due matches: 0 finals stored, 0 void"
  },
  "zz-data.five_inputs": {
-  "at": "2027-01-01T14:57:51.059755+00:00",
+  "at": "2027-01-01T15:02:20.924064+00:00",
   "metrics": {
    "engine_check": {
-    "as_of": "2027-01-01T14:56:33.396656+00:00",
+    "as_of": "2027-01-01T15:00:42.525945+00:00",
     "fixture_count": 0,
     "live_change": false,
     "mode": "shadow",
@@ -4215,7 +4218,7 @@
       "match": "Olympique Béja v Club Africain",
       "next_retry": "2027-01-01T15:34:09.769647+00:00",
       "no_retry": null,
-      "price_minutes": 402,
+      "price_minutes": 407,
       "price_state": "PROVIDER_EXPIRED",
       "prices": {
        "accepted": 0,
@@ -4223,65 +4226,65 @@
         {
          "bookmaker": "1xBet",
          "expires": "2027-01-01T14:15:39+00:00",
-         "provider_minutes": 402.2,
+         "provider_minutes": 406.7,
          "provider_update": "2027-01-01T08:15:39+00:00",
          "reason": "provider_expired",
          "receipt": "2027-01-01T14:34:09.760580+00:00",
-         "receipt_minutes": 23.7,
+         "receipt_minutes": 28.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Bet365",
          "expires": "2027-01-01T14:15:39+00:00",
-         "provider_minutes": 402.2,
+         "provider_minutes": 406.7,
          "provider_update": "2027-01-01T08:15:39+00:00",
          "reason": "provider_expired",
          "receipt": "2027-01-01T14:34:09.760580+00:00",
-         "receipt_minutes": 23.7,
+         "receipt_minutes": 28.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Betano",
          "expires": "2027-01-01T14:15:39+00:00",
-         "provider_minutes": 402.2,
+         "provider_minutes": 406.7,
          "provider_update": "2027-01-01T08:15:39+00:00",
          "reason": "provider_expired",
          "receipt": "2027-01-01T14:34:09.760580+00:00",
-         "receipt_minutes": 23.7,
+         "receipt_minutes": 28.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Betfair",
          "expires": "2027-01-01T14:15:39+00:00",
-         "provider_minutes": 402.2,
+         "provider_minutes": 406.7,
          "provider_update": "2027-01-01T08:15:39+00:00",
          "reason": "provider_expired",
          "receipt": "2027-01-01T14:34:09.760580+00:00",
-         "receipt_minutes": 23.7,
+         "receipt_minutes": 28.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Marathonbet",
          "expires": "2027-01-01T14:15:39+00:00",
-         "provider_minutes": 402.2,
+         "provider_minutes": 406.7,
          "provider_update": "2027-01-01T08:15:39+00:00",
          "reason": "provider_expired",
          "receipt": "2027-01-01T14:34:09.760580+00:00",
-         "receipt_minutes": 23.7,
+         "receipt_minutes": 28.2,
          "state": "PROVIDER_EXPIRED"
         }
        ],
-       "checked_at": "2027-01-01T14:57:49.526009+00:00",
+       "checked_at": "2027-01-01T15:02:19.375537+00:00",
        "expires": null,
        "rejected": 5,
        "state": "PROVIDER_EXPIRED",
        "stored": 5,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 24,
+      "receipt_minutes": 28,
       "state": "too_old",
       "stored": 5,
-      "text": "Olympique Béja v Club Africain: prices are 6 h 42 min old and the limit is 6 hours. 0 of 5 price lists accepted. Waiting for the bookmakers' next update",
+      "text": "Olympique Béja v Club Africain: prices are 6 h 47 min old and the limit is 6 hours. 0 of 5 price lists accepted. Waiting for the bookmakers' next update",
       "usable": 0
      },
      {
@@ -4292,7 +4295,7 @@
       "match": "US Biskra v Olympique Akbou",
       "next_retry": "2027-01-01T15:34:10.069847+00:00",
       "no_retry": null,
-      "price_minutes": 402,
+      "price_minutes": 407,
       "price_state": "PROVIDER_EXPIRED",
       "prices": {
        "accepted": 0,
@@ -4300,55 +4303,55 @@
         {
          "bookmaker": "1xBet",
          "expires": "2027-01-01T14:15:39+00:00",
-         "provider_minutes": 402.2,
+         "provider_minutes": 406.7,
          "provider_update": "2027-01-01T08:15:39+00:00",
          "reason": "provider_expired",
          "receipt": "2027-01-01T14:34:10.061973+00:00",
-         "receipt_minutes": 23.7,
+         "receipt_minutes": 28.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Bet365",
          "expires": "2027-01-01T14:15:39+00:00",
-         "provider_minutes": 402.2,
+         "provider_minutes": 406.7,
          "provider_update": "2027-01-01T08:15:39+00:00",
          "reason": "provider_expired",
          "receipt": "2027-01-01T14:34:10.061973+00:00",
-         "receipt_minutes": 23.7,
+         "receipt_minutes": 28.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Marathonbet",
          "expires": "2027-01-01T14:15:39+00:00",
-         "provider_minutes": 402.2,
+         "provider_minutes": 406.7,
          "provider_update": "2027-01-01T08:15:39+00:00",
          "reason": "provider_expired",
          "receipt": "2027-01-01T14:34:10.061973+00:00",
-         "receipt_minutes": 23.7,
+         "receipt_minutes": 28.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "William Hill",
          "expires": "2027-01-01T14:15:39+00:00",
-         "provider_minutes": 402.2,
+         "provider_minutes": 406.7,
          "provider_update": "2027-01-01T08:15:39+00:00",
          "reason": "provider_expired",
          "receipt": "2027-01-01T14:34:10.061973+00:00",
-         "receipt_minutes": 23.7,
+         "receipt_minutes": 28.2,
          "state": "PROVIDER_EXPIRED"
         }
        ],
-       "checked_at": "2027-01-01T14:57:49.526009+00:00",
+       "checked_at": "2027-01-01T15:02:19.375537+00:00",
        "expires": null,
        "rejected": 4,
        "state": "PROVIDER_EXPIRED",
        "stored": 4,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 24,
+      "receipt_minutes": 28,
       "state": "too_old",
       "stored": 4,
-      "text": "US Biskra v Olympique Akbou: prices are 6 h 42 min old and the limit is 6 hours. 0 of 4 price lists accepted. Waiting for the bookmakers' next update",
+      "text": "US Biskra v Olympique Akbou: prices are 6 h 47 min old and the limit is 6 hours. 0 of 4 price lists accepted. Waiting for the bookmakers' next update",
       "usable": 0
      }
     ],
@@ -4362,25 +4365,25 @@
    "research_only": true,
    "slates": []
   },
-  "seconds": 1.53,
+  "seconds": 1.54,
   "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-03: saved, not locked, 0 of 2 matches have prices the lock accepts"
  },
  "zz-data.freshness": {
-  "at": "2027-01-01T14:45:20.542434+00:00",
+  "at": "2027-01-01T15:00:21.565906+00:00",
   "metrics": {
    "ages_minutes": {
-    "collector": 117.3,
-    "evidence": 3.0,
-    "predictions": 1.4,
-    "results": 5.3
+    "collector": 132.3,
+    "evidence": 9.8,
+    "predictions": 8.1,
+    "results": 3.9
    },
    "allowance": {
-    "as_of": "2027-01-01T14:42:17.450845+00:00",
+    "as_of": "2027-01-01T14:50:31.255341+00:00",
     "day": "2027-01-01",
     "limit": 7500,
     "mode": "normal",
-    "tracked": 3390,
-    "used": 4166
+    "tracked": 3393,
+    "used": 4171
    },
    "duplicates": 0,
    "finals_overdue": 0,
@@ -4406,8 +4409,8 @@
    },
    "provider_fresh": 0
   },
-  "seconds": 1.23,
-  "summary": "Live data 5 min old, 0 finals overdue, 4166 of 7500 requests used"
+  "seconds": 2.31,
+  "summary": "Live data 10 min old, 0 finals overdue, 4171 of 7500 requests used"
  },
  "zz-data.players": {
   "at": "2027-01-01T14:50:24.859370+00:00",
@@ -4425,10 +4428,10 @@
   "summary": "172 of 173 match records stored for 12 teams, 30 of 30 requests used today"
  },
  "zz-data.v66": {
-  "at": "2027-01-01T14:45:24.247067+00:00",
+  "at": "2027-01-01T15:00:27.919400+00:00",
   "metrics": {
    "collector": {
-    "at": "2027-01-01T14:35:30.106868+00:00",
+    "at": "2027-01-01T14:50:19.350357+00:00",
     "state": "no key or daily cap"
    },
    "errors": {},
@@ -4437,14 +4440,14 @@
    "raw_dates": 14,
    "research_only": true
   },
-  "seconds": 0.24,
+  "seconds": 0.51,
   "summary": "V66 shadow · 2432 fixtures across 14 dates · 0 invalid sources"
  },
  "zz-design.five_display": {
-  "at": "2027-01-01T14:45:20.015741+00:00",
+  "at": "2027-01-01T15:00:19.816993+00:00",
   "metrics": {
    "engine_check": {
-    "as_of": "2027-01-01T14:44:00.908069+00:00",
+    "as_of": "2027-01-01T14:56:33.396656+00:00",
     "live_change": false,
     "mode": "shadow",
     "preview": null,
@@ -4454,7 +4457,7 @@
     "shadow": "V64",
     "state": "checked",
     "summary": "6 primary records checked for separation",
-    "verified": 8,
+    "verified": 9,
     "worker": "zz-design"
    },
    "issues": 0,
@@ -4462,18 +4465,18 @@
    "research_only": true,
    "sets": 7
   },
-  "seconds": 0.52,
+  "seconds": 0.32,
   "summary": "Website study checked · 7 recent sets, 0 display issues"
  },
  "zz-design.v66": {
-  "at": "2027-01-01T14:30:30.940731+00:00",
+  "at": "2027-01-01T15:00:20.385373+00:00",
   "metrics": {
    "available": true,
    "live_change": false,
    "research_only": true,
    "visible_lines": 5
   },
-  "seconds": 0.47,
+  "seconds": 0.52,
   "summary": "V66 shadow · 5 lines available on the match card"
  },
  "zz-design.website": {
@@ -4522,29 +4525,17 @@
   "summary": "Website data builds in 19.5 s, 4.41 MB, 63 games today"
  },
  "zz-market.history": {
-  "at": "2027-01-01T14:45:28.186206+00:00",
+  "at": "2027-01-01T15:00:32.522023+00:00",
   "metrics": {
-   "handicap_moments": 235,
+   "handicap_moments": 223,
    "live_change": false,
    "live_weight": 0,
    "matches": [
-    {
-     "answers": 63,
-     "home": 0.0013,
-     "match": "Wigan v Bradford",
-     "moments": 8
-    },
     {
      "answers": 61,
      "home": 0.0054,
      "match": "Cagliari v Genoa",
      "moments": 2
-    },
-    {
-     "answers": 20,
-     "home": 0.0021,
-     "match": "Birmingham v Portsmouth",
-     "moments": 8
     },
     {
      "answers": 20,
@@ -4575,17 +4566,29 @@
      "home": -0.0496,
      "match": "MB Rouisset v MC Oran",
      "moments": 2
+    },
+    {
+     "answers": 2,
+     "home": -0.0192,
+     "match": "Teruel v Antequera",
+     "moments": 1
+    },
+    {
+     "answers": 2,
+     "home": 0.0133,
+     "match": "Real Madrid v Getafe",
+     "moments": 0
     }
    ],
    "requests": 0,
    "research_only": true,
    "without_prices": 0
   },
-  "seconds": 8.77,
-  "summary": "8 matches followed, 192 stored price answers; moved most: MB Rouisset v MC Oran: home -5.0%"
+  "seconds": 13.18,
+  "summary": "8 matches followed, 113 stored price answers; moved most: MB Rouisset v MC Oran: home -5.0%"
  },
  "zz-market.v66": {
-  "at": "2027-01-01T14:55:24.832971+00:00",
+  "at": "2027-01-01T15:00:36.523443+00:00",
   "metrics": {
    "compared": 0,
    "live_change": false,
@@ -4615,16 +4618,16 @@
    "research_only": true,
    "state": "no comparable prices"
   },
-  "seconds": 5.42,
+  "seconds": 3.94,
   "summary": "V66 shadow · 2 price-assisted dates · 0 independent legs compared"
  },
  "zz-news.search": {
-  "at": "2027-01-01T14:55:23.574690+00:00",
+  "at": "2027-01-01T15:00:25.476705+00:00",
   "metrics": {
    "engine_check": {
-    "as_of": "2027-01-01T14:52:24.260482+00:00",
-    "covered": 4,
-    "fixtures": 4,
+    "as_of": "2027-01-01T14:56:33.396656+00:00",
+    "covered": 0,
+    "fixtures": 0,
     "live_change": false,
     "mode": "shadow",
     "preview": null,
@@ -4636,7 +4639,7 @@
     },
     "shadow": "V64",
     "state": "checked",
-    "summary": "News searches cover 4 of 4 shared matches",
+    "summary": "No shared matches due",
     "verified": 9,
     "worker": "zz-news"
    },
@@ -4656,11 +4659,11 @@
     "openai": "working"
    }
   },
-  "seconds": 4.31,
+  "seconds": 6.17,
   "summary": "12 matches followed, 3 reported absences with a source, 48 of 48 searches used today"
  },
  "zz-news.v66": {
-  "at": "2027-01-01T14:45:23.892919+00:00",
+  "at": "2027-01-01T15:00:26.073672+00:00",
   "metrics": {
    "confirmed": 0,
    "live_change": false,
@@ -4680,7 +4683,7 @@
    ],
    "research_only": true
   },
-  "seconds": 0.18,
+  "seconds": 0.54,
   "summary": "V66 shadow · 0 confirmed team sheets"
  },
  "zz-pairs.daily_pick": {
@@ -4718,10 +4721,10 @@
   "summary": "Pair a day ahead · 2027-01-03: Olympique Béja v Club Africain and US Biskra v Olympique Akbou named, the scores lock at midnight"
  },
  "zz-pairs.five_select": {
-  "at": "2027-01-01T14:57:50.533828+00:00",
+  "at": "2027-01-01T15:02:20.382717+00:00",
   "metrics": {
    "engine_check": {
-    "as_of": "2027-01-01T14:56:33.396656+00:00",
+    "as_of": "2027-01-01T15:00:42.525945+00:00",
     "live_change": false,
     "missed": 0,
     "mode": "shadow",
@@ -4765,7 +4768,7 @@
    "unofficial_previews": [],
    "v63_from_day": "2026-12-24",
    "v63_preview": {
-    "as_of": "2027-01-01T14:57:49.536816+00:00",
+    "as_of": "2027-01-01T15:02:19.386406+00:00",
     "day": "2027-01-03",
     "fixtures": [
      {
@@ -4800,7 +4803,7 @@
       "id": "1607514",
       "lineup": false,
       "match": "Olympique Béja v Club Africain",
-      "next_refresh": "2027-01-01T14:57:49.536816+00:00",
+      "next_refresh": "2027-01-01T15:02:19.386406+00:00",
       "prices": "PROVIDER_EXPIRED",
       "reason": "PROVIDER_EXPIRED",
       "refused": {
@@ -4813,7 +4816,7 @@
       "id": "1611484",
       "lineup": false,
       "match": "US Biskra v Olympique Akbou",
-      "next_refresh": "2027-01-01T14:57:49.536816+00:00",
+      "next_refresh": "2027-01-01T15:02:19.386406+00:00",
       "prices": "PROVIDER_EXPIRED",
       "reason": "PROVIDER_EXPIRED",
       "refused": {
@@ -4827,7 +4830,7 @@
    "v63_started": "2026-12-23T03:18:19.850548+00:00",
    "v65_from_day": "2026-12-29",
    "v65_preview": {
-    "as_of": "2027-01-01T14:57:49.536816+00:00",
+    "as_of": "2027-01-01T15:02:19.386406+00:00",
     "combination": null,
     "coverage": null,
     "day": "2027-01-03",
@@ -4873,7 +4876,7 @@
   "summary": "V65 Exact Five Double · Decision recorded"
  },
  "zz-pairs.study": {
-  "at": "2027-01-01T14:48:51.785092+00:00",
+  "at": "2027-01-01T14:58:51.640796+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -5056,11 +5059,11 @@
     }
    }
   },
-  "seconds": 0.59,
+  "seconds": 0.61,
   "summary": "2 of 19 V52 pairs won (includes challenger days). Most common miss: Neither real score was on any line"
  },
  "zz-pairs.v66": {
-  "at": "2027-01-01T14:55:23.109370+00:00",
+  "at": "2027-01-01T15:00:33.332412+00:00",
   "metrics": {
    "fixtures": 2432,
    "invalid": {},
@@ -5068,10 +5071,12 @@
    "live_change": false,
    "research_only": true,
    "state": "scanned",
-   "written": []
+   "written": [
+    "2027-01-02-T-60"
+   ]
   },
-  "seconds": 0.55,
-  "summary": "V66 shadow · 2432 fixtures checked · 0 updates · 0 dates need review"
+  "seconds": 10.23,
+  "summary": "V66 shadow · 2432 fixtures checked · 1 updates · 0 dates need review"
  },
  "zz-pairs.week_plan": {
   "at": "2027-01-01T14:40:00.602380+00:00",
@@ -5127,25 +5132,25 @@
   "summary": "The week ahead · a favourite for 6 of 6 days, 0 worked out now"
  },
  "zz-scores.compare_models": {
-  "at": "2027-01-01T14:48:51.636376+00:00",
+  "at": "2027-01-01T14:58:51.515948+00:00",
   "metrics": {
    "gains": [
     {
      "better": "live",
-     "days": 20,
-     "gain": 0.00146,
-     "games": 1674,
-     "high": 0.00328,
-     "low": -0.00119,
+     "days": 21,
+     "gain": 0.00145,
+     "games": 1680,
+     "high": 0.00335,
+     "low": -0.00111,
      "worse": "prices"
     },
     {
      "better": "live",
-     "days": 20,
+     "days": 21,
      "gain": 0.00339,
-     "games": 1674,
-     "high": 0.00545,
-     "low": 0.00064,
+     "games": 1680,
+     "high": 0.00543,
+     "low": 0.0007,
      "worse": "earlier"
     }
    ],
@@ -5237,144 +5242,144 @@
    ],
    "models": {
     "earlier": {
-     "brier": 0.929,
-     "games": 1674,
+     "brier": 0.9289,
+     "games": 1680,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 396.0,
-       "happened": 389
+       "expected": 397.4,
+       "happened": 390
       },
       "0-0": {
-       "expected": 119.1,
+       "expected": 119.5,
        "happened": 105
       },
       "5 or more goals": {
-       "expected": 271.6,
-       "happened": 279
+       "expected": 272.5,
+       "happened": 280
       },
       "draws": {
-       "expected": 421.6,
-       "happened": 420
+       "expected": 423.1,
+       "happened": 422
       }
      },
-     "log_loss": 2.9363,
-     "top_five_expected": 823.4,
-     "top_five_hits": 814,
-     "top_score_expected": 211.3,
-     "top_score_hits": 210,
-     "win_draw_lose_hits": 855
+     "log_loss": 2.9355,
+     "top_five_expected": 826.4,
+     "top_five_hits": 817,
+     "top_score_expected": 212.1,
+     "top_score_hits": 212,
+     "win_draw_lose_hits": 857
     },
     "live": {
-     "brier": 0.9289,
-     "games": 1674,
+     "brier": 0.9288,
+     "games": 1680,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 386.6,
-       "happened": 389
+       "expected": 388.0,
+       "happened": 390
       },
       "0-0": {
-       "expected": 116.4,
+       "expected": 116.9,
        "happened": 105
       },
       "5 or more goals": {
-       "expected": 273.6,
-       "happened": 279
+       "expected": 274.5,
+       "happened": 280
       },
       "draws": {
-       "expected": 412.4,
-       "happened": 420
+       "expected": 413.9,
+       "happened": 422
       }
      },
-     "log_loss": 2.9329,
-     "top_five_expected": 815.4,
-     "top_five_hits": 813,
-     "top_score_expected": 207.5,
-     "top_score_hits": 204,
-     "win_draw_lose_hits": 854
+     "log_loss": 2.9321,
+     "top_five_expected": 818.3,
+     "top_five_hits": 816,
+     "top_score_expected": 208.3,
+     "top_score_hits": 206,
+     "win_draw_lose_hits": 856
     },
     "prices": {
      "brier": 0.9287,
-     "games": 1674,
+     "games": 1680,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 393.9,
-       "happened": 389
+       "expected": 395.4,
+       "happened": 390
       },
       "0-0": {
-       "expected": 115.3,
+       "expected": 115.7,
        "happened": 105
       },
       "5 or more goals": {
-       "expected": 274.8,
-       "happened": 279
+       "expected": 275.7,
+       "happened": 280
       },
       "draws": {
-       "expected": 410.4,
-       "happened": 420
+       "expected": 411.9,
+       "happened": 422
       }
      },
-     "log_loss": 2.9344,
-     "top_five_expected": 821.1,
-     "top_five_hits": 820,
-     "top_score_expected": 208.2,
-     "top_score_hits": 207,
-     "win_draw_lose_hits": 854
+     "log_loss": 2.9335,
+     "top_five_expected": 824.1,
+     "top_five_hits": 823,
+     "top_score_expected": 208.9,
+     "top_score_hits": 209,
+     "win_draw_lose_hits": 856
     }
    },
    "website": {
-    "days": 20,
-    "games": 1674,
+    "days": 21,
+    "games": 1680,
     "kinds": {
      "0 or 1 goal": {
-      "expected": 386.6,
-      "happened": 389
+      "expected": 388.0,
+      "happened": 390
      },
      "0-0": {
-      "expected": 116.4,
+      "expected": 116.9,
       "happened": 105
      },
      "5 or more goals": {
-      "expected": 273.6,
-      "happened": 279
+      "expected": 274.5,
+      "happened": 280
      },
      "draws": {
-      "expected": 412.4,
-      "happened": 420
+      "expected": 413.9,
+      "happened": 422
      }
     },
     "rows": [
      {
-      "five": 820,
-      "log_loss": 2.9344,
+      "five": 823,
+      "log_loss": 2.9335,
       "name": "Bookmaker prices",
-      "top": 207,
-      "wdl": 854
+      "top": 209,
+      "wdl": 856
      },
      {
-      "five": 814,
-      "log_loss": 2.9363,
+      "five": 817,
+      "log_loss": 2.9355,
       "name": "Earlier model",
-      "top": 210,
-      "wdl": 855
+      "top": 212,
+      "wdl": 857
      },
      {
-      "five": 813,
-      "log_loss": 2.9329,
+      "five": 816,
+      "log_loss": 2.9321,
       "name": "Live model",
-      "top": 204,
-      "wdl": 854
+      "top": 206,
+      "wdl": 856
      }
     ],
     "verdict": "level with"
    }
   },
-  "seconds": 2.17,
-  "summary": "1674 games on 20 days: live model level with bookmaker prices; top score right 204 times, 208 expected"
+  "seconds": 2.16,
+  "summary": "1680 games on 21 days: live model level with bookmaker prices; top score right 206 times, 208 expected"
  },
  "zz-scores.fit": {
-  "at": "2027-01-01T14:48:52.892621+00:00",
+  "at": "2027-01-01T14:58:52.755813+00:00",
   "metrics": {
-   "as_of": "2027-01-01T14:48:51.651223+00:00",
+   "as_of": "2027-01-01T14:58:51.531063+00:00",
    "days": 20,
    "folds": [
     {
@@ -5562,21 +5567,21 @@
     0.0
    ]
   },
-  "seconds": 1.23,
+  "seconds": 1.21,
   "summary": "1674 eligible games, tested on 1555 later games. No clear gain, keeping the current model"
  },
  "zz-scores.five_fit": {
-  "at": "2027-01-01T14:48:54.347910+00:00",
+  "at": "2027-01-01T15:00:32.013383+00:00",
   "metrics": {
    "baseline": 30,
    "days": 20,
    "engine_check": {
-    "as_of": "2027-01-01T14:48:12.238742+00:00",
+    "as_of": "2027-01-01T14:56:33.396656+00:00",
     "live_change": false,
     "loss": {
      "official": [
-      4.29918,
-      4.27688
+      4.61651,
+      4.59171
      ],
      "unofficial": [
       5.56544,
@@ -5590,8 +5595,8 @@
     "research_only": true,
     "shadow": "V64",
     "state": "checked",
-    "summary": "8 verified comparisons, 0 with a news adjustment",
-    "verified": 8,
+    "summary": "9 verified comparisons, 0 with a news adjustment",
+    "verified": 9,
     "worker": "zz-scores"
    },
    "last_receipt": "2027-01-01T14:48:16.005726+00:00",
@@ -5604,7 +5609,7 @@
    "weight": 0.0,
    "wins": 30
   },
-  "seconds": 1.44,
+  "seconds": 2.71,
   "summary": "Five-line training used 680 historical pairs, 511 tested on later days"
  },
  "zz-scores.ideas": {
@@ -5855,25 +5860,31 @@
   "summary": "9 ideas on 4613 settled matches, 43 days: none proven better than the live method"
  },
  "zz-scores.matches": {
-  "at": "2027-01-01T14:50:24.774064+00:00",
+  "at": "2027-01-01T15:00:29.243377+00:00",
   "metrics": {
    "by_reason": {
-    "coming": 6,
-    "official": 4,
+    "coming": 8,
+    "official": 3,
     "planned": 12,
     "predictable": 2,
-    "unofficial": 2
+    "unofficial": 1
    },
    "failed": 0,
    "followed": 26,
    "live_change": false,
    "updated": [
-    "Smouha SC v Future FC"
+    "Cagliari v Genoa",
+    "Leeds v Everton",
+    "Olympique Béja v Club Africain",
+    "US Biskra v Olympique Akbou",
+    "El Gouna FC v Al Ahly",
+    "Liverpool v Coventry",
+    "Nottingham Forest v Fulham"
    ],
    "waiting": 0
   },
-  "seconds": 5.45,
-  "summary": "26 matches followed (4 official, 2 unofficial, 2 most predictable, 12 of V65's favourites for the week, 6 other matches of the coming days); 1 updated"
+  "seconds": 9.97,
+  "summary": "26 matches followed (3 official, 1 unofficial, 2 most predictable, 12 of V65's favourites for the week, 8 other matches of the coming days); 7 updated"
  },
  "zz-scores.register": {
   "at": "2027-01-01T14:55:19.860291+00:00",
@@ -5892,7 +5903,7 @@
   "summary": "0 matches added to the register, 293 so far"
  },
  "zz-scores.v66": {
-  "at": "2027-01-01T14:00:41.351831+00:00",
+  "at": "2027-01-01T15:00:37.054919+00:00",
   "metrics": {
    "calibration": 0.0002603889070760324,
    "grids": 2,
@@ -5902,11 +5913,11 @@
    "research_only": true,
    "training": 183587
   },
-  "seconds": 4.39,
+  "seconds": 4.98,
   "summary": "V66 shadow · 2 time-weighted grids · 183587 matches"
  },
  "zz-tactics.scenarios": {
-  "at": "2027-01-01T14:30:41.368510+00:00",
+  "at": "2027-01-01T15:00:32.789390+00:00",
   "metrics": {
    "followed": 8,
    "live_change": false,
@@ -5915,11 +5926,11 @@
    "simulation_agrees": true,
    "updated": 2
   },
-  "seconds": 11.5,
+  "seconds": 13.41,
   "summary": "8 matches followed, 2 worked out again; 2027-01-01 official: 6.9% with score effects against 6.5%"
  },
  "zz-tactics.v66": {
-  "at": "2027-01-01T14:00:41.361112+00:00",
+  "at": "2027-01-01T15:00:37.007989+00:00",
   "metrics": {
    "grids": 2,
    "halftimes": 157788,
@@ -5927,7 +5938,7 @@
    "mode": "pre-match research",
    "research_only": true
   },
-  "seconds": 3.96,
+  "seconds": 4.16,
   "summary": "V66 shadow · 2 match-state grids · 157788 half-time records"
  },
  "zz-update.deployment": {
@@ -5940,11 +5951,11 @@
   "summary": "Website: the host answers; the site is private, so its pages are not opened from here"
  },
  "zz-update.five_health": {
-  "at": "2027-01-01T14:45:25.631057+00:00",
+  "at": "2027-01-01T15:00:26.235388+00:00",
   "metrics": {
    "engine_check": {
-    "age_minutes": 1,
-    "as_of": "2027-01-01T14:44:00.908069+00:00",
+    "age_minutes": 4,
+    "as_of": "2027-01-01T14:56:33.396656+00:00",
     "live_change": false,
     "mode": "shadow",
     "preview": null,
@@ -5953,7 +5964,7 @@
     "shadow": "V64",
     "state": "checked",
     "summary": "Private comparison is up to date",
-    "verified": 8,
+    "verified": 9,
     "worker": "zz-update"
    },
    "live_change": false,
@@ -5961,7 +5972,7 @@
    "research_only": true,
    "windows": []
   },
-  "seconds": 0.32,
+  "seconds": 0.87,
   "summary": "Official five schedule checked · 0 overdue"
  },
  "zz-update.integrity": {
@@ -6107,21 +6118,21 @@
   "summary": "Started Private shadow check; its result is not known yet"
  },
  "zz-update.v66": {
-  "at": "2027-01-01T14:45:25.830565+00:00",
+  "at": "2027-01-01T15:00:26.720388+00:00",
   "metrics": {
    "errors": null,
-   "last_collection": "2027-01-01T14:35:30.106868+00:00",
+   "last_collection": "2027-01-01T14:50:19.350357+00:00",
    "latest_skip": null,
    "live_change": false,
    "locked": true,
    "research_only": true,
    "source": "no key or daily cap"
   },
-  "seconds": 0.17,
+  "seconds": 0.41,
   "summary": "V66 shadow · Daily lock saved · collection no key or daily cap"
  },
  "zz-update.workflows": {
-  "at": "2027-01-01T14:45:25.285069+00:00",
+  "at": "2027-01-01T15:00:25.309151+00:00",
   "metrics": {
    "jobs": {
     "backfill-verified-results.yml": {
@@ -6141,8 +6152,8 @@
     "fast-website-results.yml": {
      "active": 0,
      "failed_in_a_row": 0,
-     "last": "2027-01-01T07:49:07+00:00",
-     "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/53109086440",
+     "last": "2027-01-01T14:46:35+00:00",
+     "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/53153943388",
      "result": "success"
     },
     "index-prediction-evidence.yml": {
@@ -6203,7 +6214,7 @@
     }
    }
   },
-  "seconds": 6.0,
+  "seconds": 6.08,
   "summary": "10 of 11 main jobs passed their last run"
  }
 }
