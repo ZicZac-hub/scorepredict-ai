@@ -43,7 +43,7 @@
   },
   "version": "v65-beside-1"
  },
- "checked_at": "2027-01-01T12:55:21.797688+00:00",
+ "checked_at": "2027-01-01T13:10:16.722878+00:00",
  "coverage_trial": {
   "changed": 0,
   "gained": 0,
@@ -76,6 +76,11 @@
     "engine_state": "combined",
     "sha256": "8126ee40fb41956030771051e69431fcdef2ffe38aa3a379ba9328bf28c78667",
     "state": "pending"
+   },
+   "2027-01-02": {
+    "engine_state": "combined",
+    "sha256": "ba790a06620b620e1c82da1208723d2b0dd2b6c6d88d41aba3312aba2a666835",
+    "state": "pending"
    }
   },
   "unofficial": {
@@ -93,6 +98,11 @@
     "engine_state": "combined",
     "sha256": "561084f59fc50bb8d04467f90f9565d9f31d7094165cf841aeabf8896abfe11a",
     "state": "verified"
+   },
+   "2027-01-02": {
+    "engine_state": "combined",
+    "sha256": "6c038ec57aecf41f7422b956f50c34476ddd795c4cd7046a7cb1887ff29fac11",
+    "state": "pending"
    }
   },
   "unofficial_2": {
@@ -107,71 +117,71 @@
  "matches": {
   "arms": {
    "market": {
-    "brier": 0.9222,
-    "log_loss": 3.03576
+    "brier": 0.92223,
+    "log_loss": 3.03465
    },
    "v63": {
-    "brier": 0.92214,
-    "log_loss": 2.88208
+    "brier": 0.92218,
+    "log_loss": 2.88164
    },
    "v64": {
-    "brier": 0.92182,
-    "log_loss": 2.87025
+    "brier": 0.92186,
+    "log_loss": 2.86974
    },
    "v65": {
-    "brier": 0.92201,
-    "log_loss": 2.87693
+    "brier": 0.92206,
+    "log_loss": 2.87647
    }
   },
   "challenger": {
    "gain_on_v65": {
     "days": 5,
-    "high": 0.00398,
+    "high": 0.00403,
     "low": 0.00214,
-    "mean": 0.0029,
-    "n": 238
+    "mean": 0.00292,
+    "n": 239
    },
-   "log_loss": 2.87404,
+   "log_loss": 2.87356,
    "shares": {
     "v63": 0.4,
     "v64": 0.6
    },
    "used": false
   },
-  "compared": 238,
+  "compared": 239,
   "days": 5,
   "gain_on": {
    "market": {
     "days": 5,
     "high": 0.25283,
-    "low": 0.00734,
-    "mean": 0.15883,
-    "n": 238
+    "low": 0.00727,
+    "mean": 0.15818,
+    "n": 239
    },
    "v63": {
     "days": 5,
-    "high": 0.00735,
+    "high": 0.00737,
     "low": 0.00374,
-    "mean": 0.00515,
-    "n": 238
+    "mean": 0.00517,
+    "n": 239
    },
    "v64": {
     "days": 5,
     "high": -0.00492,
-    "low": -0.00935,
-    "mean": -0.00669,
-    "n": 238
+    "low": -0.00948,
+    "mean": -0.00674,
+    "n": 239
    }
   },
   "issued": {
-   "log_loss": 2.87693,
-   "matches": 238,
+   "log_loss": 2.87647,
+   "matches": 239,
    "without_v64": 0
   },
   "states": {
    "earlier_inputs": 2,
    "pending": 18,
-   "verified": 238,
+   "verified": 239,
    "void": 2
   }
  },
@@ -243,7 +253,7 @@
     ]
    },
    "states": {
-    "pending": 1,
+    "pending": 2,
     "skipped": 0,
     "verified": 3
    },
@@ -352,6 +362,7 @@
     ]
    },
    "states": {
+    "pending": 1,
     "skipped": 0,
     "verified": 3
    },
@@ -506,6 +517,6 @@
   "V65 clearly behind V63": false,
   "a V65 record fails its own validation": false
  },
- "sha256": "a5015cf41026e8a4f39db894bfb8fefc34998133c8c914a493714e0e8f8eda18",
+ "sha256": "1162b74ebf99f7817e6660c71f902e83be9828bf7e3fdbc11bd5c62fe5533ad1",
  "superiority_proven": false
 }
