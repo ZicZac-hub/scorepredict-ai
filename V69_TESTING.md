@@ -31,7 +31,7 @@ Before a card is sealed: at least 4 usable matches, both fixture lists of the da
 Some points that are easy to miss:
 
 - **The full hour counts.** The looks at 11 pm and at midnight use what had been received by 23:00:00 and 00:00:00. So a match at exactly midnight can be on the 11 pm card. A look that starts less than 10 minutes late still stands for the full hour. A later one stands for its own moment. Nothing is sealed later than 45 minutes before the first kickoff, or after 4 am.
-- **Many cards can lock at 11 pm.** Midnight in Sydney is the afternoon in Europe and Africa, where many matches start. On the three stored days that were rehearsed before the release (30 December to 1 January) the card had a match at exactly midnight each time. The Bet365 test in the table below used the odds at midnight. So live cards can differ from the measured ones.
+- **Many cards can lock at 11 pm.** Midnight in Sydney is the afternoon in Europe and Africa, where many matches start. With every league that was so on 21 of 41 replay days, with the chosen leagues on 3 of 39. The Bet365 test in the table below used the odds at midnight. So live cards can differ from the measured ones.
 - **Two fixture lists.** A Sydney day lies in two of the provider's dates. Both lists must be fresh.
 - **The job did not run.** When V69 was off or its job did not run until 4 am, the day is sealed as "no card" with that reason at the next pass.
 - **A damaged record** is never shown, graded or replaced. `--check` reports it.
@@ -48,7 +48,7 @@ With equal stakes the break-even rate can differ a little from the one on the ca
 
 ## What was measured before the start
 
-These tests were made with every league, before the list of leagues came.
+These tests were made with every league, before the list of leagues came. **Cards from the chosen leagues win less often and pay more when they win.** In a replay with the live rules and real Bet365 odds, 19 November to 31 December 2026, 3 of 39 cards won (7.7%), stated 8.1%, needed 9.4% to break even, about $90 expected back per $100. With every league the same replay gave 6 of 41, stated 12.5%, needed 14.5%, about $89 expected back. The best pair of the day in 2026 without looking at odds: 66 of 365 with every league, 21 of 305 with the chosen leagues. None of this is enough to show a difference in profit.
 
 | Test | Result |
 | --- | --- |
@@ -81,7 +81,7 @@ Do not edit `data/v69/settings.json` by hand. It is sealed, and V69 stops when t
 
 ## Change the leagues
 
-`python v69_worker.py --leagues "39, 40, 41"` with the whole new list, by the provider's numbers, then commit `data/v69/settings.json`. `data/v69/settings.json` holds the list with numbers, countries and names. A number that is not known is refused. The new list counts from the next pass on, and the preview is made again at once. A locked card stays.
+`python v69_worker.py --leagues "39, 40, 41"` with the whole new list, by the provider's numbers, then commit `data/v69/settings.json`. `data/v69/settings.json` holds the list with numbers, countries and names. A number that is not known is refused. The new list counts from the next look on. Between 6 pm and 11 pm the preview is made again with the next pass. A locked card stays.
 
 ## Switch it off, or take it back
 

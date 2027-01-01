@@ -639,6 +639,8 @@ def main(argv=None):
     p.add_argument("--publish", action="store_true", help="with --bookmakers or --leagues: send the change to main")
     p.add_argument("--start", action="store_true", help="once: seal the settings and switch V69 on for testing, with Bet365")
     args = p.parse_args(argv)
+    if args.bookmakers is not None and args.leagues is not None:
+        p.error("one change at a time: --bookmakers or --leagues")
     if args.check:
         wrong = check(args.root)
         print("\n".join(f"::error::{x}" for x in wrong) or "Every saved V69 record passed its check")
