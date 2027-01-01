@@ -84,7 +84,7 @@ def test_the_released_files_are_usable():
     assert rules["prospective"]["claim_needs"]["settled_doubles"] == 60 and rules["prospective"]["claim_needs"]["matches"] == 1000
 
 
-@pytest.mark.parametrize("path,locked", [("data/v65_1/forecasts/2027-01-10/own_1.json", True), ("data/v65_1/selection/2027-01-10.json", True), ("data/v65_1/grids/2027-01-10.json", True),
+@pytest.mark.parametrize("path,locked", [("data/v65_1/forecasts/2027-01-10/own_1.json", True), ("data/v65_1/selection/2027-01-10.json", True), ("data/v65_1/grids/2027-01-10.json", True), ("data/v65_1/midnight/2027-01-10.json", True),
                                          ("data/v65_1/scoreboard.json", False), ("data/v65_1/status.json", False)])
 def test_the_archive_keeps_and_guards_every_record(path, locked):
     from archive_tools import history, integrity, versions

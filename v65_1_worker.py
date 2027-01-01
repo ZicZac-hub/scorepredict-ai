@@ -12,6 +12,7 @@
   own cutoff and written once, before the earlier kickoff. A stage that missed its time stays missing. Nothing received
   after the earlier kickoff is ever used, also not for a second match that starts hours later.
 * **Tracks**: ``own`` is the pair V65.1 chose. ``official`` is V65's official pair with V65.1's grids.
+* **Midnight choice** (``v65_1_midnight``): which pair V65 would take at midnight. Made after the stages of that moment.
 * Only the main arm at stage 1 on the own track is V65.1's forecast. The others are experiments with their own record.
 """
 import argparse
@@ -30,6 +31,7 @@ import v59_owner_pair as owner
 import v65_1_config as config
 import v65_1_choices as choices
 import v65_1_intel as intel
+import v65_1_midnight as at_midnight
 import v65_1_model as D
 import v65_1_select as select
 import v65_1_trials as trials
@@ -38,7 +40,7 @@ import v65_model as X
 from v64_worker import intact, once, read, renew, seal
 
 BAD = (*V.BAD, IndexError, StopIteration)
-CODE = ("v65_1_trials.py", "v65_1_choices.py", "v65_1_config.py", "v65_1_intel.py", "v65_1_model.py", "v65_1_select.py", "v65_1_worker.py")
+CODE = ("v65_1_trials.py", "v65_1_choices.py", "v65_1_config.py", "v65_1_intel.py", "v65_1_model.py", "v65_1_midnight.py", "v65_1_select.py", "v65_1_worker.py")
 TRACKS = ("own", "official", "unofficial")
 DONE, WAITING, MISSED = "done", "waiting", "missed"
 
@@ -336,6 +338,8 @@ def next_due(root, now):
     for day in days(now):
         if config.part(root, "selection") and not selection_path(root, day).exists() and selection_due(root, day, now) != MISSED:
             out.append(max(selection_moment(root, day) + config.STORE_WAIT, now))
+        if config.part(root, "midnight"):
+            out += [x for x in [at_midnight.due_at(root, day, now)] if x]
         for track in TRACKS:
             if not config.part(root, "selection" if track == "own" else track + "_track"):
                 continue
@@ -372,6 +376,8 @@ def run(root=V.ROOT, now=None, env=None):
         if config.part(root, "unofficial_track"):
             row["unofficial"] = guarded(f"{day} unofficial", lambda day=day: stage_step(root, day, "unofficial", clock(), clock, (earlier.get(day) or {}).get("unofficial")))
     for day, row in status["days"].items():
+        if config.part(root, "midnight") and day >= at_midnight.FIRST:
+            row["midnight"] = guarded(f"{day} midnight", lambda day=day: at_midnight.step(root, day, clock, official_pair(root, day)))
         if config.part(root, "selection"):
             row["selection"] = guarded(f"{day} selection", lambda day=day: selection_step(root, day, clock(), clock))
             if not row.get("own") and row["selection"] == DONE:
@@ -473,7 +479,7 @@ def check(root):
                 out.append(f"{name}/{path.name} was changed after it was saved")
             elif name == "selection" and rec["grids_sha256"] != (read(grids_path(root, path.stem)) or {}).get("record_sha256"):
                 out.append(f"selection/{path.name} does not belong to the saved grids")
-    return out
+    return out + at_midnight.faults(root)
 
 
 def main(argv=None):
