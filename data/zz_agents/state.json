@@ -480,12 +480,12 @@
    "unavailable": 0
   },
   "zz-scores": {
-   "completed": 4207,
+   "completed": 4208,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-01T09:10:23.345579+00:00",
-   "last_result": "26 matches followed (6 official, 0 unofficial, 3 most predictable, 10 of V65's favourites for the week, 7 other matches of the coming days); 6 updated",
-   "last_success": "2027-01-01T09:10:23.345579+00:00",
+   "last_heartbeat": "2027-01-01T09:13:58.020032+00:00",
+   "last_result": "1637 eligible games, tested on 1518 later games. No clear gain, keeping the current model",
+   "last_success": "2027-01-01T09:13:58.020032+00:00",
    "learning": {
     "anomalous": false,
     "at": "2027-01-01T09:10:15.446630+00:00",
@@ -2090,15 +2090,14 @@
  ],
  "orchestrator": {
   "agents": [
-   "zz-data",
-   "zz-pairs"
+   "zz-scores"
   ],
-  "executor": "continuous",
+  "executor": "workflow_dispatch",
   "independent": true,
-  "last_tick": "2027-01-01T09:11:26.496027+00:00",
+  "last_tick": "2027-01-01T09:13:58.029248+00:00",
   "left": 0,
-  "ran": 2,
-  "seconds": 1.8
+  "ran": 1,
+  "seconds": 1.2
  },
  "reviews": [
   {
@@ -2670,7 +2669,7 @@
   "zz-pairs.v66": 5995982,
   "zz-pairs.week_plan": 999330,
   "zz-scores.compare_models": 499665,
-  "zz-scores.fit": 499664,
+  "zz-scores.fit": 499665,
   "zz-scores.five_fit": 499665,
   "zz-scores.ideas": 499664,
   "zz-scores.matches": 2997991,
