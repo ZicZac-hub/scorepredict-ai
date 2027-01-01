@@ -156,6 +156,15 @@ EXTRAS = {
             {"home_team_id": "2938", "away_team_id": "2936", "home_team": "Al-Ittihad FC", "away_team": "Al Taawon"},
         ),
     },
+    # Named by the owner at 23:19 Sydney on 1 Jan, with the official pair's priority. Kickoffs at 02:00 and 07:00 on the
+    # 2nd, so it locks from midnight.
+    "2027-01-02": {
+        "asked": "2027-01-01T12:19:00+00:00",
+        "games": (
+            {"home_team_id": "54", "away_team_id": "1355", "home_team": "Birmingham", "away_team": "Portsmouth"},
+            {"home_team_id": "63", "away_team_id": "45", "home_team": "Leeds", "away_team": "Everton"},
+        ),
+    },
 }
 # One more pair of his on a day that already has one. Same rules, separate record (``unofficial_pairs_2``).
 EXTRAS_2 = {
