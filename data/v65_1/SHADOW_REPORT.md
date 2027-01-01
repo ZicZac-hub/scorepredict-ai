@@ -1,6 +1,6 @@
 # V65.1 shadow record
 
-Updated Sat 02 Jan 2027, 08:59 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Sat 02 Jan 2027, 09:29 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
@@ -102,47 +102,62 @@ Stage 3:
 
 ## Unofficial pair
 
-Pairs on 2 days: 1 finished, 1 pending, 0 void.
+Pairs on 2 days: 2 finished, 0 pending, 0 void.
 
 Stage 1:
 
 | Arm | Hits | Expected | Gained | Lost | Joint log loss |
 | --- | --- | --- | --- | --- | --- |
-| main: V65's grid | 0 of 1 | 0.056227 | 0 | 0 | 6.51664 |
-| football_only | 0 of 1 | 0.045995 | 0 | 0 | 6.64672 |
-| football_25 | 0 of 1 | 0.053428 | 0 | 0 | 6.54668 |
-| V64 alone | 0 of 1 | 0.056206 | 0 | 0 | 6.50559 |
-| change result on line five | 0 of 1 | 0.056227 | 0 | 0 | 6.51664 |
-| V64 underdog alternative | 0 of 1 | 0.056227 | 0 | 0 | 6.51664 |
-| with the football blocks | 0 of 1 | 0.055688 | 0 | 0 | 6.5327 |
-| no score on more than three lines | 0 of 1 | 0.054812 | 0 | 0 | 6.51664 |
-| 40% V63, 60% V64 | 0 of 1 | 0.056219 | 0 | 0 | 6.51238 |
-| V63 alone | 0 of 1 | 0.056238 | 0 | 0 | 6.52263 |
+| main: V65's grid | 0 of 2 | 0.13654 | 0 | 0 | 5.93821 |
+| football_only | 0 of 2 | 0.11213 | 0 | 0 | 5.98506 |
+| football_25 | 0 of 2 | 0.130081 | 0 | 0 | 5.94807 |
+| V64 alone | 0 of 2 | 0.137244 | 0 | 0 | 5.92765 |
+| change result on line five | 0 of 2 | 0.13654 | 0 | 0 | 5.93821 |
+| V64 underdog alternative | 0 of 2 | 0.13654 | 0 | 0 | 5.93821 |
+| with the football blocks | 0 of 2 | 0.136071 | 0 | 0 | 5.94443 |
+| no score on more than three lines | 0 of 2 | 0.135125 | 0 | 0 | 5.93821 |
+| 40% V63, 60% V64 | 0 of 2 | 0.136811 | 0 | 0 | 5.93414 |
+| V63 alone | 0 of 2 | 0.136162 | 0 | 0 | 5.94394 |
+
+Stage 2:
+
+| Arm | Hits | Expected | Gained | Lost | Joint log loss |
+| --- | --- | --- | --- | --- | --- |
+| main: V65's grid | 0 of 1 | 0.080182 | 0 | 0 | 5.3681 |
+| football_only | 0 of 1 | 0.066135 | 0 | 0 | 5.32339 |
+| football_25 | 0 of 1 | 0.076556 | 0 | 0 | 5.35553 |
+| V64 alone | 0 of 1 | 0.080871 | 0 | 0 | 5.35574 |
+| change result on line five | 0 of 1 | 0.080182 | 0 | 0 | 5.3681 |
+| V64 underdog alternative | 0 of 1 | 0.080182 | 0 | 0 | 5.3681 |
+| with the football blocks | 0 of 1 | 0.080254 | 0 | 0 | 5.36445 |
+| no score on more than three lines | 0 of 1 | 0.080182 | 0 | 0 | 5.3681 |
+| 40% V63, 60% V64 | 0 of 1 | 0.080447 | 0 | 0 | 5.36333 |
+| V63 alone | 0 of 1 | 0.079811 | 0 | 0 | 5.37479 |
 
 Stage 3:
 
 | Arm | Hits | Expected | Gained | Lost | Joint log loss |
 | --- | --- | --- | --- | --- | --- |
-| main: V65's grid | 0 of 1 | 0.056134 | 0 | 0 | 6.52683 |
-| football_only | 0 of 1 | 0.045995 | 0 | 0 | 6.64672 |
-| football_25 | 0 of 1 | 0.053373 | 0 | 0 | 6.55458 |
-| V64 alone | 0 of 1 | 0.056522 | 0 | 0 | 6.52168 |
-| change result on line five | 0 of 1 | 0.056134 | 0 | 0 | 6.52683 |
-| V64 underdog alternative | 0 of 1 | 0.056134 | 0 | 0 | 6.52683 |
-| with the football blocks | 0 of 1 | 0.055606 | 0 | 0 | 6.54271 |
-| no score on more than three lines | 0 of 1 | 0.054717 | 0 | 0 | 6.52683 |
-| 40% V63, 60% V64 | 0 of 1 | 0.056283 | 0 | 0 | 6.52483 |
-| V63 alone | 0 of 1 | 0.055927 | 0 | 0 | 6.52965 |
+| main: V65's grid | 0 of 2 | 0.136359 | 0 | 0 | 5.94698 |
+| football_only | 0 of 2 | 0.11213 | 0 | 0 | 5.98506 |
+| football_25 | 0 of 2 | 0.12996 | 0 | 0 | 5.95469 |
+| V64 alone | 0 of 2 | 0.137698 | 0 | 0 | 5.93873 |
+| change result on line five | 0 of 2 | 0.136359 | 0 | 0 | 5.94698 |
+| V64 underdog alternative | 0 of 2 | 0.136359 | 0 | 0 | 5.94698 |
+| with the football blocks | 0 of 2 | 0.135716 | 0 | 0 | 5.95264 |
+| no score on more than three lines | 0 of 2 | 0.134941 | 0 | 0 | 5.94698 |
+| 40% V63, 60% V64 | 0 of 2 | 0.136873 | 0 | 0 | 5.9438 |
+| V63 alone | 0 of 2 | 0.135639 | 0 | 0 | 5.95147 |
 
 ## Is it better than V65?
 
-Not proven. The shadow run goes on. 4 of 60 days, 1 of 60 finished doubles, 98 of 1000 matches.
+Not proven. The shadow run goes on. 4 of 60 days, 1 of 60 finished doubles, 99 of 1000 matches.
 
 ## Every day
 
 | Day | Track | Matches | Stages | Scores | Main arm |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 | unofficial | Birmingham v Portsmouth and Leeds v Everton | 1, 2, 3 | 2-1 and ? | pending |
+| 2027-01-02 | unofficial | Birmingham v Portsmouth and Leeds v Everton | 1, 2, 3 | 2-1 and 3-1 | miss |
 | 2027-01-02 | own | Wigan v Bradford and Cagliari v Genoa | 1, 2 | 1-1 and ? | pending |
 | 2027-01-02 | official | Wigan v Bradford and Cagliari v Genoa | 1, 2 | 1-1 and ? | pending |
 | 2027-01-01 | unofficial | Al Kholood v Al-Hazm and Al-Ittihad FC v Al Taawon | 1, 3 | 1-3 and 2-2 | miss |
