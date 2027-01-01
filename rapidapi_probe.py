@@ -46,7 +46,7 @@ def look(client, samples=False, only=None, pause=.35):
         try:
             got = client.get(host, NOWHERE, ask_plan=True)
             row.update(state=got["state"], status=got["status"], checked=got["received"], allowances=got.get("allowances") or {})
-            if got["state"] == "unclear":
+            if got["state"] not in ("subscribed", "not subscribed"):
                 row["said"] = client.hide(got["body"])[:160]
         except R.Closed as exc:
             row.update(state="not asked", why=client.hide(exc))
@@ -73,6 +73,16 @@ def look(client, samples=False, only=None, pause=.35):
     return out
 
 
+def control(client, send=None):
+    """How RapidAPI answers a made-up key, so that "not subscribed" can be told from "this key does not exist". Never the real key."""
+    host = next((h for h in client.known if h.startswith("api-football-v1")), next(iter(client.known)))
+    out = {}
+    for name, key in (("made-up key of the usual form", "0123456789msh0123456789abcdep123456jsn0123456789ab"), ("a word", "not-a-key")):
+        status, _, body = (send or client.send)(f"https://{host}{NOWHERE}", {"x-rapidapi-key": key, "x-rapidapi-host": host}, {})
+        out[name] = {"status": status, "said": str(body)[:160]}
+    return {"answers_to_false_keys": out, "our_key_has_the_usual_form": client.usual_form()}
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--root", default="data")
@@ -83,10 +93,12 @@ def main(argv=None):
     if not client.has_key():
         print("::error::RAPIDAPI_KEY is not set for this workflow")
         return 2
+    test = control(client)
+    print(test)
     rows = look(client, a.samples, set(a.only or ()) or None)
     path = Path(a.root)/R.DIR/"subscriptions.json"
     old = R.read(path) or {}
-    R.write(path, {"version": VERSION, "checked_at_utc": datetime.now(timezone.utc).isoformat(), "apis": {**(old.get("apis") or {}), **rows}})
+    R.write(path, {"version": VERSION, "checked_at_utc": datetime.now(timezone.utc).isoformat(), "key_test": test, "apis": {**(old.get("apis") or {}), **rows}})
     print(dict(Counter(r["state"] for r in rows.values())))
     for host, r in rows.items():
         if r["state"] not in ("not subscribed", "no such API"):

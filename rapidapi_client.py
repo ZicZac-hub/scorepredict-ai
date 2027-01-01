@@ -118,6 +118,10 @@ class Rapid:
     def has_key(self):
         return bool(self._key)
 
+    def usual_form(self):
+        """Whether the key looks like RapidAPI's: 50 letters and digits with "msh" and "jsn" inside. Says nothing else about it."""
+        return bool(re.fullmatch(r"[0-9a-z]{10}msh[0-9a-z]+jsn[0-9a-z]{12}", self._key)) and len(self._key) == 50
+
     def why_not(self, host, ask_plan=False):
         """Why this host may not be asked now, or None. ``ask_plan``: a look whether the key is subscribed at all."""
         if not self._key:
