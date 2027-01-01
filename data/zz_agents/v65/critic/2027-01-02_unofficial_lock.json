@@ -1,0 +1,219 @@
+{
+ "day": "2027-01-02",
+ "engine": "V65",
+ "kind": "lock",
+ "own_view_first": true,
+ "review": {
+  "alternative": {
+   "chance": 0.013518,
+   "change_in_expected_hits": -0.000777,
+   "instead_of": [
+    "2-0",
+    "1-0"
+   ],
+   "its_chance": 0.014296,
+   "line": [
+    "2-1",
+    "1-0"
+   ],
+   "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
+   "used": false
+  },
+  "changes_scores": false,
+  "either_match_ends_all": {
+   "assumes": "the two matches are independent",
+   "chance": 0.71254,
+   "event": "3 or more goals or Leeds score 2 or more"
+  },
+  "matches": [
+   {
+    "distinct_scores": 3,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.47123,
+       "V64": 0.46938,
+       "exact-score prices": 0.47287
+      },
+      "chance": 0.47058,
+      "event": "3 or more goals",
+      "match": "Birmingham v Portsmouth"
+     },
+     {
+      "by_source": {
+       "V63": 0.25447,
+       "V64": 0.25139,
+       "exact-score prices": 0.25723
+      },
+      "chance": 0.25339,
+      "event": "4 or more goals",
+      "match": "Birmingham v Portsmouth"
+     },
+     {
+      "by_source": {
+       "V63": 0.23149,
+       "V64": 0.22449,
+       "exact-score prices": 0.2299
+      },
+      "chance": 0.22904,
+      "event": "Portsmouth score 2 or more",
+      "match": "Birmingham v Portsmouth"
+     },
+     {
+      "by_source": {
+       "V63": 0.22594,
+       "V64": 0.22757,
+       "exact-score prices": 0.2282
+      },
+      "chance": 0.22651,
+      "event": "Birmingham score 3 or more",
+      "match": "Birmingham v Portsmouth"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.47058,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
+    },
+    "lines": 5,
+    "match": "Birmingham v Portsmouth",
+    "teams": {
+     "Birmingham": {
+      "chance_of_exactly_that": 0.32188,
+      "chance_of_no_goal": 0.18754,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 4,
+      "most_repeated_goals": 1
+     },
+     "Portsmouth": {
+      "chance_of_exactly_that": 0.40088,
+      "chance_of_no_goal": 0.40088,
+      "lines_needing_no_goal": 3,
+      "lines_with_it": 3,
+      "most_repeated_goals": 0
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.19951,
+      "lines": 0
+     },
+     "draw": {
+      "chance": 0.25454,
+      "lines": 2
+     },
+     "home": {
+      "chance": 0.54595,
+      "lines": 3
+     }
+    }
+   },
+   {
+    "distinct_scores": 2,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.45753,
+       "V64": 0.45609,
+       "exact-score prices": 0.45961
+      },
+      "chance": 0.45703,
+      "event": "Leeds score 2 or more",
+      "match": "Leeds v Everton"
+     },
+     {
+      "by_source": {
+       "V63": 0.43435,
+       "V64": 0.43116,
+       "exact-score prices": 0.43967
+      },
+      "chance": 0.43323,
+      "event": "3 or more goals",
+      "match": "Leeds v Everton"
+     },
+     {
+      "by_source": {
+       "V63": 0.22436,
+       "V64": 0.22036,
+       "exact-score prices": 0.23159
+      },
+      "chance": 0.22296,
+      "event": "4 or more goals",
+      "match": "Leeds v Everton"
+     },
+     {
+      "by_source": {
+       "V63": 0.21512,
+       "V64": 0.21193,
+       "exact-score prices": 0.21971
+      },
+      "chance": 0.21401,
+      "event": "Everton score 2 or more",
+      "match": "Leeds v Everton"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.43323,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
+    },
+    "lines": 5,
+    "match": "Leeds v Everton",
+    "teams": {
+     "Everton": {
+      "chance_of_exactly_that": 0.41779,
+      "chance_of_no_goal": 0.41779,
+      "lines_needing_no_goal": 3,
+      "lines_with_it": 3,
+      "most_repeated_goals": 0
+     },
+     "Leeds": {
+      "chance_of_exactly_that": 0.33388,
+      "chance_of_no_goal": 0.20909,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 5,
+      "most_repeated_goals": 1
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.20167,
+      "lines": 0
+     },
+     "draw": {
+      "chance": 0.26962,
+      "lines": 2
+     },
+     "home": {
+      "chance": 0.52871,
+      "lines": 3
+     }
+    }
+   }
+  ],
+  "must_stay_scoreless_on_every_line": [],
+  "no_line_hits": 0.91992,
+  "one_event_ends_all": {
+   "chance": 0.47058,
+   "event": "3 or more goals",
+   "match": "Birmingham v Portsmouth"
+  },
+  "strongest_contrary_evidence": {
+   "event": "3 or more goals",
+   "its_chance": 0.47287,
+   "match": "Birmingham v Portsmouth",
+   "source": "exact-score prices",
+   "spread_between_sources": 0.00349,
+   "used_chance": 0.47058
+  },
+  "version": "zz-critic-2"
+ },
+ "source_sha256": "6c038ec57aecf41f7422b956f50c34476ddd795c4cd7046a7cb1887ff29fac11",
+ "text": [
+  "All 5 lines miss if this happens in Birmingham v Portsmouth — 3 or more goals (47%).",
+  "Another event also rules out every line in Leeds v Everton — Leeds score 2 or more (46%).",
+  "Assuming independent matches, the chance of at least one of these events (3 or more goals or Leeds score 2 or more) is 71%."
+ ],
+ "track": "unofficial",
+ "written_at": "2027-01-01T13:01:12.481124+00:00"
+}
