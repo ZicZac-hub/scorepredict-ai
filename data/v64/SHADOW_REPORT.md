@@ -19,4 +19,4 @@ A handful of doubles proves nothing in either direction.
 | same as v63 | 5 | 0 | 4 | 0 | 5.530 |
 | 120 | 5 | 0 | 4 | 0 | 5.530 |
 | 60 | 5 | 1 | 3 | 0 | 5.205 |
-| 30 | 4 | 0 | 4 | 0 | 5.534 |
+| 30 | 5 | 0 | 4 | 0 | 5.534 |
