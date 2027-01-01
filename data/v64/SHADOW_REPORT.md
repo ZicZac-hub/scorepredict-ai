@@ -8,7 +8,7 @@ A handful of doubles proves nothing in either direction.
 
 | Day | Pair | Five lines | Any line | V64 | Scores | V63's rule |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 | no pick |  |  |  |  |  |
+| 2027-01-02 | Birmingham v Portsmouth + Leeds v Everton | 1-0 & 1-0; 1-1 & 1-0; 1-0 & 1-1; 1-1 & 1-1; 2-0 & 1-0 | 8.1% | pending |  |  |
 | 2027-01-01 | Al Kholood v Al-Hazm + Al-Ittihad FC v Al Taawon | 1-1 & 2-1; 1-1 & 2-0; 1-1 & 1-1; 1-1 & 1-0; 2-1 & 2-1 | 5.7% | miss | 1-3 & 2-2 | miss |
 | 2026-12-30 | ASM Oran v WA Tlemcen + Masr v Smouha SC | 1-0 & 1-0; 1-0 & 0-0; 2-0 & 1-0; 2-0 & 0-0; 1-0 & 1-1 | 13.4% | miss | 3-0 & 1-0 | miss |
 | 2026-12-29 | Carlisle v Hartlepool + Sutton Utd v Southend | 2-0 & 1-1; 2-1 & 1-1; 1-0 & 1-1; 1-1 & 1-1; 2-0 & 1-2 | 5.8% | miss | 1-2 & 0-3 | miss |
@@ -18,5 +18,5 @@ A handful of doubles proves nothing in either direction.
 | --- | --- | --- | --- | --- | --- |
 | same as v63 | 5 | 0 | 4 | 0 | 5.530 |
 | 120 | 5 | 0 | 4 | 0 | 5.530 |
-| 60 | 4 | 1 | 3 | 0 | 5.205 |
+| 60 | 5 | 1 | 3 | 0 | 5.205 |
 | 30 | 4 | 0 | 4 | 0 | 5.534 |
