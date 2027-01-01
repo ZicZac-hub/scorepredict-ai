@@ -1393,13 +1393,13 @@ PAGE_CSS = """<style>
 [data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],[data-testid="stStatusWidget"],
 [data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"],
 #MainMenu,footer{display:none!important}
-html,body,.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:#07190e!important;overflow:hidden!important}
+html,body,.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:#071713!important;overflow:hidden!important}
 [data-testid="stMainBlockContainer"],.block-container{padding:0!important;max-width:none!important}
 [data-stale="true"]{opacity:1!important}
 iframe[data-testid="stCustomComponentV1"],iframe[title*="ziczac_matchday"]{position:fixed!important;top:0;left:0;
 width:100vw!important;height:100vh!important;height:100dvh!important;border:0!important;z-index:100000;display:block!important}
-.zz-loading{position:fixed;inset:0;display:grid;place-items:center;background:#07190e;color:#fff;
-font:700 18px/1.4 "DM Sans",system-ui,sans-serif;text-align:center}
+.zz-loading{position:fixed;inset:0;display:grid;place-items:center;background:#071713;color:#f5f8f4;
+font:500 17px/1.4 "DM Sans",system-ui,sans-serif;text-align:center}
 </style>"""
 _COMPONENT = None
 
@@ -1437,21 +1437,25 @@ def render(st):
         v68_site.render(st, (root if root and (root / "data" / "v68").exists() else Path(__file__).parent) / "data")
         return
     if st.query_params.get("view") == "v67":       # the V67 testing engine's own page, from its own saved records
+        import night_style
         import v67_site
         import website_data_sync
         with _LOCK:
             _STATE["sync_enabled"] = True
         payload()
         root = website_data_sync._MIRROR
+        _component(), night_style.apply(st)      # the same fonts and colours as the match centre
         v67_site.render(st, (root if root and (root / "data" / "v67").exists() else Path(__file__).parent) / "data")
         return
     if st.query_params.get("view") == "v66":
+        import night_style
         import v66_site
         import website_data_sync
         with _LOCK:
             _STATE["sync_enabled"] = True
         payload()
         root = website_data_sync._MIRROR
+        _component(), night_style.apply(st)
         v66_site.render(st, (root if root and (root / "data").exists() else Path(__file__).parent) / "data")
         return
     with _LOCK:
