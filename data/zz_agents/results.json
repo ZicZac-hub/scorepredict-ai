@@ -1,12 +1,12 @@
 {
  "zz-audit.accuracy": {
-  "at": "2027-01-01T08:25:06.243062+00:00",
+  "at": "2027-01-01T09:03:31.988973+00:00",
   "metrics": {
    "after_extra_time": 18,
-   "finals": 3878,
+   "finals": 3879,
    "from_day": "2026-12-12",
    "games_mismatched": 0,
-   "games_pending": 3,
+   "games_pending": 2,
    "games_void": 21,
    "rates": {
     "exact_score": {
@@ -15,7 +15,7 @@
       0.1371
      ],
      "rate": 12.2,
-     "settled": 1914,
+     "settled": 1915,
      "wins": 233
     },
     "five": {
@@ -42,18 +42,18 @@
     },
     "win_draw_lose": {
      "range": [
-      0.4865,
-      0.5312
+      0.4868,
+      0.5315
      ],
      "rate": 50.9,
-     "settled": 1914,
-     "wins": 974
+     "settled": 1915,
+     "wins": 975
     }
    },
    "wdl": {
     "frozen_market_model": {
-     "accuracy": 0.510338,
-     "brier": 0.590833,
+     "accuracy": 0.510798,
+     "brier": 0.590576,
      "calibration": [
       {
        "expected": 0.378003,
@@ -72,11 +72,11 @@
        "to": 0.5
       },
       {
-       "expected": 0.545795,
+       "expected": 0.545777,
        "from": 0.5,
-       "hits": 149,
-       "n": 259,
-       "observed": 0.57529,
+       "hits": 150,
+       "n": 260,
+       "observed": 0.576923,
        "to": 0.6
       },
       {
@@ -112,23 +112,23 @@
        "to": 1.0
       }
      ],
-     "hits": 543,
-     "log_loss": 0.988121,
-     "n": 1064,
+     "hits": 544,
+     "log_loss": 0.98777,
+     "n": 1065,
      "range": [
-      0.4803,
-      0.5403
+      0.4808,
+      0.5407
      ]
     },
     "invalid_predictions": 0,
     "measured_xg": {
      "reported_without_receipts": 548,
-     "unavailable_or_unknown": 1344,
+     "unavailable_or_unknown": 1345,
      "with_receipts": 22
     },
     "on_market_matches": {
-     "accuracy": 0.510338,
-     "brier": 0.591228,
+     "accuracy": 0.510798,
+     "brier": 0.590977,
      "calibration": [
       {
        "expected": 0.378313,
@@ -147,11 +147,11 @@
        "to": 0.5
       },
       {
-       "expected": 0.545841,
+       "expected": 0.545803,
        "from": 0.5,
-       "hits": 154,
-       "n": 263,
-       "observed": 0.585551,
+       "hits": 155,
+       "n": 264,
+       "observed": 0.587121,
        "to": 0.6
       },
       {
@@ -187,22 +187,22 @@
        "to": 1.0
       }
      ],
-     "hits": 543,
-     "log_loss": 0.988586,
-     "n": 1064,
+     "hits": 544,
+     "log_loss": 0.988243,
+     "n": 1065,
      "range": [
-      0.4803,
-      0.5403
+      0.4808,
+      0.5407
      ]
     },
     "prices_at_cutoff": {
      "expired": 167,
-     "fresh": 1064,
+     "fresh": 1065,
      "unknown": 683
     },
     "production": {
-     "accuracy": 0.508882,
-     "brier": 0.591508,
+     "accuracy": 0.509138,
+     "brier": 0.591368,
      "calibration": [
       {
        "expected": 0.379708,
@@ -221,11 +221,11 @@
        "to": 0.5
       },
       {
-       "expected": 0.545418,
+       "expected": 0.545397,
        "from": 0.5,
-       "hits": 264,
-       "n": 468,
-       "observed": 0.564103,
+       "hits": 265,
+       "n": 469,
+       "observed": 0.565032,
        "to": 0.6
       },
       {
@@ -261,18 +261,18 @@
        "to": 1.0
       }
      ],
-     "hits": 974,
-     "log_loss": 0.988773,
-     "n": 1914,
+     "hits": 975,
+     "log_loss": 0.988582,
+     "n": 1915,
      "range": [
-      0.4865,
-      0.5312
+      0.4868,
+      0.5315
      ]
     }
    },
-   "website_agrees": true
+   "website_agrees": null
   },
-  "seconds": 3.78,
+  "seconds": 2.08,
   "summary": "Win/draw/lose 50.9%, exact score 12.2%, exact five 3 of 23"
  },
  "zz-audit.engines": {
@@ -693,7 +693,7 @@
   "summary": "8 V65 decisions reproduced independently, 0 problems. Official pairs compared 3, register matches compared 231"
  },
  "zz-audit.five_results": {
-  "at": "2027-01-01T09:00:33.466077+00:00",
+  "at": "2027-01-01T09:05:35.331992+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2027-01-01T08:55:45.420301+00:00",
@@ -2642,7 +2642,7 @@
     "wins": 2
    }
   },
-  "seconds": 16.44,
+  "seconds": 13.35,
   "summary": "Official five · 3 wins from 9 verified, 1 pending, 2 skipped"
  },
  "zz-audit.ideas_check": {
@@ -2697,7 +2697,7 @@
   "summary": "81 match reports checked, 723 recent scores compared with verified finals, 0 wrong"
  },
  "zz-audit.misses": {
-  "at": "2027-01-01T08:35:17.307820+00:00",
+  "at": "2027-01-01T09:03:32.688030+00:00",
   "metrics": {
    "expected": 2.23,
    "median_joint_rank": 45.5,
@@ -3852,7 +3852,7 @@
    "wins": 3,
    "with_grids": 16
   },
-  "seconds": 1.52,
+  "seconds": 0.67,
   "summary": "3 of 23 daily doubles won, 2.23 expected. Most common miss: neither real score was on any line (9 of 20)"
  },
  "zz-audit.review": {
@@ -3879,7 +3879,7 @@
   "summary": "live over earlier: Needs more unseen games: 20 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2027-01-01T09:00:16.945816+00:00",
+  "at": "2027-01-01T09:05:21.899423+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -3891,7 +3891,7 @@
    "verified": 102,
    "void": 3
   },
-  "seconds": 1.64,
+  "seconds": 0.94,
   "summary": "106 frozen picks checked, unchanged. V52 series (includes challenger days) won 2 of 19"
  },
  "zz-audit.trials": {
@@ -3930,7 +3930,7 @@
   "summary": "V66 shadow · 11 locks reviewed · 3 settled"
  },
  "zz-critic.review": {
-  "at": "2027-01-01T09:00:16.166898+00:00",
+  "at": "2027-01-01T09:05:21.567678+00:00",
   "metrics": {
    "asked": [],
    "cases": [
@@ -4007,7 +4007,7 @@
     }
    ]
   },
-  "seconds": 0.6,
+  "seconds": 0.49,
   "summary": "1 set reviewed, no team has to stay scoreless on every line"
  },
  "zz-critic.v66": {
@@ -4057,7 +4057,7 @@
   "summary": "Checked 3 due matches: 0 finals stored, 0 void"
  },
  "zz-data.five_inputs": {
-  "at": "2027-01-01T09:01:54.840421+00:00",
+  "at": "2027-01-01T09:06:24.644176+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2027-01-01T08:55:45.420301+00:00",
@@ -4083,120 +4083,120 @@
     "matches": [
      {
       "found": true,
-      "good_until": "2027-01-01T10:19:49.770810+00:00",
-      "last_attempt": "2027-01-01T08:49:49.787441+00:00",
-      "last_outcome": "new_prices",
+      "good_until": "2027-01-01T10:33:10.424316+00:00",
+      "last_attempt": "2027-01-01T09:03:10.441116+00:00",
+      "last_outcome": "same_prices_again",
       "match": "Wigan v Bradford",
-      "next_retry": "2027-01-01T09:01:51.302913+00:00",
+      "next_retry": "2027-01-01T09:15:10.441116+00:00",
       "no_retry": null,
-      "price_minutes": 58,
+      "price_minutes": 62,
       "price_state": "READY",
       "prices": {
        "accepted": 8,
        "books": [
         {
          "bookmaker": "1xBet",
-         "expires": "2027-01-01T10:19:49.770810+00:00",
-         "provider_minutes": 57.6,
+         "expires": "2027-01-01T10:33:10.424316+00:00",
+         "provider_minutes": 62.1,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
-         "receipt": "2027-01-01T08:49:49.770810+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:10.424316+00:00",
+         "receipt_minutes": 3.2,
          "state": "READY"
         },
         {
          "bookmaker": "Bet365",
-         "expires": "2027-01-01T10:19:49.770810+00:00",
-         "provider_minutes": 57.6,
+         "expires": "2027-01-01T10:33:10.424316+00:00",
+         "provider_minutes": 62.1,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
-         "receipt": "2027-01-01T08:49:49.770810+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:10.424316+00:00",
+         "receipt_minutes": 3.2,
          "state": "READY"
         },
         {
          "bookmaker": "Betano",
-         "expires": "2027-01-01T10:19:49.770810+00:00",
-         "provider_minutes": 57.6,
+         "expires": "2027-01-01T10:33:10.424316+00:00",
+         "provider_minutes": 62.1,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
-         "receipt": "2027-01-01T08:49:49.770810+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:10.424316+00:00",
+         "receipt_minutes": 3.2,
          "state": "READY"
         },
         {
          "bookmaker": "Betfair",
-         "expires": "2027-01-01T10:19:49.770810+00:00",
-         "provider_minutes": 57.6,
+         "expires": "2027-01-01T10:33:10.424316+00:00",
+         "provider_minutes": 62.1,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
-         "receipt": "2027-01-01T08:49:49.770810+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:10.424316+00:00",
+         "receipt_minutes": 3.2,
          "state": "READY"
         },
         {
          "bookmaker": "BetVictor",
-         "expires": "2027-01-01T10:19:49.770810+00:00",
-         "provider_minutes": 57.6,
+         "expires": "2027-01-01T10:33:10.424316+00:00",
+         "provider_minutes": 62.1,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
-         "receipt": "2027-01-01T08:49:49.770810+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:10.424316+00:00",
+         "receipt_minutes": 3.2,
          "state": "READY"
         },
         {
          "bookmaker": "Marathonbet",
-         "expires": "2027-01-01T10:19:49.770810+00:00",
-         "provider_minutes": 57.6,
+         "expires": "2027-01-01T10:33:10.424316+00:00",
+         "provider_minutes": 62.1,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
-         "receipt": "2027-01-01T08:49:49.770810+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:10.424316+00:00",
+         "receipt_minutes": 3.2,
          "state": "READY"
         },
         {
          "bookmaker": "SBO",
-         "expires": "2027-01-01T10:19:49.770810+00:00",
-         "provider_minutes": 57.6,
+         "expires": "2027-01-01T10:33:10.424316+00:00",
+         "provider_minutes": 62.1,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
-         "receipt": "2027-01-01T08:49:49.770810+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:10.424316+00:00",
+         "receipt_minutes": 3.2,
          "state": "READY"
         },
         {
          "bookmaker": "William Hill",
-         "expires": "2027-01-01T10:19:49.770810+00:00",
-         "provider_minutes": 57.6,
+         "expires": "2027-01-01T10:33:10.424316+00:00",
+         "provider_minutes": 62.1,
          "provider_update": "2027-01-01T08:04:16+00:00",
          "reason": null,
-         "receipt": "2027-01-01T08:49:49.770810+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:10.424316+00:00",
+         "receipt_minutes": 3.2,
          "state": "READY"
         }
        ],
-       "checked_at": "2027-01-01T09:01:51.302913+00:00",
-       "expires": "2027-01-01T10:19:49.770810+00:00",
+       "checked_at": "2027-01-01T09:06:21.118345+00:00",
+       "expires": "2027-01-01T10:33:10.424316+00:00",
        "rejected": 0,
        "state": "READY",
        "stored": 8,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 12,
+      "receipt_minutes": 3,
       "state": "ready",
       "stored": 8,
-      "text": "Wigan v Bradford: 8 of 8 price lists accepted, good until 21:19 Sydney time",
+      "text": "Wigan v Bradford: 8 of 8 price lists accepted, good until 21:33 Sydney time",
       "usable": 8
      },
      {
       "found": true,
       "good_until": null,
-      "last_attempt": "2027-01-01T08:49:50.568056+00:00",
+      "last_attempt": "2027-01-01T09:03:11.223432+00:00",
       "last_outcome": "same_prices_again",
       "match": "Cagliari v Genoa",
-      "next_retry": "2027-01-01T09:01:51.302913+00:00",
+      "next_retry": "2027-01-01T09:15:11.223432+00:00",
       "no_retry": null,
-      "price_minutes": 419,
+      "price_minutes": 423,
       "price_state": "PROVIDER_EXPIRED",
       "prices": {
        "accepted": 0,
@@ -4204,105 +4204,105 @@
         {
          "bookmaker": "1xBet",
          "expires": "2027-01-01T08:03:18+00:00",
-         "provider_minutes": 418.6,
+         "provider_minutes": 423.1,
          "provider_update": "2027-01-01T02:03:18+00:00",
          "reason": "provider_expired",
-         "receipt": "2027-01-01T08:49:50.550612+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:11.205628+00:00",
+         "receipt_minutes": 3.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Bet365",
          "expires": "2027-01-01T08:03:18+00:00",
-         "provider_minutes": 418.6,
+         "provider_minutes": 423.1,
          "provider_update": "2027-01-01T02:03:18+00:00",
          "reason": "provider_expired",
-         "receipt": "2027-01-01T08:49:50.550612+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:11.205628+00:00",
+         "receipt_minutes": 3.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Betano",
          "expires": "2027-01-01T08:03:18+00:00",
-         "provider_minutes": 418.6,
+         "provider_minutes": 423.1,
          "provider_update": "2027-01-01T02:03:18+00:00",
          "reason": "provider_expired",
-         "receipt": "2027-01-01T08:49:50.550612+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:11.205628+00:00",
+         "receipt_minutes": 3.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Betfair",
          "expires": "2027-01-01T08:03:18+00:00",
-         "provider_minutes": 418.6,
+         "provider_minutes": 423.1,
          "provider_update": "2027-01-01T02:03:18+00:00",
          "reason": "provider_expired",
-         "receipt": "2027-01-01T08:49:50.550612+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:11.205628+00:00",
+         "receipt_minutes": 3.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "BetVictor",
          "expires": "2027-01-01T08:03:18+00:00",
-         "provider_minutes": 418.6,
+         "provider_minutes": 423.1,
          "provider_update": "2027-01-01T02:03:18+00:00",
          "reason": "provider_expired",
-         "receipt": "2027-01-01T08:49:50.550612+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:11.205628+00:00",
+         "receipt_minutes": 3.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Marathonbet",
          "expires": "2027-01-01T08:03:18+00:00",
-         "provider_minutes": 418.6,
+         "provider_minutes": 423.1,
          "provider_update": "2027-01-01T02:03:18+00:00",
          "reason": "provider_expired",
-         "receipt": "2027-01-01T08:49:50.550612+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:11.205628+00:00",
+         "receipt_minutes": 3.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Pinnacle",
          "expires": "2027-01-01T08:03:18+00:00",
-         "provider_minutes": 418.6,
+         "provider_minutes": 423.1,
          "provider_update": "2027-01-01T02:03:18+00:00",
          "reason": "provider_expired",
-         "receipt": "2027-01-01T08:49:50.550612+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:11.205628+00:00",
+         "receipt_minutes": 3.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "SBO",
          "expires": "2027-01-01T08:03:18+00:00",
-         "provider_minutes": 418.6,
+         "provider_minutes": 423.1,
          "provider_update": "2027-01-01T02:03:18+00:00",
          "reason": "provider_expired",
-         "receipt": "2027-01-01T08:49:50.550612+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:11.205628+00:00",
+         "receipt_minutes": 3.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "William Hill",
          "expires": "2027-01-01T08:03:18+00:00",
-         "provider_minutes": 418.6,
+         "provider_minutes": 423.1,
          "provider_update": "2027-01-01T02:03:18+00:00",
          "reason": "provider_expired",
-         "receipt": "2027-01-01T08:49:50.550612+00:00",
-         "receipt_minutes": 12.0,
+         "receipt": "2027-01-01T09:03:11.205628+00:00",
+         "receipt_minutes": 3.2,
          "state": "PROVIDER_EXPIRED"
         }
        ],
-       "checked_at": "2027-01-01T09:01:51.302913+00:00",
+       "checked_at": "2027-01-01T09:06:21.118345+00:00",
        "expires": null,
        "rejected": 9,
        "state": "PROVIDER_EXPIRED",
        "stored": 9,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 12,
+      "receipt_minutes": 3,
       "state": "too_old",
       "stored": 9,
-      "text": "Cagliari v Genoa: prices are 6 h 59 min old and the limit is 6 hours. 0 of 9 price lists accepted. Waiting for the bookmakers' next update",
+      "text": "Cagliari v Genoa: prices are 7 h 03 min old and the limit is 6 hours. 0 of 9 price lists accepted. Waiting for the bookmakers' next update",
       "usable": 0
      }
     ],
@@ -4316,7 +4316,7 @@
    "research_only": true,
    "slates": []
   },
-  "seconds": 3.53,
+  "seconds": 3.51,
   "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-02: saved, not locked, 1 of 2 matches have prices the lock accepts"
  },
  "zz-data.freshness": {
@@ -4365,19 +4365,21 @@
   "summary": "Live data 5 min old, 0 finals overdue, 2733 of 7500 requests used"
  },
  "zz-data.players": {
-  "at": "2027-01-01T08:50:30.401582+00:00",
+  "at": "2027-01-01T09:05:35.912593+00:00",
   "metrics": {
    "have": 144,
    "live_change": false,
-   "requests_today": 9,
+   "requests_today": 10,
    "stored_now": 1,
    "v66_collection": {
-    "state": "current"
+    "dates": 1,
+    "state": "collected",
+    "used": 34
    },
    "wanted": 145
   },
-  "seconds": 15.6,
-  "summary": "144 of 145 match records stored for 12 teams, 9 of 30 requests used today"
+  "seconds": 14.9,
+  "summary": "144 of 145 match records stored for 12 teams, 10 of 30 requests used today"
  },
  "zz-data.v66": {
   "at": "2027-01-01T09:00:31.112789+00:00",
@@ -4540,7 +4542,7 @@
   "summary": "8 matches followed, 223 stored price answers; moved most: Millwall v Wolves: home +5.5%"
  },
  "zz-market.v66": {
-  "at": "2027-01-01T09:00:46.367913+00:00",
+  "at": "2027-01-01T09:05:37.161697+00:00",
   "metrics": {
    "compared": 1,
    "live_change": false,
@@ -4572,11 +4574,11 @@
    "research_only": true,
    "state": "post-lock"
   },
-  "seconds": 7.7,
+  "seconds": 16.05,
   "summary": "V66 shadow · 1 price-assisted dates · 1 independent legs compared"
  },
  "zz-news.search": {
-  "at": "2027-01-01T09:00:35.805305+00:00",
+  "at": "2027-01-01T09:05:33.705705+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2027-01-01T08:55:45.420301+00:00",
@@ -4606,14 +4608,14 @@
    "retry_at": {
     "gemini": "2027-01-01T12:00:17.243289+00:00"
    },
-   "searched_now": 1,
+   "searched_now": 0,
    "searches_today": 33,
    "services": {
     "gemini": "quota_or_rate_limit",
     "openai": "working"
    }
   },
-  "seconds": 20.45,
+  "seconds": 12.71,
   "summary": "12 matches followed, 3 reported absences with a source, 33 of 48 searches used today"
  },
  "zz-news.v66": {
@@ -4641,12 +4643,12 @@
   "summary": "V66 shadow · 0 confirmed team sheets"
  },
  "zz-pairs.daily_pick": {
-  "at": "2027-01-01T08:50:14.954684+00:00",
+  "at": "2027-01-01T09:05:21.392685+00:00",
   "metrics": {
    "locked_days": 19,
    "next": {
     "day": "2027-01-02",
-    "estimate": 0.10530450271657706,
+    "estimate": 0.10590850595117601,
     "fixtures": [
      "Ghaz Al Shamal v Diyala",
      "Pompiers v Kaédi"
@@ -4660,11 +4662,11 @@
    "today_locked": true,
    "trial": "awaiting tested fit"
   },
-  "seconds": 0.26,
-  "summary": "V52 challenger is locked; next: 780 pairs compared for 2027-01-02, best estimate 10.5%"
+  "seconds": 0.42,
+  "summary": "V52 challenger is locked; next: 780 pairs compared for 2027-01-02, best estimate 10.6%"
  },
  "zz-pairs.early_pick": {
-  "at": "2027-01-01T08:55:16.367687+00:00",
+  "at": "2027-01-01T09:05:22.524159+00:00",
   "metrics": {
    "days": {
     "2027-01-02": "named",
@@ -4672,11 +4674,11 @@
    },
    "on": true
   },
-  "seconds": 1.1,
+  "seconds": 1.05,
   "summary": "Pair a day ahead · 2027-01-02: Wigan v Bradford and Cagliari v Genoa named, the scores lock at midnight; 2027-01-03: Olympique Béja v Club Africain and US Biskra v Olympique Akbou named, the scores lock at midnight"
  },
  "zz-pairs.five_select": {
-  "at": "2027-01-01T09:01:54.006633+00:00",
+  "at": "2027-01-01T09:06:23.850400+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2027-01-01T08:55:45.420301+00:00",
@@ -4723,7 +4725,7 @@
    "unofficial_previews": [],
    "v63_from_day": "2026-12-24",
    "v63_preview": {
-    "as_of": "2027-01-01T09:01:51.318924+00:00",
+    "as_of": "2027-01-01T09:06:21.134677+00:00",
     "day": "2027-01-02",
     "fixtures": [
      {
@@ -4758,7 +4760,7 @@
       "id": "1564509",
       "lineup": false,
       "match": "Wigan v Bradford",
-      "next_refresh": "2027-01-01T10:09:49.770810+00:00",
+      "next_refresh": "2027-01-01T10:23:10.424316+00:00",
       "prices": "READY",
       "refused": {},
       "stored": 8,
@@ -4771,14 +4773,14 @@
        },
        "rejected": {}
       },
-      "usable_until": "2027-01-01T10:19:49.770810+00:00"
+      "usable_until": "2027-01-01T10:33:10.424316+00:00"
      },
      {
       "books": 0,
       "id": "1550249",
       "lineup": false,
       "match": "Cagliari v Genoa",
-      "next_refresh": "2027-01-01T09:01:51.318924+00:00",
+      "next_refresh": "2027-01-01T09:06:21.134677+00:00",
       "prices": "PROVIDER_EXPIRED",
       "reason": "PROVIDER_EXPIRED",
       "refused": {
@@ -4792,7 +4794,7 @@
    "v63_started": "2026-12-23T03:18:19.850548+00:00",
    "v65_from_day": "2026-12-29",
    "v65_preview": {
-    "as_of": "2027-01-01T09:01:51.318924+00:00",
+    "as_of": "2027-01-01T09:06:21.134677+00:00",
     "combination": null,
     "coverage": null,
     "day": "2027-01-02",
@@ -4830,11 +4832,11 @@
     "started": "2026-12-22T10:38:14.217102+00:00"
    }
   },
-  "seconds": 2.68,
+  "seconds": 2.7,
   "summary": "V65 Exact Five Double · Decision recorded"
  },
  "zz-pairs.study": {
-  "at": "2027-01-01T08:18:25.014082+00:00",
+  "at": "2027-01-01T09:03:27.054450+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -5017,11 +5019,11 @@
     }
    }
   },
-  "seconds": 0.57,
+  "seconds": 0.94,
   "summary": "2 of 19 V52 pairs won (includes challenger days). Most common miss: Neither real score was on any line"
  },
  "zz-pairs.v66": {
-  "at": "2027-01-01T09:00:26.722957+00:00",
+  "at": "2027-01-01T09:05:43.278774+00:00",
   "metrics": {
    "fixtures": 2448,
    "invalid": {},
@@ -5029,10 +5031,12 @@
    "live_change": false,
    "research_only": true,
    "state": "scanned",
-   "written": []
+   "written": [
+    "2027-01-02-preview"
+   ]
   },
-  "seconds": 1.22,
-  "summary": "V66 shadow · 2448 fixtures checked · 0 updates · 0 dates need review"
+  "seconds": 7.34,
+  "summary": "V66 shadow · 2448 fixtures checked · 1 updates · 0 dates need review"
  },
  "zz-pairs.week_plan": {
   "at": "2027-01-01T08:40:29.525813+00:00",
@@ -5084,25 +5088,25 @@
   "summary": "The week ahead · a favourite for 5 of 5 days, 2 worked out now"
  },
  "zz-scores.compare_models": {
-  "at": "2027-01-01T08:10:29.913687+00:00",
+  "at": "2027-01-01T09:03:24.867897+00:00",
   "metrics": {
    "gains": [
     {
      "better": "live",
      "days": 20,
-     "gain": 0.00151,
-     "games": 1657,
-     "high": 0.00331,
-     "low": -0.00114,
+     "gain": 0.0014,
+     "games": 1658,
+     "high": 0.00326,
+     "low": -0.00127,
      "worse": "prices"
     },
     {
      "better": "live",
      "days": 20,
-     "gain": 0.0034,
-     "games": 1657,
-     "high": 0.00545,
-     "low": 0.00063,
+     "gain": 0.00333,
+     "games": 1658,
+     "high": 0.00541,
+     "low": 0.00053,
      "worse": "earlier"
     }
    ],
@@ -5195,143 +5199,143 @@
    "models": {
     "earlier": {
      "brier": 0.929,
-     "games": 1657,
+     "games": 1658,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 392.0,
-       "happened": 384
+       "expected": 392.1,
+       "happened": 385
       },
       "0-0": {
        "expected": 117.9,
        "happened": 104
       },
       "5 or more goals": {
-       "expected": 268.9,
+       "expected": 269.1,
        "happened": 278
       },
       "draws": {
-       "expected": 417.3,
+       "expected": 417.6,
        "happened": 415
       }
      },
-     "log_loss": 2.938,
-     "top_five_expected": 815.3,
+     "log_loss": 2.9379,
+     "top_five_expected": 815.7,
      "top_five_hits": 807,
-     "top_score_expected": 209.2,
+     "top_score_expected": 209.3,
      "top_score_hits": 208,
-     "win_draw_lose_hits": 850
+     "win_draw_lose_hits": 851
     },
     "live": {
      "brier": 0.9289,
-     "games": 1657,
+     "games": 1658,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 382.7,
-       "happened": 384
+       "expected": 382.8,
+       "happened": 385
       },
       "0-0": {
        "expected": 115.3,
        "happened": 104
       },
       "5 or more goals": {
-       "expected": 270.9,
+       "expected": 271.2,
        "happened": 278
       },
       "draws": {
-       "expected": 408.2,
+       "expected": 408.4,
        "happened": 415
       }
      },
      "log_loss": 2.9346,
-     "top_five_expected": 807.4,
+     "top_five_expected": 807.8,
      "top_five_hits": 806,
-     "top_score_expected": 205.4,
+     "top_score_expected": 205.5,
      "top_score_hits": 202,
-     "win_draw_lose_hits": 849
+     "win_draw_lose_hits": 850
     },
     "prices": {
      "brier": 0.9287,
-     "games": 1657,
+     "games": 1658,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 389.9,
-       "happened": 384
+       "expected": 390.1,
+       "happened": 385
       },
       "0-0": {
-       "expected": 114.1,
+       "expected": 114.2,
        "happened": 104
       },
       "5 or more goals": {
-       "expected": 272.1,
+       "expected": 272.4,
        "happened": 278
       },
       "draws": {
-       "expected": 406.1,
+       "expected": 406.3,
        "happened": 415
       }
      },
-     "log_loss": 2.9361,
-     "top_five_expected": 812.9,
+     "log_loss": 2.936,
+     "top_five_expected": 813.3,
      "top_five_hits": 812,
-     "top_score_expected": 206.0,
+     "top_score_expected": 206.1,
      "top_score_hits": 205,
-     "win_draw_lose_hits": 849
+     "win_draw_lose_hits": 850
     }
    },
    "website": {
     "days": 20,
-    "games": 1657,
+    "games": 1658,
     "kinds": {
      "0 or 1 goal": {
-      "expected": 382.7,
-      "happened": 384
+      "expected": 382.8,
+      "happened": 385
      },
      "0-0": {
       "expected": 115.3,
       "happened": 104
      },
      "5 or more goals": {
-      "expected": 270.9,
+      "expected": 271.2,
       "happened": 278
      },
      "draws": {
-      "expected": 408.2,
+      "expected": 408.4,
       "happened": 415
      }
     },
     "rows": [
      {
       "five": 812,
-      "log_loss": 2.9361,
+      "log_loss": 2.936,
       "name": "Bookmaker prices",
       "top": 205,
-      "wdl": 849
+      "wdl": 850
      },
      {
       "five": 807,
-      "log_loss": 2.938,
+      "log_loss": 2.9379,
       "name": "Earlier model",
       "top": 208,
-      "wdl": 850
+      "wdl": 851
      },
      {
       "five": 806,
       "log_loss": 2.9346,
       "name": "Live model",
       "top": 202,
-      "wdl": 849
+      "wdl": 850
      }
     ],
     "verdict": "level with"
    }
   },
-  "seconds": 5.46,
-  "summary": "1657 games on 20 days: live model level with bookmaker prices; top score right 202 times, 205 expected"
+  "seconds": 3.66,
+  "summary": "1658 games on 20 days: live model level with bookmaker prices; top score right 202 times, 206 expected"
  },
  "zz-scores.fit": {
-  "at": "2027-01-01T08:12:26.049671+00:00",
+  "at": "2027-01-01T09:03:27.533961+00:00",
   "metrics": {
-   "as_of": "2027-01-01T08:12:24.394292+00:00",
+   "as_of": "2027-01-01T09:03:24.890807+00:00",
    "days": 19,
    "folds": [
     {
@@ -5519,11 +5523,11 @@
     0.0
    ]
   },
-  "seconds": 1.64,
+  "seconds": 2.62,
   "summary": "1637 eligible games, tested on 1518 later games. No clear gain, keeping the current model"
  },
  "zz-scores.five_fit": {
-  "at": "2027-01-01T09:00:36.206107+00:00",
+  "at": "2027-01-01T09:03:29.640160+00:00",
   "metrics": {
    "baseline": 30,
    "days": 19,
@@ -5561,7 +5565,7 @@
    "weight": 0.0,
    "wins": 30
   },
-  "seconds": 3.85,
+  "seconds": 2.07,
   "summary": "Five-line training used 672 historical pairs, 503 tested on later days"
  },
  "zz-scores.ideas": {
@@ -5835,20 +5839,20 @@
   "summary": "26 matches followed (6 official, 0 unofficial, 3 most predictable, 10 of V65's favourites for the week, 7 other matches of the coming days); 4 updated"
  },
  "zz-scores.register": {
-  "at": "2027-01-01T08:55:15.969839+00:00",
+  "at": "2027-01-01T09:05:34.225683+00:00",
   "metrics": {
-   "added": 0,
+   "added": 1,
    "live_change": false,
    "prices_refused": 0,
-   "registered": 238,
+   "registered": 239,
    "research_only": true,
    "started": "2026-12-28T02:20:19.657681+00:00",
    "too_late": 1,
    "waiting": 0,
    "without_v64": 0
   },
-  "seconds": 0.78,
-  "summary": "0 matches added to the register, 238 so far, 1 frozen matches seen too late"
+  "seconds": 13.18,
+  "summary": "1 matches added to the register, 239 so far, 1 frozen matches seen too late"
  },
  "zz-scores.v66": {
   "at": "2027-01-01T09:00:41.619222+00:00",
