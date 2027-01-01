@@ -1,0 +1,5502 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Bradford",
+  "away_team_id": "1343",
+  "baseline_predicted_score": [
+    0,
+    1
+  ],
+  "baseline_probabilities": {
+    "away": 0.3915942117505232,
+    "draw": 0.3051937820747186,
+    "home": 0.3032120061747582
+  },
+  "bound_to": {
+    "as_of": "2027-01-01T06:19:28.538041+00:00",
+    "day": "2027-01-02",
+    "engine": "V65",
+    "kind": "official preview",
+    "sha256": "2830e712083f1edd216b2f28768614804f38e8e1e768cad037b9fc0edd5b8a47"
+  },
+  "captured_at_utc": "2027-01-01T06:48:25.064387+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "away",
+    "outcome_probabilities": {
+      "away": 0.3892348053285922,
+      "draw": 0.3041773303058922,
+      "home": 0.30658786436551555
+    },
+    "provider_count": 5,
+    "suggested_score": [
+      0,
+      1
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1564509",
+  "home_team": "Wigan",
+  "home_team_id": "61",
+  "input_digest": "e4bac59ca305142f6d50ff644c176f73184d1cd84ba3485faab7ed98bd1c819b",
+  "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+  "models": {
+    "claude": "claude-sonnet-5-6",
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 5,
+  "requests": {
+    "claude": {
+      "accepted": true,
+      "asked_at": "2027-01-01T06:48:15.362530+00:00",
+      "dollars": 0.01587,
+      "input_tokens": 5154,
+      "latency_ms": 4624,
+      "model": "claude-sonnet-5-6",
+      "output_tokens": 556,
+      "stop_reason": "end_turn"
+    },
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2027-01-01T06:48:22.526519+00:00",
+      "latency_ms": 2538,
+      "model": "command-r7b-12-2024"
+    },
+    "deepseek": {
+      "accepted": false,
+      "asked_at": "2027-01-01T06:48:21.349323+00:00",
+      "latency_ms": 387,
+      "model": "deepseek-flash",
+      "reason": "invalid_or_expired_key"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2027-01-01T06:48:19.986748+00:00",
+      "latency_ms": 1245,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "grok": {
+      "accepted": false,
+      "asked_at": "2027-01-01T06:48:21.232266+00:00",
+      "latency_ms": 116,
+      "model": "grok-4.3",
+      "reason": "invalid_or_expired_key"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2027-01-01T06:48:22.004813+00:00",
+      "latency_ms": 522,
+      "model": "openai/gpt-oss-20b"
+    },
+    "mistral": {
+      "accepted": false,
+      "asked_at": "2027-01-01T06:48:21.736889+00:00",
+      "latency_ms": 267,
+      "model": "mistral-small-latest",
+      "reason": "billing_required"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2027-01-01T06:48:11.341881+00:00",
+      "latency_ms": 4020,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2027-01-01T06:48:11.174199+00:00",
+  "research_history": [
+    {
+      "awayTeam": {
+        "id": 68,
+        "name": "Bolton",
+        "shortName": "Bolton"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1544064,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-14T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 68,
+        "name": "Bolton",
+        "shortName": "Bolton"
+      },
+      "id": 1544062,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-09T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1368,
+        "name": "Stevenage",
+        "shortName": "Stevenage"
+      },
+      "id": 1387652,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-02T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1364,
+        "name": "Exeter City",
+        "shortName": "Exeter City"
+      },
+      "id": 1387646,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-02T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1333,
+        "name": "AFC Wimbledon",
+        "shortName": "AFC Wimbledon"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387641,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-25T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 68,
+        "name": "Bolton",
+        "shortName": "Bolton"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387632,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-25T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1357,
+        "name": "Plymouth",
+        "shortName": "Plymouth"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387573,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-21T18:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1351,
+        "name": "Port Vale",
+        "shortName": "Port Vale"
+      },
+      "id": 1387627,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-19T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 747,
+        "name": "Barnsley",
+        "shortName": "Barnsley"
+      },
+      "id": 1387620,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-18T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 73,
+        "name": "Rotherham",
+        "shortName": "Rotherham"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387485,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-14T18:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1374,
+        "name": "Mansfield Town",
+        "shortName": "Mansfield Town"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387617,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-11T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1368,
+        "name": "Stevenage",
+        "shortName": "Stevenage"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387608,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-11T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1358,
+        "name": "Wycombe",
+        "shortName": "Wycombe"
+      },
+      "id": 1387605,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-06T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1337,
+        "name": "Northampton",
+        "shortName": "Northampton"
+      },
+      "id": 1387601,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-06T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1337,
+        "name": "Northampton",
+        "shortName": "Northampton"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387584,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-03T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1373,
+        "name": "Leyton Orient",
+        "shortName": "Leyton Orient"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387593,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-02T18:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 53,
+        "name": "Reading",
+        "shortName": "Reading"
+      },
+      "id": 1387578,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-28T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1364,
+        "name": "Exeter City",
+        "shortName": "Exeter City"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387569,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-21T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 748,
+        "name": "Burton Albion",
+        "shortName": "Burton Albion"
+      },
+      "id": 1387561,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-21T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 747,
+        "name": "Barnsley",
+        "shortName": "Barnsley"
+      },
+      "id": 1387548,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-17T20:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1374,
+        "name": "Mansfield Town",
+        "shortName": "Mansfield Town"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387551,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-17T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387544,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-14T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1351,
+        "name": "Port Vale",
+        "shortName": "Port Vale"
+      },
+      "id": 1387325,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-11T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1357,
+        "name": "Plymouth",
+        "shortName": "Plymouth"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387413,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-10T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1373,
+        "name": "Leyton Orient",
+        "shortName": "Leyton Orient"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387527,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-07T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1356,
+        "name": "Blackpool",
+        "shortName": "Blackpool"
+      },
+      "id": 1387525,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-07T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 37,
+        "name": "Huddersfield",
+        "shortName": "Huddersfield"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387520,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-28T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 53,
+        "name": "Reading",
+        "shortName": "Reading"
+      },
+      "id": 1387517,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-28T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 73,
+        "name": "Rotherham",
+        "shortName": "Rotherham"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387405,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-24T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 4686,
+        "name": "Stockport County",
+        "shortName": "Stockport County"
+      },
+      "id": 1387508,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 4
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-21T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1333,
+        "name": "AFC Wimbledon",
+        "shortName": "AFC Wimbledon"
+      },
+      "id": 1387499,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-21T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1359,
+        "name": "Luton",
+        "shortName": "Luton"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387496,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-18T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 4686,
+        "name": "Stockport County",
+        "shortName": "Stockport County"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387489,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-17T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1350,
+        "name": "Peterborough",
+        "shortName": "Peterborough"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387477,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-14T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 53,
+        "name": "Reading",
+        "shortName": "Reading"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387293,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-10T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1350,
+        "name": "Peterborough",
+        "shortName": "Peterborough"
+      },
+      "id": 1387469,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 6
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-07T15:01:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1359,
+        "name": "Luton",
+        "shortName": "Luton"
+      },
+      "id": 1387466,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-07T12:31:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1379,
+        "name": "Lincoln",
+        "shortName": "Lincoln"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387461,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-31T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1354,
+        "name": "Doncaster",
+        "shortName": "Doncaster"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387453,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-31T12:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1358,
+        "name": "Wycombe",
+        "shortName": "Wycombe"
+      },
+      "id": 1387448,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-27T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1379,
+        "name": "Lincoln",
+        "shortName": "Lincoln"
+      },
+      "id": 1387443,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-27T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1354,
+        "name": "Doncaster",
+        "shortName": "Doncaster"
+      },
+      "id": 1387429,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-24T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 37,
+        "name": "Huddersfield",
+        "shortName": "Huddersfield"
+      },
+      "id": 1387430,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-24T12:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 43,
+        "name": "Cardiff",
+        "shortName": "Cardiff"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387426,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-17T12:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 68,
+        "name": "Bolton",
+        "shortName": "Bolton"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387425,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-17T12:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 43,
+        "name": "Cardiff",
+        "shortName": "Cardiff"
+      },
+      "id": 1387402,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-04T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1356,
+        "name": "Blackpool",
+        "shortName": "Blackpool"
+      },
+      "id": 1387391,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-04T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 747,
+        "name": "Barnsley",
+        "shortName": "Barnsley"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387389,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-01T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1374,
+        "name": "Mansfield Town",
+        "shortName": "Mansfield Town"
+      },
+      "id": 1387383,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-01T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 748,
+        "name": "Burton Albion",
+        "shortName": "Burton Albion"
+      },
+      "id": 1387372,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-29T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1351,
+        "name": "Port Vale",
+        "shortName": "Port Vale"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387371,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-29T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387359,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-26T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1373,
+        "name": "Leyton Orient",
+        "shortName": "Leyton Orient"
+      },
+      "id": 1387345,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-20T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1356,
+        "name": "Blackpool",
+        "shortName": "Blackpool"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387352,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-20T12:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 53,
+        "name": "Reading",
+        "shortName": "Reading"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387335,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-13T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 37,
+        "name": "Huddersfield",
+        "shortName": "Huddersfield"
+      },
+      "id": 1387337,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-13T12:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1357,
+        "name": "Plymouth",
+        "shortName": "Plymouth"
+      },
+      "id": 1387290,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-06T12:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 748,
+        "name": "Burton Albion",
+        "shortName": "Burton Albion"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387327,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-02T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1368,
+        "name": "Stevenage",
+        "shortName": "Stevenage"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387317,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-29T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1364,
+        "name": "Exeter City",
+        "shortName": "Exeter City"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387308,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-29T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 68,
+        "name": "Bolton",
+        "shortName": "Bolton"
+      },
+      "id": 1387297,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-22T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1333,
+        "name": "AFC Wimbledon",
+        "shortName": "AFC Wimbledon"
+      },
+      "id": 1387295,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-22T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1364,
+        "name": "Exeter City",
+        "shortName": "Exeter City"
+      },
+      "id": 1387274,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-08T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 748,
+        "name": "Burton Albion",
+        "shortName": "Burton Albion"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387272,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-08T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1379,
+        "name": "Lincoln",
+        "shortName": "Lincoln"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387236,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-28T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1368,
+        "name": "Stevenage",
+        "shortName": "Stevenage"
+      },
+      "id": 1387268,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-25T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1374,
+        "name": "Mansfield Town",
+        "shortName": "Mansfield Town"
+      },
+      "id": 1387263,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-25T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1351,
+        "name": "Port Vale",
+        "shortName": "Port Vale"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387257,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-18T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 747,
+        "name": "Barnsley",
+        "shortName": "Barnsley"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387248,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-18T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1358,
+        "name": "Wycombe",
+        "shortName": "Wycombe"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387245,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-11T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1357,
+        "name": "Plymouth",
+        "shortName": "Plymouth"
+      },
+      "id": 1387228,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-04T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 73,
+        "name": "Rotherham",
+        "shortName": "Rotherham"
+      },
+      "id": 1387231,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-02T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 43,
+        "name": "Cardiff",
+        "shortName": "Cardiff"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387222,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-27T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1356,
+        "name": "Blackpool",
+        "shortName": "Blackpool"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387213,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-27T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 43,
+        "name": "Cardiff",
+        "shortName": "Cardiff"
+      },
+      "id": 1387210,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-20T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 68,
+        "name": "Bolton",
+        "shortName": "Bolton"
+      },
+      "id": 1387200,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 4
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-20T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1354,
+        "name": "Doncaster",
+        "shortName": "Doncaster"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387197,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-13T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 37,
+        "name": "Huddersfield",
+        "shortName": "Huddersfield"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387189,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-13T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1379,
+        "name": "Lincoln",
+        "shortName": "Lincoln"
+      },
+      "id": 1387179,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-06T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1354,
+        "name": "Doncaster",
+        "shortName": "Doncaster"
+      },
+      "id": 1387177,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-06T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 4686,
+        "name": "Stockport County",
+        "shortName": "Stockport County"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387173,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-30T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1333,
+        "name": "AFC Wimbledon",
+        "shortName": "AFC Wimbledon"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387165,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-30T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1350,
+        "name": "Peterborough",
+        "shortName": "Peterborough"
+      },
+      "id": 1387156,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-23T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 73,
+        "name": "Rotherham",
+        "shortName": "Rotherham"
+      },
+      "id": 1387159,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-23T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 4686,
+        "name": "Stockport County",
+        "shortName": "Stockport County"
+      },
+      "id": 1387148,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-19T18:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1359,
+        "name": "Luton",
+        "shortName": "Luton"
+      },
+      "id": 1387141,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-19T18:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1350,
+        "name": "Peterborough",
+        "shortName": "Peterborough"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387137,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-16T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1359,
+        "name": "Luton",
+        "shortName": "Luton"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387129,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-16T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1337,
+        "name": "Northampton",
+        "shortName": "Northampton"
+      },
+      "id": 1387121,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-09T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1373,
+        "name": "Leyton Orient",
+        "shortName": "Leyton Orient"
+      },
+      "id": 1387119,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-09T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1337,
+        "name": "Northampton",
+        "shortName": "Northampton"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 61,
+        "name": "Wigan",
+        "shortName": "Wigan"
+      },
+      "id": 1387113,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-02T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1358,
+        "name": "Wycombe",
+        "shortName": "Wycombe"
+      },
+      "competition": {
+        "code": "EL1",
+        "id": 41,
+        "name": "League One",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "homeTeam": {
+        "id": 1343,
+        "name": "Bradford",
+        "shortName": "Bradford"
+      },
+      "id": 1387106,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-02T14:00:00+00:00"
+    }
+  ],
+  "research_history_digest": "c3428f2c39564b68b9c187a8638f813bf90095467b0a0848f8d699083a983e1c",
+  "research_history_external_requests": 0,
+  "research_history_matches": 92,
+  "research_history_sources": [
+    {
+      "age_seconds": 1436.747962,
+      "cache_status": "fresh_cache",
+      "endpoint": "/fixtures",
+      "fetched_at_utc": "2027-01-01T06:24:14.426237+00:00",
+      "freshness_known": true,
+      "provider": "API-Football",
+      "retrieved_at_utc": "2027-01-01T06:48:11.174199+00:00",
+      "season": 2025,
+      "stale": false,
+      "ttl_seconds": 86400
+    }
+  ],
+  "research_history_warnings": [
+    "Provider fetch freshness is unknown for at least one history source.",
+    "API-Football season 2026 history unavailable (ValueError)."
+  ],
+  "research_league_evidence_digest": "2a80318af2f1db50a14913ff091eb885da920f319d3475279a6dffa475fb5095",
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "ai_prompt_format": "compact_v3",
+    "available_schedule_and_form_context": {
+      "as_of_utc": "2026-12-31T01:01:44.603391+00:00",
+      "away": {
+        "finished_matches": 69,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-29T19:45:00+00:00",
+        "rest_days_since_last_kickoff": 2.8
+      },
+      "home": {
+        "finished_matches": 68,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-29T19:45:00+00:00",
+        "rest_days_since_last_kickoff": 2.8
+      },
+      "league_completed_matches": 813,
+      "market_context": {
+        "available": null,
+        "note": "See separate source-stamped market snapshot on v9 forecasts."
+      },
+      "numeric_adjustments_applied": [],
+      "research_status": "descriptive_verified_schedule_context_only",
+      "rest_days_differential": 0.0,
+      "verified_lineup_adjustments": {
+        "applied": false,
+        "reason": "Unvalidated player and formation coefficients are not applied to model goal rates."
+      },
+      "verified_xg_xga": {
+        "available": false,
+        "reason": "No licensed timestamped true xG feed configured; shots or scoring averages are not labelled xG."
+      }
+    },
+    "away_team": "Bradford",
+    "expected_goals_model_estimate_not_true_xG": {
+      "away": 1.1284489642909372,
+      "home": 0.9584178564531483
+    },
+    "historical_matches": 813,
+    "home_team": "Wigan",
+    "independent_sportmonks_xg": {
+      "status": "missing_or_unqualified"
+    },
+    "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+    "league": "EL1",
+    "probabilities_from_frozen_statistical_model": {
+      "away": 0.3915942117505232,
+      "draw": 0.3051937820747186,
+      "home": 0.3032120061747582
+    },
+    "professional_match_evidence": {
+      "ai_numeric_weight": 0.0,
+      "as_of_utc": "2027-01-01T06:48:11.174199+00:00",
+      "dossier_sha256": "bd35d2c24367eeaba84eda918848d547c60690116b59624f7ebc469ad063eaf0",
+      "external_calls_made": 0,
+      "features": {
+        "formations": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Source-reported formation only; no tactical-strength coefficient.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "goal_form": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Windows report actual counts; short samples are not padded.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00",
+          "status": "available",
+          "value": {
+            "away": {
+              "last10": {
+                "btts_rate": 0.6,
+                "clean_sheet_rate": 0.1,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.2,
+                "goals_against_per_match": 1.1,
+                "goals_for_per_match": 1.0,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "matches": 10,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 10,
+                "scored_2plus_rate": 0.3,
+                "source_fixture_ids": [
+                  "1544064",
+                  "1544062",
+                  "1387646",
+                  "1387632",
+                  "1387573",
+                  "1387620",
+                  "1387608",
+                  "1387605",
+                  "1387584",
+                  "1387561"
+                ]
+              },
+              "last20": {
+                "btts_rate": 0.55,
+                "clean_sheet_rate": 0.25,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.3,
+                "goals_against_per_match": 1.1,
+                "goals_for_per_match": 1.1,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "matches": 20,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 20,
+                "scored_2plus_rate": 0.3,
+                "source_fixture_ids": [
+                  "1544064",
+                  "1544062",
+                  "1387646",
+                  "1387632",
+                  "1387573",
+                  "1387620",
+                  "1387608",
+                  "1387605",
+                  "1387584",
+                  "1387561",
+                  "1387551",
+                  "1387544",
+                  "1387325",
+                  "1387527",
+                  "1387517",
+                  "1387405",
+                  "1387499",
+                  "1387489",
+                  "1387477",
+                  "1387466"
+                ]
+              },
+              "last5": {
+                "btts_rate": 0.6,
+                "clean_sheet_rate": 0.0,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.0,
+                "goals_against_per_match": 1.0,
+                "goals_for_per_match": 0.8,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                "matches": 5,
+                "over_2_5_rate": 0.2,
+                "requested_matches": 5,
+                "scored_2plus_rate": 0.2,
+                "source_fixture_ids": [
+                  "1544064",
+                  "1544062",
+                  "1387646",
+                  "1387632",
+                  "1387573"
+                ]
+              }
+            },
+            "home": {
+              "last10": {
+                "btts_rate": 0.3,
+                "clean_sheet_rate": 0.4,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.1,
+                "goals_against_per_match": 0.8,
+                "goals_for_per_match": 1.1,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                "matches": 10,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 10,
+                "scored_2plus_rate": 0.4,
+                "source_fixture_ids": [
+                  "1387652",
+                  "1387641",
+                  "1387627",
+                  "1387485",
+                  "1387617",
+                  "1387601",
+                  "1387593",
+                  "1387578",
+                  "1387569",
+                  "1387548"
+                ]
+              },
+              "last20": {
+                "btts_rate": 0.35,
+                "clean_sheet_rate": 0.35,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.3,
+                "goals_against_per_match": 1.35,
+                "goals_for_per_match": 1.0,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    6
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ],
+                "matches": 20,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 20,
+                "scored_2plus_rate": 0.3,
+                "source_fixture_ids": [
+                  "1387652",
+                  "1387641",
+                  "1387627",
+                  "1387485",
+                  "1387617",
+                  "1387601",
+                  "1387593",
+                  "1387578",
+                  "1387569",
+                  "1387548",
+                  "1387544",
+                  "1387413",
+                  "1387525",
+                  "1387520",
+                  "1387508",
+                  "1387496",
+                  "1387293",
+                  "1387469",
+                  "1387461",
+                  "1387448"
+                ]
+              },
+              "last5": {
+                "btts_rate": 0.2,
+                "clean_sheet_rate": 0.4,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.0,
+                "goals_against_per_match": 0.6,
+                "goals_for_per_match": 1.0,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ]
+                ],
+                "matches": 5,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 5,
+                "scored_2plus_rate": 0.4,
+                "source_fixture_ids": [
+                  "1387652",
+                  "1387641",
+                  "1387627",
+                  "1387485",
+                  "1387617"
+                ]
+              }
+            }
+          }
+        },
+        "goalkeeper": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Starting XI names do not establish goalkeeper identity, fitness, availability or shot-stopping quality.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "head_to_head": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Descriptive context; no fitted H2H adjustment.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00",
+          "status": "available",
+          "value": [
+            {
+              "away": "Bradford",
+              "away_team_id": "1343",
+              "fixture_id": "1387544",
+              "home": "Wigan",
+              "home_team_id": "61",
+              "kickoff_utc": "2026-03-14T15:00:00+00:00",
+              "provider": "API-Football",
+              "regulation_score": [
+                2,
+                0
+              ],
+              "result_availability_basis": "conservative_kickoff_plus_3h",
+              "result_available_at_utc": "2026-03-14T18:00:00+00:00",
+              "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+            },
+            {
+              "away": "Wigan",
+              "away_team_id": "61",
+              "fixture_id": "1387359",
+              "home": "Bradford",
+              "home_team_id": "1343",
+              "kickoff_utc": "2025-12-26T15:00:00+00:00",
+              "provider": "API-Football",
+              "regulation_score": [
+                2,
+                1
+              ],
+              "result_availability_basis": "conservative_kickoff_plus_3h",
+              "result_available_at_utc": "2025-12-26T18:00:00+00:00",
+              "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+            }
+          ]
+        },
+        "injuries_absences": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Reported absences only; no reports does not confirm a fully fit squad.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_1x2": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Dated complete bookmaker market; estimate includes quoted source timestamps.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+          "status": "available",
+          "value": {
+            "last_source_update_utc": "2026-12-31T20:04:18+00:00",
+            "n_bookmakers": 10,
+            "probabilities": {
+              "away": 0.4164647,
+              "draw": 0.2898331,
+              "home": 0.2937023
+            },
+            "quote_timestamp_basis": [
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at"
+            ],
+            "quotes": [
+              {
+                "bookmaker": "1xBet",
+                "fair": {
+                  "away": 0.41704087,
+                  "draw": 0.29011539,
+                  "home": 0.29284374
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-31T20:04:18+00:00"
+              },
+              {
+                "bookmaker": "Bet365",
+                "fair": {
+                  "away": 0.42834646,
+                  "draw": 0.27716535,
+                  "home": 0.29448819
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-31T20:04:18+00:00"
+              },
+              {
+                "bookmaker": "BetVictor",
+                "fair": {
+                  "away": 0.41567065,
+                  "draw": 0.29216467,
+                  "home": 0.29216467
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-31T20:04:18+00:00"
+              },
+              {
+                "bookmaker": "Betano",
+                "fair": {
+                  "away": 0.4114008,
+                  "draw": 0.28734764,
+                  "home": 0.30125156
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-31T20:04:18+00:00"
+              },
+              {
+                "bookmaker": "Betfair",
+                "fair": {
+                  "away": 0.42120766,
+                  "draw": 0.2916053,
+                  "home": 0.28718704
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-31T20:04:18+00:00"
+              },
+              {
+                "bookmaker": "Dafabet",
+                "fair": {
+                  "away": 0.41871103,
+                  "draw": 0.27955119,
+                  "home": 0.30173779
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-31T20:04:18+00:00"
+              },
+              {
+                "bookmaker": "Marathonbet",
+                "fair": {
+                  "away": 0.41883866,
+                  "draw": 0.28876454,
+                  "home": 0.2923968
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-31T20:04:18+00:00"
+              },
+              {
+                "bookmaker": "Pinnacle",
+                "fair": {
+                  "away": 0.41578553,
+                  "draw": 0.29921015,
+                  "home": 0.28500432
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-31T20:04:18+00:00"
+              },
+              {
+                "bookmaker": "SBO",
+                "fair": {
+                  "away": 0.41351667,
+                  "draw": 0.29172751,
+                  "home": 0.29475582
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-31T20:04:18+00:00"
+              },
+              {
+                "bookmaker": "William Hill",
+                "fair": {
+                  "away": 0.41170367,
+                  "draw": 0.28947915,
+                  "home": 0.29881718
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-31T20:04:18+00:00"
+              }
+            ]
+          }
+        },
+        "markets_totals_btts": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Only actually captured timestamped totals/BTTS prices.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+          "status": "available",
+          "value": {
+            "over_2_5": {
+              "last_source_update_utc": "2026-12-31T20:04:18+00:00",
+              "n_bookmakers": 8,
+              "probabilities": {
+                "no": 0.5506401,
+                "yes": 0.4493599
+              },
+              "quote_timestamp_basis": [
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at"
+              ],
+              "quotes": [
+                {
+                  "bookmaker": "1xBet",
+                  "fair": {
+                    "no": 0.5464191,
+                    "yes": 0.4535809
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "Bet365",
+                  "fair": {
+                    "no": 0.56282723,
+                    "yes": 0.43717277
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "BetVictor",
+                  "fair": {
+                    "no": 0.54864865,
+                    "yes": 0.45135135
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "Betano",
+                  "fair": {
+                    "no": 0.54617414,
+                    "yes": 0.45382586
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "Betfair",
+                  "fair": {
+                    "no": 0.55263158,
+                    "yes": 0.44736842
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "Marathonbet",
+                  "fair": {
+                    "no": 0.5464191,
+                    "yes": 0.4535809
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "Pinnacle",
+                  "fair": {
+                    "no": 0.57033248,
+                    "yes": 0.42966752
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "William Hill",
+                  "fair": {
+                    "no": 0.86633663,
+                    "yes": 0.13366337
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                }
+              ]
+            },
+            "over_3_5": {
+              "last_source_update_utc": "2026-12-31T20:04:18+00:00",
+              "n_bookmakers": 8,
+              "probabilities": {
+                "no": 0.7550994,
+                "yes": 0.2449006
+              },
+              "quote_timestamp_basis": [
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at"
+              ],
+              "quotes": [
+                {
+                  "bookmaker": "1xBet",
+                  "fair": {
+                    "no": 0.7473904,
+                    "yes": 0.2526096
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "Bet365",
+                  "fair": {
+                    "no": 0.76628352,
+                    "yes": 0.23371648
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "BetVictor",
+                  "fair": {
+                    "no": 0.73404255,
+                    "yes": 0.26595745
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "Betano",
+                  "fair": {
+                    "no": 0.73375262,
+                    "yes": 0.26624738
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "Betfair",
+                  "fair": {
+                    "no": 0.76628352,
+                    "yes": 0.23371648
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "Marathonbet",
+                  "fair": {
+                    "no": 0.7473904,
+                    "yes": 0.2526096
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "Pinnacle",
+                  "fair": {
+                    "no": 0.76280835,
+                    "yes": 0.23719165
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                },
+                {
+                  "bookmaker": "William Hill",
+                  "fair": {
+                    "no": 0.92724679,
+                    "yes": 0.07275321
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-31T20:04:18+00:00"
+                }
+              ]
+            }
+          }
+        },
+        "player_impact": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No independently validated player-absence or formation coefficients; no numeric adjustment applied.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "rest_schedule": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Gap from latest known kickoff; incomplete competition history cannot prove actual team rest.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "days_since_latest_known_kickoff": 231.833,
+              "latest_known_fixture_id": "1544064",
+              "latest_known_kickoff_utc": "2026-05-14T19:00:00+00:00",
+              "schedule_complete": false,
+              "scope": "supplied provider/competition history only"
+            },
+            "home": {
+              "days_since_latest_known_kickoff": 244.042,
+              "latest_known_fixture_id": "1387652",
+              "latest_known_kickoff_utc": "2026-05-02T14:00:00+00:00",
+              "schedule_complete": false,
+              "scope": "supplied provider/competition history only"
+            }
+          }
+        },
+        "shot_xg_xga": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Genuine provider-reported historical Expected Goals only; not a future score or observed future-match xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots_on_target": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "starting_lineups": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Provider-reported XI; absence of a response does not establish the expected lineup.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "suspensions": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only explicitly reported suspensions; absence is unknown.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T01:00:31.907902+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "travel": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No verified origin, destination or trip schedule; team names cannot establish travel distance.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "venue_form": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Home team at home; away team away. Available competition history only.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00",
+          "status": "available",
+          "value": {
+            "away": {
+              "last10": {
+                "btts_rate": 0.7,
+                "clean_sheet_rate": 0.1,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.6,
+                "goals_against_per_match": 1.6,
+                "goals_for_per_match": 1.2,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "matches": 10,
+                "over_2_5_rate": 0.7,
+                "requested_matches": 10,
+                "scored_2plus_rate": 0.4,
+                "source_fixture_ids": [
+                  "1544062",
+                  "1387646",
+                  "1387620",
+                  "1387605",
+                  "1387561",
+                  "1387544",
+                  "1387325",
+                  "1387517",
+                  "1387499",
+                  "1387466"
+                ]
+              },
+              "last20": {
+                "btts_rate": 0.6,
+                "clean_sheet_rate": 0.15,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.5,
+                "goals_against_per_match": 1.5,
+                "goals_for_per_match": 1.1,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ],
+                "matches": 20,
+                "over_2_5_rate": 0.65,
+                "requested_matches": 20,
+                "scored_2plus_rate": 0.35,
+                "source_fixture_ids": [
+                  "1544062",
+                  "1387646",
+                  "1387620",
+                  "1387605",
+                  "1387561",
+                  "1387544",
+                  "1387325",
+                  "1387517",
+                  "1387499",
+                  "1387466",
+                  "1387443",
+                  "1387430",
+                  "1387391",
+                  "1387383",
+                  "1387345",
+                  "1387290",
+                  "1387297",
+                  "1387268",
+                  "1387231",
+                  "1387210"
+                ]
+              },
+              "last5": {
+                "btts_rate": 0.8,
+                "clean_sheet_rate": 0.0,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.4,
+                "goals_against_per_match": 1.4,
+                "goals_for_per_match": 1.4,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "matches": 5,
+                "over_2_5_rate": 0.8,
+                "requested_matches": 5,
+                "scored_2plus_rate": 0.6,
+                "source_fixture_ids": [
+                  "1544062",
+                  "1387646",
+                  "1387620",
+                  "1387605",
+                  "1387561"
+                ]
+              }
+            },
+            "home": {
+              "last10": {
+                "btts_rate": 0.2,
+                "clean_sheet_rate": 0.6,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.2,
+                "goals_against_per_match": 0.7,
+                "goals_for_per_match": 1.2,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "matches": 10,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 10,
+                "scored_2plus_rate": 0.4,
+                "source_fixture_ids": [
+                  "1387641",
+                  "1387485",
+                  "1387617",
+                  "1387593",
+                  "1387569",
+                  "1387544",
+                  "1387413",
+                  "1387520",
+                  "1387496",
+                  "1387293"
+                ]
+              },
+              "last20": {
+                "btts_rate": 0.15,
+                "clean_sheet_rate": 0.5,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.2,
+                "goals_against_per_match": 0.75,
+                "goals_for_per_match": 0.9,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    3,
+                    0
+                  ]
+                ],
+                "matches": 20,
+                "over_2_5_rate": 0.25,
+                "requested_matches": 20,
+                "scored_2plus_rate": 0.25,
+                "source_fixture_ids": [
+                  "1387641",
+                  "1387485",
+                  "1387617",
+                  "1387593",
+                  "1387569",
+                  "1387544",
+                  "1387413",
+                  "1387520",
+                  "1387496",
+                  "1387293",
+                  "1387461",
+                  "1387425",
+                  "1387389",
+                  "1387352",
+                  "1387327",
+                  "1387317",
+                  "1387257",
+                  "1387245",
+                  "1387222",
+                  "1387197"
+                ]
+              },
+              "last5": {
+                "btts_rate": 0.2,
+                "clean_sheet_rate": 0.6,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.0,
+                "goals_against_per_match": 0.4,
+                "goals_for_per_match": 1.4,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    2,
+                    0
+                  ]
+                ],
+                "matches": 5,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 5,
+                "scored_2plus_rate": 0.6,
+                "source_fixture_ids": [
+                  "1387641",
+                  "1387485",
+                  "1387617",
+                  "1387593",
+                  "1387569"
+                ]
+              }
+            }
+          }
+        },
+        "weather": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No venue-matched forecast observed before this evidence cutoff.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      "fixture": {
+        "away_team_id": "1343",
+        "fixture_id": "1564509",
+        "home_team_id": "61",
+        "kickoff_utc": "2027-01-01T15:00:00+00:00",
+        "provider": "API-Football"
+      },
+      "historical_results": [
+        {
+          "away": "Bolton",
+          "away_team_id": "68",
+          "fixture_id": "1544064",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-05-14T19:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-14T22:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bradford",
+          "away_team_id": "1343",
+          "fixture_id": "1544062",
+          "home": "Bolton",
+          "home_team_id": "68",
+          "kickoff_utc": "2026-05-09T19:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-09T22:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Wigan",
+          "away_team_id": "61",
+          "fixture_id": "1387652",
+          "home": "Stevenage",
+          "home_team_id": "1368",
+          "kickoff_utc": "2026-05-02T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-02T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bradford",
+          "away_team_id": "1343",
+          "fixture_id": "1387646",
+          "home": "Exeter City",
+          "home_team_id": "1364",
+          "kickoff_utc": "2026-05-02T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-02T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "AFC Wimbledon",
+          "away_team_id": "1333",
+          "fixture_id": "1387641",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-04-25T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-25T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bolton",
+          "away_team_id": "68",
+          "fixture_id": "1387632",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-04-25T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-25T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Plymouth",
+          "away_team_id": "1357",
+          "fixture_id": "1387573",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-04-21T18:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-21T21:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Wigan",
+          "away_team_id": "61",
+          "fixture_id": "1387627",
+          "home": "Port Vale",
+          "home_team_id": "1351",
+          "kickoff_utc": "2026-04-19T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-19T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bradford",
+          "away_team_id": "1343",
+          "fixture_id": "1387620",
+          "home": "Barnsley",
+          "home_team_id": "747",
+          "kickoff_utc": "2026-04-18T11:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-18T14:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Rotherham",
+          "away_team_id": "73",
+          "fixture_id": "1387485",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-04-14T18:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            3,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-14T21:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Mansfield Town",
+          "away_team_id": "1374",
+          "fixture_id": "1387617",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-04-11T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-11T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Stevenage",
+          "away_team_id": "1368",
+          "fixture_id": "1387608",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-04-11T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-11T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bradford",
+          "away_team_id": "1343",
+          "fixture_id": "1387605",
+          "home": "Wycombe",
+          "home_team_id": "1358",
+          "kickoff_utc": "2026-04-06T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-06T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Wigan",
+          "away_team_id": "61",
+          "fixture_id": "1387601",
+          "home": "Northampton",
+          "home_team_id": "1337",
+          "kickoff_utc": "2026-04-06T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            3
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-06T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Northampton",
+          "away_team_id": "1337",
+          "fixture_id": "1387584",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-04-03T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-03T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Leyton Orient",
+          "away_team_id": "1373",
+          "fixture_id": "1387593",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-04-02T18:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-02T21:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Wigan",
+          "away_team_id": "61",
+          "fixture_id": "1387578",
+          "home": "Reading",
+          "home_team_id": "53",
+          "kickoff_utc": "2026-03-28T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            3,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-28T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Exeter City",
+          "away_team_id": "1364",
+          "fixture_id": "1387569",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-03-21T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-21T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bradford",
+          "away_team_id": "1343",
+          "fixture_id": "1387561",
+          "home": "Burton Albion",
+          "home_team_id": "748",
+          "kickoff_utc": "2026-03-21T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-21T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Wigan",
+          "away_team_id": "61",
+          "fixture_id": "1387548",
+          "home": "Barnsley",
+          "home_team_id": "747",
+          "kickoff_utc": "2026-03-17T20:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-17T23:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Mansfield Town",
+          "away_team_id": "1374",
+          "fixture_id": "1387551",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-03-17T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-17T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bradford",
+          "away_team_id": "1343",
+          "fixture_id": "1387544",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-03-14T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-14T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bradford",
+          "away_team_id": "1343",
+          "fixture_id": "1387325",
+          "home": "Port Vale",
+          "home_team_id": "1351",
+          "kickoff_utc": "2026-03-11T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-11T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Plymouth",
+          "away_team_id": "1357",
+          "fixture_id": "1387413",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-03-10T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            3
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-10T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Leyton Orient",
+          "away_team_id": "1373",
+          "fixture_id": "1387527",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-03-07T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-07T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Wigan",
+          "away_team_id": "61",
+          "fixture_id": "1387525",
+          "home": "Blackpool",
+          "home_team_id": "1356",
+          "kickoff_utc": "2026-03-07T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-07T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Huddersfield",
+          "away_team_id": "37",
+          "fixture_id": "1387520",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-02-28T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-28T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bradford",
+          "away_team_id": "1343",
+          "fixture_id": "1387517",
+          "home": "Reading",
+          "home_team_id": "53",
+          "kickoff_utc": "2026-02-28T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-28T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Rotherham",
+          "away_team_id": "73",
+          "fixture_id": "1387405",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-02-24T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-24T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Wigan",
+          "away_team_id": "61",
+          "fixture_id": "1387508",
+          "home": "Stockport County",
+          "home_team_id": "4686",
+          "kickoff_utc": "2026-02-21T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            4,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-21T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bradford",
+          "away_team_id": "1343",
+          "fixture_id": "1387499",
+          "home": "AFC Wimbledon",
+          "home_team_id": "1333",
+          "kickoff_utc": "2026-02-21T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            3,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-21T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Luton",
+          "away_team_id": "1359",
+          "fixture_id": "1387496",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-02-18T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-18T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Stockport County",
+          "away_team_id": "4686",
+          "fixture_id": "1387489",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-02-17T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-17T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Peterborough",
+          "away_team_id": "1350",
+          "fixture_id": "1387477",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-02-14T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-14T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Reading",
+          "away_team_id": "53",
+          "fixture_id": "1387293",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-02-10T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-10T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Wigan",
+          "away_team_id": "61",
+          "fixture_id": "1387469",
+          "home": "Peterborough",
+          "home_team_id": "1350",
+          "kickoff_utc": "2026-02-07T15:01:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            6,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-07T18:01:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Bradford",
+          "away_team_id": "1343",
+          "fixture_id": "1387466",
+          "home": "Luton",
+          "home_team_id": "1359",
+          "kickoff_utc": "2026-02-07T12:31:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-07T15:31:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Lincoln",
+          "away_team_id": "1379",
+          "fixture_id": "1387461",
+          "home": "Wigan",
+          "home_team_id": "61",
+          "kickoff_utc": "2026-01-31T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-01-31T18:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Doncaster",
+          "away_team_id": "1354",
+          "fixture_id": "1387453",
+          "home": "Bradford",
+          "home_team_id": "1343",
+          "kickoff_utc": "2026-01-31T12:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-01-31T15:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        },
+        {
+          "away": "Wigan",
+          "away_team_id": "61",
+          "fixture_id": "1387448",
+          "home": "Wycombe",
+          "home_team_id": "1358",
+          "kickoff_utc": "2026-01-27T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-01-27T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T06:24:14.426237+00:00"
+        }
+      ],
+      "history_exclusions": {
+        "duplicate": 0
+      },
+      "limitations": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times.",
+        "Descriptive features do not prove a prediction accuracy gain."
+      ],
+      "model_expected_goals_not_observed_shot_xg": {
+        "away": 1.1284489642909372,
+        "home": 0.9584178564531483
+      },
+      "original_forecasts_changed": false,
+      "provider_snapshot_sha256": "b45dd1be77d62a98b09adb0fc85484a449d27c7214e7b7f719ccf30ec6b0c5a5",
+      "unvalidated_context_not_used": false,
+      "version": "professional-match-evidence-v1"
+    },
+    "top_exact_score_options": [
+      [
+        0,
+        1,
+        0.1385077002539304
+      ],
+      [
+        1,
+        1,
+        0.13491453648093685
+      ],
+      [
+        0,
+        0,
+        0.12916232992455373
+      ],
+      [
+        1,
+        0,
+        0.11590122046831923
+      ],
+      [
+        0,
+        2,
+        0.07867315399876999
+      ]
+    ],
+    "unavailable_features": [
+      "verified_xg",
+      "player_strength",
+      "confirmed_starting_xi_adjustment",
+      "independent_llm_votes"
+    ]
+  },
+  "shared_evidence_sha256": "2e08e608d7883fc0a72c5ef6c7bc7ff2951c522c62e7ebc88a02a9e05a3ec388",
+  "shared_prompt_sha256": "916667064a28bc2264d8f6225decff6fbcb49b741e0a3eb72961b4891bd21abc",
+  "source_captured_at_utc": "2026-12-31T01:01:44.714762Z",
+  "source_forecast_id": "f33076b85fb97052481388965b4dca88ee8be02a05d116de8fe8ad6a1bac489c",
+  "source_model": "v8_near",
+  "verified_source_packet_sha256": "b45dd1be77d62a98b09adb0fc85484a449d27c7214e7b7f719ccf30ec6b0c5a5",
+  "votes": {
+    "claude": {
+      "away": 0.38,
+      "draw": 0.3,
+      "factors": [
+        "The frozen statistical model (H 30/D 31/A 39) and market snapshot (H 29/D 29/A 42) slightly favour Bradford; my judgement moves a little towards Wigan and remains away-leaning.",
+        "Wigan's home record is tight (goals against per game over last 5/10/20: 0.4/0.7/0.75), while Bradford conceded more away (1.4/1.6/1.5), though Bradford also scored 1.1-1.4 per away",
+        "Overall 5/10/20 form points to a low-scoring, close game; Wigan won the latest listed meeting 2-0 and Bradford the earlier one 2-1."
+      ],
+      "home": 0.32,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High: the latest known matches date from May 2026, so the form windows may be badly stale. Lineups, injuries, suspensions, shots, verified xG, goalkeeper, player impact, formations, travel and weather are missing, and th"
+    },
+    "cohere": {
+      "away": 0.3915942117505232,
+      "draw": 0.3051937820747186,
+      "factors": [
+        "Bradford has a poor away record, winning only 39% of their matches.",
+        "Wigan has a strong home record, winning 60% of their matches.",
+        "Bradford's away goals per match is 1.1, while Wigan's is 1.4."
+      ],
+      "home": 0.3032120061747582,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "Low"
+    },
+    "gemini": {
+      "away": 0.3915942117505232,
+      "draw": 0.3051937820747186,
+      "factors": [
+        "Statistical model leans towards away side with slight edge in expected goals.",
+        "Wigan shows strong defensive clean sheet rates in recent home fixtures.",
+        "Bradford away form indicates moderate scoring capability with higher BTTS trends."
+      ],
+      "home": 0.3032120061747582,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "Medium uncertainty due to missing lineup and detailed player-level metrics."
+    },
+    "groqcloud": {
+      "away": 0.3915942117505232,
+      "draw": 0.3051937820747186,
+      "factors": [
+        "Wigan recent 2\u20135 rate 0.4, Bradford last5 2\u20115 rate 0.8, Bradford beat Wigan 2\u20110 last meeting"
+      ],
+      "home": 0.3032120061747582,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.3913913913913914,
+      "draw": 0.3053053053053053,
+      "factors": [
+        "Home team has a solid defensive record.",
+        "Away team has recent goal-scoring challenges.",
+        "Historical matchups favor the home team slightly."
+      ],
+      "home": 0.3033033033033033,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High due to missing player information."
+    }
+  }
+}
