@@ -160,7 +160,7 @@ def risk(c):
     if not r:
         return ""
     some = lambda s: "–" if s is None else f"{s['all']:,}"                                     # noqa: E731
-    own = lambda s: "–" if s is None else f"{s['same_league']:,}" if s["league_in_index"] else "league not in the data"         # noqa: E731
+    own = lambda s: "–" if s is None else f"{s['same_league']:,}" if s["league_in_index"] else "no data"         # noqa: E731
     rows = [(name(f), pct(x["market_draw"]), pct(x["draw"]), pct(x["0-0"]), pct(x["1-1"]), some(x["similar"]), own(x["similar"])) for f, x in zip(c["fixtures"], r["legs"])]
     six = r["sixth"]
     words = f"The sixth line, {' / '.join(six['line'])}, has {pct(six['chance'], 2)} and missed the card by {100*six['gap']:.2f} points."
@@ -169,7 +169,7 @@ def risk(c):
     dates = [x["similar"] for x in r["legs"] if x["similar"] and x["similar"]["first"]]
     span = f" The similar matches were played between {min(d['first'] for d in dates)} and {max(d['last'] for d in dates)}." if dates else ""
     return ('<div class="risk"><b>What could break this card</b><ul>' + "".join(f"<li>{escape(x)}</li>" for x in K.warnings(c, r)) + "</ul></div>"
-            + table(("Match", "Draw, prices alone", "Draw, V70", "0-0", "1-1", "Similar past matches", "In its league"), rows, range(1, 7)) + f"<p><small>{escape(words + span)} Similar: both teams' expected goals within 0.10. These numbers change no pick.</small></p>")
+            + table(("Match", "Draw, prices", "Draw, V70", "0-0", "1-1", "Similar", "Same league"), rows, range(1, 7)) + f"<p><small>{escape(words + span)} Similar: past matches with both teams' expected goals within 0.10. These numbers change no pick.</small></p>")
 
 
 def why_missed(c, m):

@@ -40,7 +40,7 @@ def test_the_numbers_of_the_audit():
     assert [x["similar"]["all"] for x in (a, b)] == [24, 106] and [x["similar"]["as_few_goals"] for x in (a, b)] == [12, 21] and not a["similar"]["league_in_index"] and a["similar"]["same_league"] == 0
     assert a["result"] == "D" and b["result"] is None and 100*r["lead"] == pytest.approx(.127, abs=1e-3) and 100*r["sixth"]["gap"] == pytest.approx(.014, abs=1e-3)
     said = K.warnings(c, r)
-    assert said[0] == "All five lines need a draw in US Biskra v Olympique Akbou. Any other result ends the card" and said[1] == "Any of the four teams scoring 2 or more ends every line" and any("only 24 of 156,498" in x for x in said) and "second pair is only 0.13" in said[-1]
+    assert said[0] == "All five lines need a draw in US Biskra v Olympique Akbou. Any other result ends the card" and said[1] == "Any of the four teams scoring 2 or more ends every line" and any("only 24 of 156,498" in x and "Its league is not in that data" in x for x in said) and "second pair is only 0.13" in said[-1]
     assert sum("must not score" in x for x in said) == 0
 
 
@@ -73,7 +73,7 @@ def test_it_is_on_the_record_and_on_the_page(tmp_path):
     assert rec["risk"] == json.loads(json.dumps(K.report(rec))) and [n["used_by_V70"] for n in rec["team_news"]] == [False]*2 and all(len(p["lines"]) == 5 and len(p["similar"]) == 2 for p in rec["next_pairs"])
     assert rec["team_news"][0]["line_ups"] == "not published" and rec["team_news"][0]["absences"] == "unknown"
     words = text(page(tmp_path, NIGHT + HOUR))
-    assert "What could break this card" in words and "Similar past matches" in words and "The sixth line, " in words and "It does not mean that everybody is fit" in words and "hours old at the look" in words
+    assert "What could break this card" in words and "Same league" in words and "The sixth line, " in words and "It does not mean that everybody is fit" in words and "hours old at the look" in words
     assert f"Rules: v70-validation-2 · code {rec['code']}" in words and P.escape("All five lines together, V70's estimate") in words
     for x in K.warnings(rec, rec["risk"]):
         assert P.escape(x) in words

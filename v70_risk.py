@@ -109,7 +109,7 @@ def warnings(card, r):
     for (home, away), x in zip(names, r["legs"]):
         s = x["similar"]
         if s and s["all"] < FEW:
-            out.append(f"{home} v {away} is a rare kind of match: only {s['all']} of 156,498 past matches had goal rates this close" + ("" if s["same_league"] else ", none of them in its own league"))
+            out.append(f"{home} v {away} is a rare kind of match: only {s['all']} of 156,498 past matches had goal rates this close" + ("" if s["same_league"] else ", none of them in its own league" if s["league_in_index"] else ". Its league is not in that data"))
         if x["market_draw"] is not None and x["draw"] - x["market_draw"] > .04:
             out.append(f"V70 gives {home} v {away} a {100*x['draw']:.1f}% chance of a draw. The prices alone say {100*x['market_draw']:.1f}%")
     if r["lead"] is not None and r["lead"] < CLOSE:
