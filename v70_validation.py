@@ -32,6 +32,7 @@ VERSION = "v70-validation-2"
 AGE = C.ODDS_AGE
 BOOK = D.PRICE_BOOK
 KINDS = {"1x2": M.RESULT, "over_under": M.GOALS}
+GAPS = tuple(p + "_gaps" for p in D.PLACES)    # answers in which the exact scores were gone. Only this file reads them
 STAMP = re.compile(r"^(\d{8}T\d{6})Z")
 SHUT = ("suspended", "closed", "withdrawn", "blocked", "stopped", "in_play", "live")       # any of these in a market or a price: it cannot be used
 BAD = (*C.BAD, OverflowError)
@@ -129,7 +130,7 @@ class Answers:
 
     def __init__(self, root, fid, at):
         self.at, self.fid, self.root, self.got, self.names = C.utc(at), str(fid), Path(root), [], []
-        for place in D.PLACES:
+        for place in (*D.PLACES, *GAPS):
             for p in (self.root/place/self.fid).glob("*.json"):
                 named = STAMP.match(p.name)
                 when = datetime.strptime(named[1], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc) if named else None
@@ -213,8 +214,8 @@ def main_of(rec, received, at):
     offered = (rec.get("other_markets") or {}).get(BOOK)
     status = (rec.get("market_status") or {}).get(BOOK) or {}
     for kind in KINDS:
-        if isinstance(status.get(kind), dict) and shut(status[kind]):
-            return "failed", f"{BOOK}'s {kind} market is {shut(status[kind])}"
+        if isinstance(status.get(kind), dict) and (shut(status[kind]) or set(KINDS[kind]) & set(status[kind].get("values") or ())):
+            return "failed", f"{BOOK}'s {kind} market is {shut(status[kind]) or 'suspended'}"
     if not isinstance(offered, dict) or any(kind not in offered for kind in KINDS):
         return "missing", f"{BOOK} has no match-result and over/under prices in its newest answer"
     try:

@@ -970,5 +970,5 @@ def test_the_archive_knows_the_records():
     from archive_tools.history import Collector
     from archive_tools.integrity import LOCKED
     words = (REPO/"archive_tools/history.py").read_text(encoding="utf-8")
-    assert r"data/v70/(?:decisions|skips|results|forecasts|scores)/.+\.json$" in words and hasattr(Collector, "v70")
-    assert LOCKED.match(f"data/v70/decisions/{DAY}.json") and LOCKED.match(f"data/v70/skips/{DAY}.json") and LOCKED.match(f"data/v70/forecasts/{DAY}.json") and not LOCKED.match(f"data/v70/previews/{DAY}.json") and not LOCKED.match("data/v70/scoreboard.json")
+    assert r"data/v70/(?:decisions|skips|results|forecasts|comparisons|scores)/.+\.json$" in words and hasattr(Collector, "v70")
+    assert LOCKED.match(f"data/v70/decisions/{DAY}.json") and LOCKED.match(f"data/v70/skips/{DAY}.json") and LOCKED.match(f"data/v70/forecasts/{DAY}.json") and LOCKED.match(f"data/v70/comparisons/{DAY}.json") and not LOCKED.match(f"data/v70/previews/{DAY}.json") and not LOCKED.match("data/v70/scoreboard.json")

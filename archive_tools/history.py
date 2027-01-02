@@ -219,7 +219,7 @@ class Collector:
             (r"data/v68/lineups/\d+/lineups_\w+\.json$", self.lineup_evidence),
             (r"data/v68/injuries/\d+/injuries_\w+\.json$", self.injuries),
             (r"data/v69/(?:decisions|skips|results)/.+\.json$", self.v69),
-            (r"data/v70/(?:decisions|skips|results|forecasts|scores)/.+\.json$", self.v70),
+            (r"data/v70/(?:decisions|skips|results|forecasts|comparisons|scores)/.+\.json$", self.v70),
             (r"data/zz_agents/v65/register/[\d-]+\.jsonl$", self.v65_register),
             (r"data/zz_agents/v65/(?:reviews/\w+|skips|critic|views|pairs|nominations|weekly|market|tactics)/[^/]+\.json$", self.v65_study),
             (r"data/zz_agents/findings/log/[\d-]+\.jsonl$", self.agent_reports),
