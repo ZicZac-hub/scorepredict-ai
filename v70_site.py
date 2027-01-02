@@ -16,7 +16,7 @@ NOTE = ("Most cards lose. At these odds the cards are expected to lose money ove
         "A bookmaker may settle a postponed match differently. Gambling Help: 1800 858 858.")
 REPLAYS = (("V69's method", "359 of 3,794 (9.5%)", "–"), ("Bet365's main prices alone", "401 of 3,794 (10.6%)", "+1.1 (0.0 to +2.3)"), ("V70: with the correction of the common scores", "428 of 3,794 (11.3%)", "+1.8 (+0.7 to +3.0)"))
 REPLAY_NOTE = ("<small>One card a day on the same 3,794 days, 2009 to September 2026, mostly European leagues, without looking at exact-score odds. Every fitted part used earlier years only. The brackets hold the 95% range. They are never counted in the live record.</small>"
-               "<p>On 1,606 stored matches since 19 November 2026 V70's forecasts beat V69's by 0.029 in log loss (0.015 to 0.044). <b>Expect about 12 to 16 winning cards in 100, long losing runs and many days without a card. More hits is not profit: "
+               "<p>On 1,606 stored matches since 7 December 2026 V70's forecasts beat V69's by 0.029 in log loss (0.015 to 0.044). <b>Expect about 12 to 16 winning cards in 100, long losing runs and many days without a card. More hits is not profit: "
                "on 74 replayed pairs with real Bet365 odds about $77 was expected back per $100.</b></p>")
 LABELS = {"locked": "Locked", "pending": "Waiting for results", "won": "Won", "lost": "Lost", "void": "Void", "no card": "No card", "preview": "Not locked, can change", "waiting": "Not made yet", "damaged": "Failed its check", "off": "Not started"}
 CSS = """<style>

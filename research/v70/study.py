@@ -4,7 +4,7 @@ only with ``--fit``. It needs scipy, which the engine itself does not.
     git clone --depth 1 https://github.com/xgabora/club-football-match-data-2000-2025
     python research/v70/study.py --matches .../data/Matches.csv --replay      the daily card from 2009 on, V69's method beside V70's
     python research/v70/study.py --matches .../data/Matches.csv --fit         the correction from every priced match
-    python research/v70/study.py --stored                                     this repository's own stored matches since 19 November 2026
+    python research/v70/study.py --stored                                     this repository's own stored matches, from 7 December 2026 on
 
 ``--replay``: every fitted part of a year comes from earlier years only, for V69's method too. One card a day, five lines, no look at
 exact-score odds, which the data set does not have. A replay is never a live result.
@@ -135,7 +135,7 @@ def write_shape(path):
 
 # ------------------------------------------------------------------ this repository's own matches
 
-def stored(root, first="2026-11-19"):
+def stored(root, first="2026-12-07"):
     """Every senior match since ``first`` whose Bet365 prices were stored before 12 am Sydney of its day, V70 beside V69 on the same matches."""
     import v69_data as old
     import v70_config as C
