@@ -25,7 +25,7 @@
       "observed_minus_expected_rate": -0.04868097199365217
     }
   },
-  "evaluated_at_utc": "2027-01-02T01:57:08.317709+00:00",
+  "evaluated_at_utc": "2027-01-02T02:55:57.825004+00:00",
   "evidence_rejections": {},
   "fixture_reuse_in_denominator_allowed": false,
   "full_variant_and_choice_reconstruction": true,
@@ -34,25 +34,25 @@
   "methods": {
     "baseline_v8": {
       "observed_hit_rate": 0.029411764705882353,
-      "pending": 5,
+      "pending": 6,
       "verified": 34,
       "wins": 1
     },
     "bivariate_poisson_c012": {
       "observed_hit_rate": 0.029411764705882353,
-      "pending": 5,
+      "pending": 6,
       "verified": 34,
       "wins": 1
     },
     "negative_binomial_r3": {
       "observed_hit_rate": 0.0,
-      "pending": 5,
+      "pending": 6,
       "verified": 34,
       "wins": 0
     },
     "poisson_marginal": {
       "observed_hit_rate": 0.029411764705882353,
-      "pending": 5,
+      "pending": 6,
       "verified": 34,
       "wins": 1
     }
@@ -746,9 +746,24 @@
       ],
       "sydney_date": "2027-01-03",
       "verified": false
+    },
+    {
+      "actual_scores": null,
+      "model_hits": {
+        "baseline_v8": null,
+        "bivariate_poisson_c012": null,
+        "negative_binomial_r3": null,
+        "poisson_marginal": null
+      },
+      "source_model_versions": [
+        "ziczac-v8-near-kickoff-research-v1",
+        "ziczac-evidence-ensemble-v8-experimental"
+      ],
+      "sydney_date": "2027-01-04",
+      "verified": false
     }
   ],
   "result_rejections": {},
   "schema": 1,
-  "valid_unique_pairs": 39
+  "valid_unique_pairs": 40
 }
