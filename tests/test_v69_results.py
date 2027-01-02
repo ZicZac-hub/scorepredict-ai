@@ -10,7 +10,7 @@ import v69_config as C
 import v69_results as R
 import v69_worker as W
 from v67_world import put
-from v69_world import DAY, finish, go, locked, scores_of, world
+from v69_world import DAY, finish, go, locked, low_limit, scores_of, world  # noqa: F401  low_limit works by being here
 
 NIGHT = C.midnight(DAY)
 HOUR = timedelta(hours=1)

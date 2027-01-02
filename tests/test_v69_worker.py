@@ -14,7 +14,7 @@ import v69_data as D
 import v69_model as N
 import v69_results as R
 import v69_worker as W
-from v69_world import DAY, LEAGUE, MINE, at, finish, go, lists, locked, odds, scores_of, world
+from v69_world import DAY, LEAGUE, LIMIT, MINE, at, finish, go, lists, locked, low_limit, odds, scores_of, world  # noqa: F401  low_limit works by being here
 
 REPO = Path(__file__).resolve().parents[1]
 NIGHT = C.midnight(DAY)
@@ -353,6 +353,61 @@ def test_the_list_of_leagues(tmp_path):
     assert C.settings(tmp_path)["leagues"] == s["leagues"]
 
 
+# ------------------------------------------------------------------ the 10% limit
+
+def test_the_limit_is_ten_percent_and_the_live_settings_say_so():
+    assert LIMIT == C.RULES["least_chance"] == C.settings(REPO/"data")["rules"]["least_chance"] == .10 and C.VERSION == "v69-testing-3"
+
+
+def test_only_a_card_at_or_above_the_limit_is_sealed(tmp_path, monkeypatch):
+    chance = locked(tmp_path/"free")[1]["coverage"]
+    for name, limit, sealed in (("at", chance, True), ("above", chance + 1e-9, False)):
+        monkeypatch.setattr(C, "LEAST_CHANCE", limit)
+        root = tmp_path/name
+        world(root)
+        for moment in (NIGHT - 3*HOUR, NIGHT + S20):
+            go(root, moment)
+        p = read(root, f"previews/{DAY}.json")
+        assert [x["state"] for x in p["looks"]] == [["no card", "card"][sealed]]*2 and W.closed(root, DAY) == sealed == bool(p["card"]) and p["research_only"]["coverage"] == pytest.approx(chance)
+        if sealed:
+            rec = read(root, f"decisions/{DAY}.json")
+            assert rec["least_chance"] == limit <= rec["coverage"] and W.faults(rec) == []
+            continue
+        assert p["research_only"]["same_as_the_card"] is False and len(p["why"]) == 1 and " and ".join(f"{f['home_team']} v {f['away_team']}" for f in p["research_only"]["fixtures"]) in p["why"][0] and "has a stated chance of 8." in p["why"][0]
+        go(root, C.ends(DAY) + S20)
+        assert read(root, f"skips/{DAY}.json")["why"] == p["why"] and not (root/"v69/decisions").exists() and W.check(root, C.ends(DAY) + HOUR) == []
+
+
+def test_below_the_limit_nothing_is_sealed_at_11_pm(tmp_path, monkeypatch):
+    world(tmp_path, hours=0)
+    monkeypatch.setattr(C, "LEAST_CHANCE", LIMIT)
+    go(tmp_path, C.early(DAY) + S20)
+    assert not W.closed(tmp_path, DAY) and read(tmp_path, f"previews/{DAY}.json")["why"][0].endswith("At least 10% is needed")
+
+
+def test_a_likelier_pair_that_is_priced_in_the_night_can_still_be_the_card(tmp_path, monkeypatch):
+    best = locked(tmp_path/"all")[1]
+    some = [f["fixture_id"] for f in best["fixtures"]]
+    root = tmp_path/"late"
+    rows = world(root, priced=lambda rows: [r for r in rows if r["fixture_id"] not in some])
+    monkeypatch.setattr(C, "LEAST_CHANCE", best["coverage"] - 1e-9)
+    go(root, NIGHT + S20)
+    assert not W.closed(root, DAY)
+    for r in rows:
+        if r["fixture_id"] in some:
+            odds(root, r, NIGHT + 5*MINUTE)
+    go(root, NIGHT + 12*MINUTE)
+    rec = read(root, f"decisions/{DAY}.json")
+    assert [f["fixture_id"] for f in rec["fixtures"]] == some and rec["route"] == "retry" and W.faults(rec) == []
+
+
+def test_the_check_knows_the_limit_and_the_cards_from_before_it(tmp_path):
+    rec = locked(tmp_path)[1]
+    assert W.faults(C.seal({**rec, "least_chance": .10})) == ["its stated chance is below the limit"]
+    bare = {k: v for k, v in rec.items() if k != "least_chance"}
+    assert W.faults(C.seal(bare)) and W.faults(C.seal({**bare, "version": "v69-testing-2"})) == []
+
+
 # ------------------------------------------------------------------ what arrives later
 
 def test_what_arrives_after_the_moment_of_the_look_changes_nothing(tmp_path):
@@ -433,6 +488,7 @@ from pathlib import Path
 import v69_config as C, v69_worker as W
 root, day = Path({root!r}), {day!r}
 opened.clear()
+C.LEAST_CHANCE = .05                         # as in the other tests of this world
 for moment in (C.opens(day), C.early(day), C.midnight(day)):
     W.run(root, lambda: moment + timedelta(seconds=20), {{}})
 print(json.dumps({{"opened": [x for x in opened if x.startswith(str(root))], "sent": sent}}))

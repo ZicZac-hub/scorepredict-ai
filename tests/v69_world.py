@@ -2,6 +2,8 @@
 from datetime import timedelta
 import json
 
+import pytest
+
 import v69_config as C
 import v69_worker as W
 from v67_world import fixtures, price_lists, prices, put, results, true_rates
@@ -9,6 +11,13 @@ from v67_world import fixtures, price_lists, prices, put, results, true_rates
 DAY = "2027-01-09"                                             # the Sydney match day of most tests
 MINE, OTHER = "Bet365", "Bravo"
 LEAGUE = {"id": 1, "country": "Testland", "league": "First Division"}
+LIMIT = C.LEAST_CHANCE                                         # the real one
+
+
+@pytest.fixture(autouse=True)
+def low_limit(monkeypatch):
+    """The best pair of this world has about 8%. The tests of the 10% limit set their own."""
+    monkeypatch.setattr(C, "LEAST_CHANCE", .05)
 
 
 def lists(root, day, rows, at):

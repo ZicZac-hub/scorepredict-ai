@@ -135,17 +135,22 @@ def look(root, day, at, s):
     at, books = C.utc(at), s["bookmakers"]
     why = [*stale(root, day, at), *stale_results(root, at)]
     _, best, use, counts, tables = D.look(root, day, at, books)
-    card, mine = None, {x["id"] for x in s["leagues"]}
+    card, weak, mine = None, None, {x["id"] for x in s["leagues"]}
     if tables:                                   # the kit's own choice once more, with the odds of the owner's leagues alone. The forecasts stay as they are
         lists = [N.newest_lists(D.quotes(root, f["id"]), at, C.ODDS_AGE) if f["l"] in mine else {} for f in use]
         counts.update(in_my_leagues=sum(f["l"] in mine for f in use), with_my_bookmakers=sum(any(b in x for b in books) for x in lists))
         card, _ = N.choose(tables[0], [f["h"] for f in use], [f["a"] for f in use], [f["ko"] for f in use], lists, books, at.timestamp())
+        if card and sum(pair_chances(card)) < C.LEAST_CHANCE:      # it is the likeliest pair that can be bet on, so no other one reaches the limit either
+            card, weak = None, card
     out = {"day": str(day), "cutoff": at.isoformat(), "bookmakers": books, "counts": counts, "card": None, "research_only": None}
     if best:
         out["research_only"] = {"label": RESEARCH, **plain(best, use), "same_as_the_card": bool(card) and card["matches"] == best["matches"]}
     if card:
         more, passed = next_pairs(tables[0], use, lists, books, at, card)
         out["card"] = {**plain(card, use), **priced(card, lists), **singles(card, tables[1], tables[0]), "likelier_pairs_without_my_bookmakers": passed, "next_pairs": more}
+    elif weak:
+        why.append("the likeliest pair with all five lines at " + " or ".join(books) + ", " + " and ".join(f"{use[i]['home']} v {use[i]['away']}" for i in weak["matches"])
+                   + f", has a stated chance of {int(10000*sum(pair_chances(weak)))/100:.2f}%. At least {100*C.LEAST_CHANCE:g}% is needed")
     elif counts.get("enough_history", 0) < C.LEAST_MATCHES:
         why.append(f"only {counts.get('enough_history', 0)} usable matches, at least {C.LEAST_MATCHES} are needed")
     else:
@@ -205,7 +210,7 @@ def seal_card(root, day, found, s, clock, route):
     if why:
         return False, "; ".join(why)
     rec = C.seal({"day": str(day), "engine": "V69", "version": C.VERSION, "testing": True, "official": False, "route": route, "cutoff": found["cutoff"], "issued": at.isoformat(), "first_kickoff": first.isoformat(),
-                  "counts": found["counts"], **card, "research_only": found["research_only"], "my_bookmakers": s["bookmakers"], "my_leagues": [x["id"] for x in s["leagues"]], "settings_sha256": s["sha256"], "code": CODE, "revision": os.environ.get("GITHUB_SHA")})
+                  "counts": found["counts"], **card, "research_only": found["research_only"], "my_bookmakers": s["bookmakers"], "my_leagues": [x["id"] for x in s["leagues"]], "least_chance": C.LEAST_CHANCE, "settings_sha256": s["sha256"], "code": CODE, "revision": os.environ.get("GITHUB_SHA")})
     wrong = faults(rec)
     if wrong:
         return False, "the card failed its own check: " + "; ".join(wrong)
@@ -228,6 +233,8 @@ def faults(rec):
             out.append("a match is not on this Sydney day")
         if rec["version"] != "v69-testing-1" and any(f["league_id"] not in rec["my_leagues"] for f in fixtures):
             out.append("a match is not from the owner's leagues")
+        if rec["version"] not in ("v69-testing-1", "v69-testing-2") and not rec["coverage"] >= rec["least_chance"] > 0:
+            out.append("its stated chance is below the limit")
         if len(lines) != C.LINES or len({tuple(x) for x in lines}) != C.LINES:
             out.append("it needs five different lines")
         if not cutoff <= issued <= first - C.LAST_SEAL or first < cutoff + C.LEAD or C.utc(rec["first_kickoff"]) != first:

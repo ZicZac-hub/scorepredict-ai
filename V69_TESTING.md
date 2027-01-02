@@ -12,6 +12,7 @@ Page: `https://ziczacscorepredict-ai.streamlit.app/?view=v69`
 - **Results only.** Prices, injuries, line-ups, head-to-head records and AI opinions have no weight. Odds decide one thing: can the card be bet on?
 - **Lines.** The five likeliest. Never a sixth line or a second card.
 - **Bet on.** The card is the likeliest pair for which one bookmaker of the owner's list prices all five lines.
+- **At least 10%.** The five lines need a stated chance of 10.00% or more together (owner, 2 January 2027, before the second card). When the likeliest pair that can be bet on has less, no other pair reaches it either, and there is no card that day. The reason names the pair and its chance. Until 4 am V69 looks again every ten minutes, as on every night without a card: odds that arrive late can still make a likelier pair possible.
 - **Leagues.** Only matches of the leagues in the owner's list can be on the card (owner, 1 January 2027, before the first card). The list began with 40 well-known competitions that a Bet365 account in Australia should show. On 2 January 2027 the owner added five leagues that he sees in his own account: Algeria Ligue 1, Egypt Premier League, Morocco Botola Pro, South Africa Premier Soccer League and Tunisia Ligue 1. They count from the 3 January 2027 card on. The model and every forecast stay as they are.
 - **Saved beside it.** The best pair of every league, priced or not, marked "research only, not a card". It is graded and counted apart.
 
@@ -57,7 +58,7 @@ These tests were made with every league, before the list of leagues came. **Card
 | Same period, leagues where the provider lists prices | 43 of 297 (14.5%) |
 | Real Bet365 odds at midnight, 19 November to 31 December 2026 | Card on 41 of 43 days, 7 won, stated 11.4%, needed 13.4% to break even |
 
-**With the 45 leagues of today expect about 10 to 12 winning cards in 100**, and still a loss of about $11 per $100. With the first 40 it was about 7. In a replay of those 40 of 2025 and 2026 without odds 41 of 579 cards won (7.1%), stated 10.2%, and the longest losing run was 64 cards. So the stated chance was too high for that list. In the Bet365 test of every league each $100 staked was expected to return about $72 to $88. Seven wins is too few to show a profit. These are replays. They are never counted as live results.
+**With the 45 leagues and the 10% limit of today expect about 12 to 14 winning cards in 100**, and still a loss of about $13 per $100. Without the limit it was 10 to 12, and a loss of about $11. With the first 40 it was about 7. In a replay of those 40 of 2025 and 2026 without odds 41 of 579 cards won (7.1%), stated 10.2%, and the longest losing run was 64 cards. So the stated chance was too high for that list. In the Bet365 test of every league each $100 staked was expected to return about $72 to $88. Seven wins is too few to show a profit. These are replays. They are never counted as live results.
 
 `python research/v69/check.py --replay` repeats the second row: 320 cards, 53 won, 320 identical. It uses the results that are stored today, so an old result that a collector adds later can turn a day on which two pairs were almost level. That happened on 1 January 2027: three results of July 2024 arrived (matches 1232388, 1232393 and 1232402), and 28 October 2026 took its second-best pair (13.453% against 13.450%), which won. The replay then gave 54 won and 319 identical, and without the three results exactly 53 and 320 again. The model and the measured numbers stay as they are.
 
@@ -72,6 +73,21 @@ The first list held V69 back: it left out most low-scoring leagues. `python rese
 | and Tunisia Ligue 1 (202), Morocco Botola Pro (200) | 78 of 613 (12.7%) | 12.4% | 50 days gained, 19 lost |
 
 The leagues were proposed after a look at 2026. 2025 alone says the same: 22 of 289, 37 of 302 and 38 of 303. The table was worked out on the morning of 2 January 2027. By the afternoon 408 older results had arrived, two almost level days of 2025 took another pair, and the last row became 76 of 613 (12.4%), 48 days gained and 19 lost, longest losing run 44 cards. The first row stayed. With stored Bet365 odds from 19 November 2026 to 1 January 2027 it was 2 of 38, 3 of 40 and 5 of 41, too few to prove anything, and the expected return stayed at about $87 to $89 per $100. The owner confirmed on 2 January 2027 that his Bet365 account shows all five, and they were added that day.
+
+### What the 10% limit changes
+
+The owner asked on 2 January 2027 for four changes. Each was tried alone and all four together on 2026, by rules that were written down first: the 10% limit, a correction by recent form, home and away form, head-to-head results and players, a cross-check with the other versions, and a rule that both teams must win in at least one line of each match. Only the limit helped. All four together won 25 of 213 cards, and V69 as it was won 32 on those same days.
+
+`python research/v69/leagues.py --least 10` repeats this table for today's 45 leagues, 1 January 2025 to 1 January 2027, without looking at odds:
+
+| Stated chance | Cards won | Stated | 2025 | 2026 |
+| --- | --- | --- | --- | --- |
+| 10% or more | 69 of 494 (14.0%) | 13.4% | 32 of 242 | 37 of 252 |
+| below 10% | 7 of 119 (5.9%) | 8.3% | 4 of 61 | 3 of 57 |
+
+The limit takes weak cards away. It makes no card better, and the cards that stay pay less. With stored Bet365 odds from 19 November 2026 to 1 January 2027, one look at midnight, it left 17 cards on 44 days instead of 41: 2 won, stated 12.2%, needed 14.6%, about $87 expected back per $100, against 5 of 41, needed 12.0% and $89 without it. That is too few to prove anything.
+
+The limit is `LEAST_CHANCE` in `v69_config.py` and stands in the sealed rules. Another limit is another version: new code and newly sealed settings. Locked cards keep the rules they were made with.
 
 ## The record, and when V65 may be replaced
 
