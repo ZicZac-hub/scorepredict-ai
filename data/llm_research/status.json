@@ -1,14 +1,14 @@
 {
-  "actual_model_requests": 8,
-  "actual_successful_ai_votes": 5,
-  "attempted": 1,
-  "captured": 1,
-  "checked_at_utc": "2027-01-02T04:28:46.114437+00:00",
+  "actual_model_requests": 13,
+  "actual_successful_ai_votes": 10,
+  "attempted": 2,
+  "captured": 2,
+  "checked_at_utc": "2027-01-02T11:17:45.063144+00:00",
   "claude_limit": 0.75,
   "claude_spend": {
     "2026-12-31": 0.08091,
     "2027-01-01": 0.08664,
-    "2027-01-02": 0.01568
+    "2027-01-02": 0.04781
   },
   "configured_providers": [
     "openai",
@@ -20,10 +20,40 @@
     "groqcloud",
     "cohere"
   ],
-  "eligible_fixture_count": 31,
+  "eligible_fixture_count": 38,
   "enabled": true,
   "fixture_outcomes": {
-    "1557550": {
+    "1550251": {
+      "claude": {
+        "state": "accepted",
+        "stop_reason": "end_turn"
+      },
+      "cohere": {
+        "state": "accepted"
+      },
+      "deepseek": {
+        "retry_at": "2027-01-02T17:18:01.397912+00:00",
+        "state": "deferred"
+      },
+      "gemini": {
+        "state": "accepted"
+      },
+      "grok": {
+        "retry_at": "2027-01-02T17:18:00.971360+00:00",
+        "state": "deferred"
+      },
+      "groqcloud": {
+        "state": "accepted"
+      },
+      "mistral": {
+        "retry_at": "2027-01-02T17:18:01.595317+00:00",
+        "state": "deferred"
+      },
+      "openai": {
+        "state": "accepted"
+      }
+    },
+    "1570509": {
       "claude": {
         "state": "accepted",
         "stop_reason": "end_turn"
@@ -60,7 +90,7 @@
       }
     }
   },
-  "last_attempt_at_utc": "2027-01-02T04:28:53.980566+00:00",
+  "last_attempt_at_utc": "2027-01-02T11:18:04.825126+00:00",
   "last_attempt_errors": {
     "deepseek": {
       "http_status": 401,
@@ -79,7 +109,37 @@
     }
   },
   "last_attempt_fixture_outcomes": {
-    "1557550": {
+    "1550251": {
+      "claude": {
+        "state": "accepted",
+        "stop_reason": "end_turn"
+      },
+      "cohere": {
+        "state": "accepted"
+      },
+      "deepseek": {
+        "retry_at": "2027-01-02T17:18:01.397912+00:00",
+        "state": "deferred"
+      },
+      "gemini": {
+        "state": "accepted"
+      },
+      "grok": {
+        "retry_at": "2027-01-02T17:18:00.971360+00:00",
+        "state": "deferred"
+      },
+      "groqcloud": {
+        "state": "accepted"
+      },
+      "mistral": {
+        "retry_at": "2027-01-02T17:18:01.595317+00:00",
+        "state": "deferred"
+      },
+      "openai": {
+        "state": "accepted"
+      }
+    },
+    "1570509": {
       "claude": {
         "state": "accepted",
         "stop_reason": "end_turn"
@@ -117,7 +177,7 @@
     }
   },
   "matched_original_forecast_ids": [],
-  "maximum_prompt_bytes": 10425,
+  "maximum_prompt_bytes": 11341,
   "missing_provider_configuration": {
     "perplexity": [
       "API_KEY",
@@ -129,47 +189,47 @@
     ]
   },
   "model_request_budget": 16,
-  "planned_model_requests": 8,
-  "prioritization_policy": "qualified_v45_preview_pair_first",
+  "planned_model_requests": 16,
+  "prioritization_policy": "exact_original_frozen_v8_two_match_pair_first_when_eligible",
   "provider_coverage": {
     "claude": {
-      "accepted": 1,
-      "attempts": 1,
+      "accepted": 2,
+      "attempts": 2,
       "deferred": 0
     },
     "cohere": {
-      "accepted": 1,
-      "attempts": 1,
+      "accepted": 2,
+      "attempts": 2,
       "deferred": 0
     },
     "deepseek": {
       "accepted": 0,
       "attempts": 1,
-      "deferred": 0
+      "deferred": 1
     },
     "gemini": {
-      "accepted": 1,
-      "attempts": 1,
+      "accepted": 2,
+      "attempts": 2,
       "deferred": 0
     },
     "grok": {
       "accepted": 0,
       "attempts": 1,
-      "deferred": 0
+      "deferred": 1
     },
     "groqcloud": {
-      "accepted": 1,
-      "attempts": 1,
+      "accepted": 2,
+      "attempts": 2,
       "deferred": 0
     },
     "mistral": {
       "accepted": 0,
       "attempts": 1,
-      "deferred": 0
+      "deferred": 1
     },
     "openai": {
-      "accepted": 1,
-      "attempts": 1,
+      "accepted": 2,
+      "attempts": 2,
       "deferred": 0
     }
   },
@@ -198,21 +258,22 @@
   "qualified_sportmonks_briefings": 0,
   "reason": "frozen_pre_match_ai_research_saved",
   "research_context_counts": {
-    "with_cached_history": 1,
-    "with_provider_packet": 1
+    "with_cached_history": 2,
+    "with_provider_packet": 2
   },
   "research_history_external_requests": 0,
-  "same_day_pair_selected": false,
+  "same_day_pair_selected": true,
   "selected_fixture_ids": [
-    "1557550"
+    "1570509",
+    "1550251"
   ],
   "selected_original_frozen_pair_day": null,
   "services": {
     "claude": {
-      "last_success": "2027-01-02T04:29:02.186906+00:00"
+      "last_success": "2027-01-02T11:18:11.450016+00:00"
     },
     "cohere": {
-      "last_success": "2027-01-02T04:29:06.963291+00:00"
+      "last_success": "2027-01-02T11:18:15.534755+00:00"
     },
     "deepseek": {
       "error": {
@@ -220,12 +281,12 @@
         "reason": "invalid_or_expired_key",
         "type": "HTTPError"
       },
-      "failures": 19,
-      "last_failure": "2027-01-02T04:29:03.788708+00:00",
-      "retry_at": "2027-01-02T10:29:03.788708+00:00"
+      "failures": 20,
+      "last_failure": "2027-01-02T11:18:01.397912+00:00",
+      "retry_at": "2027-01-02T17:18:01.397912+00:00"
     },
     "gemini": {
-      "last_success": "2027-01-02T04:29:03.224374+00:00"
+      "last_success": "2027-01-02T11:18:12.613503+00:00"
     },
     "grok": {
       "error": {
@@ -233,13 +294,13 @@
         "reason": "invalid_or_expired_key",
         "type": "HTTPError"
       },
-      "failures": 16,
-      "last_failure": "2027-01-02T04:29:03.514694+00:00",
-      "retry_at": "2027-01-02T10:29:03.514694+00:00",
+      "failures": 17,
+      "last_failure": "2027-01-02T11:18:00.971360+00:00",
+      "retry_at": "2027-01-02T17:18:00.971360+00:00",
       "transport": "responses"
     },
     "groqcloud": {
-      "last_success": "2027-01-02T04:29:04.517878+00:00"
+      "last_success": "2027-01-02T11:18:13.430252+00:00"
     },
     "mistral": {
       "error": {
@@ -247,22 +308,22 @@
         "reason": "billing_required",
         "type": "HTTPError"
       },
-      "failures": 19,
-      "last_failure": "2027-01-02T04:29:04.050188+00:00",
-      "retry_at": "2027-01-02T10:29:04.050188+00:00"
+      "failures": 20,
+      "last_failure": "2027-01-02T11:18:01.595317+00:00",
+      "retry_at": "2027-01-02T17:18:01.595317+00:00"
     },
     "openai": {
-      "last_success": "2027-01-02T04:28:57.648295+00:00"
+      "last_success": "2027-01-02T11:18:07.511080+00:00"
     }
   },
   "shared_preview": {
     "already_frozen": 0,
     "bound_to": {
-      "as_of": "2027-01-02T04:05:24.956444+00:00",
+      "as_of": "2027-01-02T10:59:35.731639+00:00",
       "day": "2027-01-03",
       "engine": "V65",
       "kind": "official preview",
-      "sha256": "3629298fd734c183b8ad7ae7c3da8c5505a14830a0ed0b5e5c040dbb4f2e90b2"
+      "sha256": "556168cffce13aa30e9c420ae291372140299e806c232387b197a1e34b865992"
     },
     "eligible": 0,
     "fixture_ids": [
@@ -273,18 +334,15 @@
   },
   "source_quality": "shared_time_checked_research_dossier_missing_inputs_explicit",
   "two_match_research_enabled": true,
-  "v45_pair_fixture_ids": [
-    "1550249",
-    "1557550"
-  ],
-  "v45_pair_priority": true,
+  "v45_pair_fixture_ids": [],
+  "v45_pair_priority": false,
   "v65_pair": {
     "bound_to": {
-      "as_of": "2027-01-02T04:05:24.956444+00:00",
+      "as_of": "2027-01-02T10:59:35.731639+00:00",
       "day": "2027-01-03",
       "engine": "V65",
       "kind": "official preview",
-      "sha256": "3629298fd734c183b8ad7ae7c3da8c5505a14830a0ed0b5e5c040dbb4f2e90b2"
+      "sha256": "556168cffce13aa30e9c420ae291372140299e806c232387b197a1e34b865992"
     },
     "fixture_ids": [
       "1607514",
