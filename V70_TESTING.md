@@ -12,7 +12,7 @@ Page: `https://ziczacscorepredict-ai.streamlit.app/?view=v70`
 
 - **Scores from prices.** The bookmaker's margin is taken out of Bet365's home, draw, away, over 2.5 and under 2.5 prices. Two goal rates are found that explain them best, and give every exact score a chance.
 - **The correction.** `v70_shape.json` adjusts the 36 scores from 0-0 to 5-5. It was fitted once on 156,498 past matches with Bet365 prices, 2005 to 3 September 2026, and is never refitted in live use.
-- **Fallback.** A match without these prices gets V69's football forecast, when its teams have enough history.
+- **Fallback.** A match for which Bet365 has no such prices gets V69's football forecast, when its teams have enough history. A match whose prices are stale, suspended or faulty is left out instead.
 - **Lines.** The five likeliest. Every pair of matches is looked at, without a shortlist.
 - **Bet on.** The likeliest pair for which one bookmaker of the owner's list (Bet365) prices all five lines.
 - **At least 10%.** When the five lines have less than 10.00% together, there is no card that day.
@@ -22,6 +22,21 @@ Page: `https://ziczacscorepredict-ai.streamlit.app/?view=v70`
 - **Late results.** A result that arrived more than 48 hours after kickoff counts as known three hours after it (V69's rule, unchanged). No result from before December 2026 arrived in time, so without the rule there is no history to replay.
 
 The page also shows, without changing any pick: the prices behind each forecast, the goal counts that are the same in all five lines, and why a lost card missed.
+
+## What counts as evidence (`v70-validation-2`, since 2 January 2027)
+
+An audit on 2 January 2027 found that the first version could lock a card on prices it should have refused. It looked at the time of the download and not at the bookmaker's own time, ignored a suspension or another kickoff in the exact-score list, read an older list when the newest one was bad, and sealed a card whose prices had moved since the look. `v70_validation.py` closes these gaps. The model, its sealed kit, the settings and every saved record stay as they were.
+
+- **Both times.** 12 hours before the look <= the bookmaker's update <= the receipt <= the look. For home/draw/away, over/under 2.5 and each exact score of the five lines. Both ages count again at the seal.
+- **The newest answer alone.** When it is damaged, stale, suspended, partial or about another match, no older one is read. Two different answers of one moment are a conflict. A newer list in the two older archives (`v24_market_catalog`, `v21_sources`) can stop a price and never give one.
+- **The same match.** Number, kickoff to the second, bookmaker, 90-minute market, exact score. Teams, league and season where the answer names them.
+- **The same prices at the seal.** The workflow fetches main once more, and the newest prices are compared with the ones behind the card. When one moved, the card is dropped, and the whole day is ranked again at the next permitted look. At 11 pm and at midnight the moment of the look is fixed for ten minutes, so that is ten minutes later. A match at midnight can only be locked with the 11 pm look. The preview file keeps both sets of prices, their times and their answers.
+- **The proof.** Each card keeps which answers it used, both times of each price, and a checksum of the code that made it (`python v70_validation.py` prints it). `--check` reads all of it again.
+- **Since when.** `data/v70/validation.json` is written once, by the first pass. Records from before it keep their own rules. A later record without its evidence counts as damaged.
+
+## What could break a card
+
+The page and the record name it, and it changes no pick: what all five lines need at once, which results end every line, how many of 156,498 past matches looked the same to the prices (both teams' expected goals within 0.10, `v70_similar.npz`, without scores), the draw as the prices and as V70 see it, the sixth line, the second pair, and what is known about line-ups and absences. Those are not in V70's scores.
 
 ## The forecasts of single matches
 
@@ -33,7 +48,7 @@ On nights when the newest stored result is more than 24 hours old no list is sea
 
 ## A day, in Sydney time
 
-The same times and checks as V69 (`V69_TESTING.md`): hourly previews from 6 pm, a full look at 11 pm that seals only a card with a match before 1 am, the lock at midnight, again every 10 minutes until 4 am, then "no card" with the reason. Both kinds of prices may be 12 hours old. Right before the seal both matches, the five lines and the prices behind the forecast are read again.
+The same times and checks as V69 (`V69_TESTING.md`): hourly previews from 6 pm, a full look at 11 pm that seals only a card with a match before 1 am, the lock at midnight, again every 10 minutes until 4 am, then "no card" with the reason. Right before the seal both matches and every price behind the card are read again. A preview that older code made is made again once by the new code.
 
 The first pass after the merge seals the settings and the comparison rules. The first card is for the first day whose 6 pm preview is still ahead.
 
@@ -79,16 +94,19 @@ Do not edit `data/v70/settings.json` by hand. It is sealed, and V70 stops when t
 | File | Does |
 | --- | --- |
 | `v70_model.py`, `v70_shape.json` | Prices to scores, and the frozen correction. Not to be changed |
-| `v70_data.py` | Reads the stored prices, and V69's forecast where there are none |
+| `v70_data.py` | The first version's reader. Part of the sealed kit: old records are checked with it |
+| `v70_validation.py` | What counts as evidence now, the look at a day, the comparison at the seal, the proof |
+| `v70_risk.py`, `v70_similar.npz` | What could break a card. For the record and the page |
 | `v70_config.py` | Switch, places, times, sealed settings |
 | `v70_worker.py` | The looks, the seals, publishing, `--check`, `--status` |
 | `v70_results.py` | Grades, match scores, record, comparison |
 | `v70_site.py` | The page |
 | `research/v70/study.py` | The replay, the stored-match check and the fit |
+| `research/v70/similar.py` | Builds `v70_similar.npz` from the public data set |
 
 `v69_model.py`, `v69_atlas.json` and `v69_data.py` are part of V70's sealed kit. They are frozen for V69 as well.
 
-Saved below `data/v70`: `settings.json`, `protocol.json`, `switch.json`, `decisions/`, `skips/` and `forecasts/` (written once), `previews/`, `results/`, `scores/`, `scoreboard.json`.
+Saved below `data/v70`: `settings.json`, `protocol.json`, `validation.json`, `switch.json`, `decisions/`, `skips/` and `forecasts/` (written once), `previews/`, `results/`, `scores/`, `scoreboard.json`.
 
 ```
 python v70_worker.py --check

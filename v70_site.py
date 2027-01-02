@@ -8,6 +8,8 @@ from pathlib import Path
 
 import v70_config as C
 import v70_results as R
+import v70_risk as K
+import v70_validation as V
 import v70_worker as W
 
 SITE = "https://ziczacscorepredict-ai.streamlit.app/"
@@ -18,7 +20,7 @@ REPLAYS = (("V69's method", "359 of 3,794 (9.5%)", "–"), ("Bet365's main price
 REPLAY_NOTE = ("<small>One card a day on the same 3,794 days, 2009 to September 2026, mostly European leagues, without looking at exact-score odds. Every fitted part used earlier years only. The brackets hold the 95% range. They are never counted in the live record.</small>"
                "<p>On 1,606 stored matches since 7 December 2026 V70's forecasts beat V69's by 0.029 in log loss (0.015 to 0.044). <b>Expect about 12 to 16 winning cards in 100, long losing runs and many days without a card. More hits is not profit: "
                "on 74 replayed pairs with real Bet365 odds about $77 was expected back per $100.</b></p>")
-LABELS = {"locked": "Locked", "pending": "Waiting for results", "won": "Won", "lost": "Lost", "void": "Void", "no card": "No card", "preview": "Not locked, can change", "waiting": "Not made yet", "damaged": "Failed its check", "off": "Not started"}
+LABELS = {"locked": "Locked", "pending": "Waiting for results", "disputed": "Disputed: two sources disagree", "won": "Won", "lost": "Lost", "void": "Void", "no card": "No card", "preview": "Not locked, can change", "waiting": "Not made yet", "damaged": "Failed its check", "off": "Not started"}
 CSS = """<style>
 .v70{--s:var(--surface,#102821);--l:var(--line,rgba(172,195,185,.22));--m:var(--mut,#acc3b9);--g:var(--mint,#56e7ad);--r:var(--red,#ff938b);--y:var(--gold,#f8cd64);
   border-radius:16px;padding:18px;margin:4px 0 14px;max-width:820px;background:var(--s);color:var(--text,#f5f8f4);box-shadow:inset 0 0 0 1px var(--l);font-variant-numeric:tabular-nums;font-family:"DM Sans",system-ui,sans-serif}
@@ -35,6 +37,8 @@ CSS = """<style>
 .v70 .tile b{display:block;font:400 27px/1.1 Anton,Impact,sans-serif;margin-bottom:4px}
 .v70.banner{background:none;box-shadow:inset 0 0 0 1px var(--y);color:var(--y);font-weight:700;padding:13px 16px}.v70.note{background:rgba(248,205,100,.09);padding:14px 16px;font-size:15px;line-height:1.5}
 .v70 p{margin:8px 0 0;line-height:1.5}
+.v70 .risk{margin:12px 0 4px;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--y)}.v70 .risk b{color:var(--y)}.v70 .risk ul{margin:6px 0 0;padding-left:18px}.v70 .risk li{margin:5px 0;line-height:1.45;font-size:15px;overflow-wrap:anywhere}
+.v70 .state.disputed{color:var(--y);box-shadow:inset 0 0 0 1px var(--y);background:none}
 @media(max-width:480px){.v70{padding:15px 13px}.v70 :is(th,td){padding:9px 5px!important;font-size:14px}.v70 td.s{font-size:19px}}
 </style>"""
 
@@ -61,7 +65,7 @@ def dollars(x):
 def one_day(root, day, now, settings, off=False):
     """What the page may say about one day. Scores only from a genuine card, or from an open preview that is marked as one."""
     now = C.utc(now)
-    base = {"day": day, "state": "waiting", "card": None, "why": [], "grade": {}}
+    base = {"day": day, "state": "waiting", "card": None, "why": [], "grade": {}, "now": now}
     if settings is None or day < settings["first_day"]:
         return {**base, "state": "off", "why": ["V70 is not started"] if settings is None else [f"V70 starts with the matches of {day_name(settings['first_day'])}"]}
     kind, rec = W.saved(root, day)
@@ -73,6 +77,7 @@ def one_day(root, day, now, settings, off=False):
         g = R.saved_grade(root, day, kind, rec)
         card = (g or {}).get("card") or {}
         state = card.get("state") or "pending"
+        state = "disputed" if state == "pending" and any(m["state"] == "disputed" for m in card.get("matches", ())) else state
         return {**base, "state": "locked" if state == "pending" and now < C.utc(rec["first_kickoff"]) else state, "card": rec, "grade": card, "issued": rec["issued"],
                 "why": ["The saved grade failed its check"] if g is None else [card["why"]] if card.get("why") else []}
     if off:
@@ -83,8 +88,8 @@ def one_day(root, day, now, settings, off=False):
         return {**base, "why": [f"The first preview comes at {sydney(C.opens(day))}. The card locks at midnight"]}
     rec = W.notes(root, day)
     if not rec["looks"] or "card" not in rec:
-        return {**base, "why": ["The first look is not saved yet"]}
-    return {**base, "state": "preview", "card": rec["card"], "why": rec["why"], "made": rec["made"], "night": now >= C.midnight(day)}
+        return {**base, "why": ["The first look is not saved yet"], "next": C.opens(day)}
+    return {**base, "state": "preview", "card": rec["card"], "why": rec["why"], "made": rec["made"], "night": now >= C.midnight(day), "next": W.next_look(day, now, rec["looks"]), "code": rec.get("code"), "counts": rec.get("counts"), "refused": rec.get("refused")}
 
 
 # ------------------------------------------------------------------ the page's parts
@@ -130,6 +135,43 @@ def fixed(c):
     return f"<p><small>The same in all five lines: {escape(', '.join(some))}. Any other number there loses the card.</small></p>" if some else ""
 
 
+def ago(hours):
+    return f"{60*hours:.0f} minutes" if hours < 1 else f"{hours:.1f} hours"
+
+
+def evidence(c, now=None):
+    """Since when each price stands, and what is not known. Cards from before ``v70_validation`` have no such proof and show none."""
+    if "validation" not in c:
+        return ""
+    at, out = C.utc(c["cutoff"]) if c.get("cutoff") else None, []
+    for f, e, n in zip(c["fixtures"], c["validation"]["evidence"], c.get("team_news") or (None, None)):
+        times = [C.utc(x["updated"]) for x in e["exact"].values()] + ([C.utc(e["main"]["updated"])] if e["main"] else [])
+        words = f"Bet365 set the oldest of these prices at {sydney(min(times), True)}, received {sydney(e['exact_answer']['received'], True)}"
+        words += f", {ago((at - min(times)).total_seconds()/3600)} old at the look" if at else ""
+        if n:
+            words += f". Line-ups: {n['line_ups']}. Absences: {n['absences']}" + (f" ({len(n['listed']['home'])} and {len(n['listed']['away'])} players listed)" if n["absences"] == "reported" else "")
+        out.append(f"<small><b>{escape(name(f))}</b>: {escape(words)}</small>")
+    return "<p>" + "<br>".join(out) + "<br><small>Line-ups, absences and expected goals are not in V70's scores. What is not listed is not known. It does not mean that everybody is fit.</small></p>"
+
+
+def risk(c):
+    """What could break the card: first the warnings, then the numbers behind them. It changes no pick."""
+    r = c.get("risk")
+    if not r:
+        return ""
+    some = lambda s: "–" if s is None else f"{s['all']:,}"                                     # noqa: E731
+    own = lambda s: "–" if s is None else f"{s['same_league']:,}" if s["league_in_index"] else "no data"         # noqa: E731
+    rows = [(name(f), pct(x["market_draw"]), pct(x["draw"]), pct(x["0-0"]), pct(x["1-1"]), some(x["similar"]), own(x["similar"])) for f, x in zip(c["fixtures"], r["legs"])]
+    six = r["sixth"]
+    words = f"The sixth line, {' / '.join(six['line'])}, has {pct(six['chance'], 2)} and missed the card by {100*six['gap']:.2f} points."
+    if r["second_pair"] is not None:
+        words += f" The second pair, {' and '.join(c['next_pairs'][0]['matches'])}, has {pct(r['second_pair'], 2)} together, {100*r['lead']:.2f} points less."
+    dates = [x["similar"] for x in r["legs"] if x["similar"] and x["similar"]["first"]]
+    span = f" The similar matches were played between {min(d['first'] for d in dates)} and {max(d['last'] for d in dates)}." if dates else ""
+    return ('<div class="risk"><b>What could break this card</b><ul>' + "".join(f"<li>{escape(x)}</li>" for x in K.warnings(c, r)) + "</ul></div>"
+            + table(("Match", "Draw, prices", "Draw, V70", "0-0", "1-1", "Similar", "Same league"), rows, range(1, 7)) + f"<p><small>{escape(words + span)} Similar: past matches with both teams' expected goals within 0.10. These numbers change no pick.</small></p>")
+
+
 def why_missed(c, m):
     """A lost card in words. It changes no pick."""
     far = m["nearest"]
@@ -158,7 +200,9 @@ def card_html(d):
         for n, (line, chance, odds, legs) in enumerate(zip(c["lines"], c["chances"], c["odds"], c["odds_of_each_score"]), 1):
             out.append(f'<tr{" class=hit" if g.get("line") == n else ""}><td>{n}</td>' + "".join(f'<td class="s">{escape(s)}<small>{o:.2f}</small></td>' for s, o in zip(line, legs)) + f'<td class="n">{pct(chance, 2)}</td><td class="n">{odds:.2f}</td></tr>')
         out.append("</table></div>")
-        out.append(where_from(c) + fixed(c))
+        out.append(tiles((("All five lines together, V70's estimate", pct(c["coverage"], 2)),)))
+        out.append(risk(c))
+        out.append(where_from(c) + fixed(c) + evidence({**c, "cutoff": c.get("cutoff") or d.get("made")}))
         out.append(tiles((("Stated chance", pct(c["coverage"])), ("Win rate needed to break even", pct(c["needed_to_break_even"])), ("Expected return per $100", dollars(c["expected_back_per_100"])))))
         out.append(f'<small>Bookmaker: {escape(c["bookmaker"])}. Odds received {sydney(c["odds_received"][0])} and {sydney(c["odds_received"][1])}. '
                    'The win rate needed assumes more money on the lines with shorter odds. The expected return assumes the same stake on each line.</small>'
@@ -167,7 +211,23 @@ def card_html(d):
         out.append(why_missed(c, g["missed"]))
     for x in d["why"]:
         out.append(f"<p>{escape(x[:1].upper() + x[1:])}</p>")
+    if d.get("counts"):
+        k = d["counts"]
+        out.append(f"<p><small>{k.get('usable_in_my_leagues', 0)} usable matches in the chosen leagues, {k.get('with_my_bookmakers', 0)} of them with exact scores at the bookmaker. {k.get('refused', 0)} matches of all leagues were left out because their prices failed a check.</small></p>")
+    if d.get("refused"):
+        out.append("<details><summary><small>Left out in the chosen leagues</small></summary>" + table(("Match", "Why"), [(x["match"], x["why"]) for x in d["refused"][:40]]) + "</details>")
+    if d.get("next"):
+        out.append(f"<p><b>Next look:</b> {sydney(d['next'])}{until(d['next'], d.get('now'))}.</p>")
+    mark = (c or {}).get("code") or d.get("code")
+    if mark:
+        out.append(f"<p><small>Rules: {escape(((c or {}).get('validation') or {}).get('version') or 'before v70-validation-2')} · code {escape(str(mark))}" + (f" · revision {escape(str(c['revision'])[:10])}" if (c or {}).get("revision") else "") + "</small></p>")
     return "".join(out)
+
+
+def until(moment, now):
+    """How long it is until then, in words."""
+    left = (C.utc(moment) - C.utc(now)).total_seconds()/60 if now else 0
+    return "" if left < 1 else f", in {left:.0f} minutes" if left < 60 else f", in {int(left//60)} h {int(left % 60)} min"
 
 
 def record(st, board):
@@ -179,9 +239,11 @@ def record(st, board):
     body = tiles((("Won, of settled cards", f'{board["won"]} of {board["settled"]}'), ("Wins per 100 settled cards", "–" if board["won_per_100_cards"] is None else f'{board["won_per_100_cards"]:.1f}'),
                   ("Wins per 100 scheduled days, every day without a card included", "–" if board["won_per_100_scheduled_days"] is None else f'{board["won_per_100_scheduled_days"]:.1f}'),
                   ("Returned per $100 staked, on paper", dollars(p["return_per_100"])), ("Longest losing run", p["longest_losing_run"])))
-    body += f'<small>{days["pending"]} waiting, {days["void"]} void, {days["no card"]} without a card. Wins expected from the stated chances: {board["expected_wins"]:.1f}. ' + (f"The real rate per 100 cards lies between {low[0]:.0f} and {low[1]:.0f} (95% range). " if low else "") + "Only cards that were sealed before their first kickoff.</small>"
+    body += f'<small>{days["pending"]} waiting, {days.get("disputed", 0)} of them disputed, {days["void"]} void, {days["no card"]} without a card. Wins expected from the stated chances: {board["expected_wins"]:.1f}. ' + (f"The real rate per 100 cards lies between {low[0]:.0f} and {low[1]:.0f} (95% range). " if low else "") + "Only cards that were sealed before their first kickoff.</small>"
+    if board.get("calibration"):
+        body += table(("Stated chance", "Cards", "Won", "Expected"), [(f"{100*x['from']:g}% to {100*x['to']:g}%" if x["from"] and x["to"] <= 1 else f"from {100*x['from']:g}%" if x["from"] else f"under {100*x['to']:g}%", x["cards"], x["won"], f"{x['expected']:.1f}") for x in board["calibration"]], (1, 2, 3))
     if board["history"]:
-        body += table(("Day", "State", "Scores", "Stated", "Back"), [(day_name(r["day"])[:-5], LABELS[r["state"]], " & ".join(r["scores"]) if r["scores"] else "–", pct(r["stated"]), dollars(r["returned"])) for r in board["history"][:60]], (3, 4))
+        body += table(("Day", "State", "Scores", "Stated", "Back"), [(day_name(r["day"])[:-5], LABELS["disputed" if r.get("disputed") else r["state"]], " & ".join(r["scores"]) if r["scores"] else "–", pct(r["stated"]), dollars(r["returned"])) for r in board["history"][:60]], (3, 4))
     html(st, body)
     if board["damaged"]:
         st.warning("Left out because their saved record failed its check: " + ", ".join(board["damaged"]))
@@ -255,8 +317,9 @@ def render(st, root):
     leagues = f", in {len(settings['leagues'])} leagues of " + ", ".join(sorted({x["country"] if x["country"] != "World" else "the big continental cups" for x in settings["leagues"]}, key=lambda c: (c[0].islower(), c))) if settings else ""
     html(st, "<b>How it works</b><p>Bet365's match-result and over/under 2.5 prices say how many goals each team is expected to score. V70 turns that into a chance for every exact score, and a fixed correction from past matches adjusts the common scores. "
          "A match without those prices gets V69's football forecast. "
-         f"The card is the likeliest pair of two matches for which {escape(books)} prices all five lines{escape(leagues)}. When the five lines have less than {100*C.LEAST_CHANCE:g}% together, there is no card that day. It locks at midnight Sydney, or at 11 pm when one of its matches starts before 1 am. A locked card never changes. A win needs both exact 90-minute scores on the same line.</p>")
-    st.caption(f"{C.VERSION} · mode {C.mode(root)}")
+         f"The card is the likeliest pair of two matches for which {escape(books)} prices all five lines{escape(leagues)}. When the five lines have less than {100*C.LEAST_CHANCE:g}% together, there is no card that day. It locks at midnight Sydney, or at 11 pm when one of its matches starts before 1 am. A locked card never changes. "
+         "Every price must have been set by the bookmaker in the 12 hours before the look, and again at the lock. When a price behind the card moves between the two, the card is dropped and the whole day is looked at again. A win needs both exact 90-minute scores on the same line.</p>")
+    st.caption(f"{C.VERSION} · {V.VERSION} · mode {C.mode(root)}")
 
 
 __all__ = ["card_html", "one_day", "render"]
