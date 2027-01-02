@@ -4,6 +4,8 @@
 >
 > **V68 (31 Dec 2026, a test beside V65):** V65, V66 and V67 answer at one moment, are sealed, compared and then combined into one test pick a day from every match. It is not official and is not shown to hit more often. See [V68](V68_TESTING.md) and [what it took over](V68_FEATURES.md).
 >
+> **V70 (2 Jan 2027, a test beside V65):** Exact scores from Bet365's match-result and over/under 2.5 prices, one test card a day, and every night its match forecasts sealed beside V69's. Not official, and expected to lose money at these odds. See [V70](V70_TESTING.md).
+>
 > **V69 (1 Jan 2027, a test beside V65):** Four football forecasts are averaged into one test card a day, two matches and five lines, only when the owner's bookmaker prices all five. It is not official, and at these odds it is expected to lose money. See [V69](V69_TESTING.md).
 
 > **Agents (20 Dec 2026, ten from 28 Dec):** Data, score research, the exact-five pick, independent audit, website and maintenance are checked around the clock by independent programs with a shared task queue. See [the ten agents](ZZ_AGENTS.md).

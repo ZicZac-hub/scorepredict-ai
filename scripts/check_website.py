@@ -262,25 +262,29 @@ V69_WORDS = ("V69 Testing Engine", "Testing engine. V65 is the official pick.", 
              "1,334 of 8,469", "53 of 320", "43 of 297", "7 won, stated 11.4%, needed 13.4% to break even", "Most cards lose.", "Gambling Help: 1800 858 858.")
 
 
-def check_v69(browser, problems):
-    """The V69 testing engine's page: it opens, fits the screen, and keeps the replay numbers and the warning in sight."""
+def check_engine(browser, problems, name, words):
+    """The page of a testing engine (V69, V70): it opens, fits the screen, and keeps the replay numbers and the warning in sight."""
     for device, width, height in (("phone", 390, 844), ("laptop", 1440, 900)):
         page = browser.new_page(viewport={"width": width, "height": height})
-        page.goto(f"http://localhost:{PORT}/?view=v69", wait_until="domcontentloaded")
+        page.goto(f"http://localhost:{PORT}/?view={name.lower()}", wait_until="domcontentloaded")
         page.wait_for_selector("text=How it works", timeout=120000)
         page.wait_for_timeout(1000)
         main = page.locator('[data-testid="stMain"]')
         text = main.inner_text()
-        page.screenshot(path=OUT / f"{device}-v69.png")
-        missing = [w for w in V69_WORDS if w not in text]
+        page.screenshot(path=OUT / f"{device}-{name.lower()}.png")
+        missing = [w for w in words if w not in text]
         if missing:
-            problems.append(f"{device} V69: missing {missing}")
+            problems.append(f"{device} {name}: missing {missing}")
         if re.search(r"undefined|\bnan\b|\bNone\b|Traceback|Error", text):
-            problems.append(f"{device} V69: shows an unfinished value or an error")
+            problems.append(f"{device} {name}: shows an unfinished value or an error")
         if main.evaluate("e => e.scrollWidth - e.clientWidth") > 1 or page.evaluate("document.documentElement.scrollWidth - innerWidth") > 1:
-            problems.append(f"{device} V69: too wide")
-        print(device, "V69 page opened")
+            problems.append(f"{device} {name}: too wide")
+        print(device, f"{name} page opened")
         page.close()
+
+
+V70_WORDS = ("V70 Testing Engine", "Testing engine. V65 is the official pick.", "Today's card", "Tomorrow's", "The first test: single matches, V70 against V69", "of 1,000", "V70's live record", "Cards beside V69, V65 and V68", "Days without a card", "Replays, not live results",
+             "428 of 3,794", "359 of 3,794", "Most cards lose.", "Gambling Help: 1800 858 858.")
 
 
 def main():
@@ -301,7 +305,8 @@ def main():
             check_outcome_highlight(browser)
             check_finished_matches(browser)
             check_v68(browser, problems)
-            check_v69(browser, problems)
+            check_engine(browser, problems, "V69", V69_WORDS)
+            check_engine(browser, problems, "V70", V70_WORDS)
             for device, width, height in (("phone", 390, 844), ("laptop", 1440, 900)):
                 page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2 if width < 500 else 1)
                 page.on("pageerror", lambda e: problems.append(f"script error: {e}"))
