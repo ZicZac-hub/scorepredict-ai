@@ -49,7 +49,7 @@ The first pass after the merge seals the settings and the comparison rules. The 
 
 Up to 2017 V70 won 11.4%, V69's method 8.7%. From 2018 it was 11.1% and 10.2%. The decision's own code was not kept, so this is a second version of the same method, and the small differences are expected.
 
-`python research/v70/study.py --stored` compares single matches of this repository since 19 November 2026, with the prices that were stored before Sydney midnight: on 1,606 matches V70's log loss was 2.931 and V69's 2.960, a gain of 0.029 (0.015 to 0.044). The decision had 0.027 on 1,891 matches. Here prices older than 12 hours do not count.
+`python research/v70/study.py --stored` compares single matches of this repository with the prices that were stored before Sydney midnight. They start on 7 December 2026, because Bet365's match-result and over/under prices were first stored the day before. On 1,606 matches V70's log loss was 2.931 and V69's 2.960, a gain of 0.029 (0.015 to 0.044). The decision had 0.027 on 1,891 matches. Here prices older than 12 hours do not count.
 
 Points to keep in mind:
 
