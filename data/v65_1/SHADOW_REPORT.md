@@ -1,6 +1,6 @@
 # V65.1 shadow record
 
-Updated Sat 02 Jan 2027, 12:00 PM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Sat 02 Jan 2027, 12:15 PM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
@@ -148,6 +148,17 @@ Stage 3:
 | no score on more than three lines | 0 of 2 | 0.134941 | 0 | 0 | 5.94698 |
 | 40% V63, 60% V64 | 0 of 2 | 0.136873 | 0 | 0 | 5.9438 |
 | V63 alone | 0 of 2 | 0.135639 | 0 | 0 | 5.95147 |
+
+## V65's pair chosen at midnight instead of two days ahead
+
+A private test from 2027-01-03. The official pick never changes. `switch` leaves V65's pair only for one that is at least 1 percentage point better at midnight. Not proven. V65 keeps naming its pair early.
+
+0 records: 0 finished, 0 pending, 0 void, 0 without a pair.
+
+| Rule | Days beside V65 | Other pair | Hits | V65 hits | Expected | V65 expected | Gained | Lost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| midnight | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| switch | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Is it better than V65?
 
