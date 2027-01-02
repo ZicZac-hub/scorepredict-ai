@@ -1,6 +1,8 @@
 {
- "as_of": "2027-01-02T14:41:16.018382+00:00",
+ "as_of": "2027-01-02T14:45:17.080593+00:00",
+ "coverage": 0.08608939447432196,
  "day": "2027-01-04",
+ "expires": "2027-01-02T16:10:59.722295+00:00",
  "fixtures": [
   {
    "away_team": "Getafe",
@@ -27,35 +29,140 @@
    "league_id": 135
   }
  ],
+ "lines": [
+  {
+   "first_probability": 0.13956312403088345,
+   "joint_probability": 0.01844135740772856,
+   "score1": "3-0",
+   "score2": "1-1",
+   "second_probability": 0.13213631849948942
+  },
+  {
+   "first_probability": 0.13956312403088345,
+   "joint_probability": 0.018095521023898865,
+   "score1": "3-0",
+   "score2": "0-1",
+   "second_probability": 0.1296583259335365
+  },
+  {
+   "first_probability": 0.13435854937392508,
+   "joint_probability": 0.01775364407320234,
+   "score1": "2-0",
+   "score2": "1-1",
+   "second_probability": 0.13213631849948942
+  },
+  {
+   "first_probability": 0.13435854937392508,
+   "joint_probability": 0.017420704586681532,
+   "score1": "2-0",
+   "score2": "0-1",
+   "second_probability": 0.1296583259335365
+  },
+  {
+   "first_probability": 0.10881313741812947,
+   "joint_probability": 0.014378167382810666,
+   "score1": "4-0",
+   "score2": "1-1",
+   "second_probability": 0.13213631849948942
+  }
+ ],
+ "prediction_engine": "V63",
  "preview_only": true,
  "readiness": [
   {
-   "books": 0,
+   "books": 9,
    "id": "1570510",
    "lineup": false,
    "match": "Real Madrid v Getafe",
-   "next_refresh": "2027-01-02T14:41:16.018382+00:00",
-   "prices": "PROVIDER_EXPIRED",
-   "reason": "PROVIDER_EXPIRED",
-   "refused": {
-    "PROVIDER_EXPIRED": 9
+   "next_refresh": "2027-01-02T16:00:59.722295+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 9,
+   "support": {
+    "accepted": 24,
+    "books": {
+     "1x2": 9,
+     "btts": 7,
+     "over_under": 8
+    },
+    "rejected": {}
    },
-   "stored": 9
+   "usable_until": "2027-01-02T16:10:59.722295+00:00"
   },
   {
-   "books": 0,
+   "books": 9,
    "id": "1550248",
    "lineup": false,
    "match": "Bologna v Juventus",
-   "next_refresh": "2027-01-02T14:41:16.018382+00:00",
-   "prices": "PROVIDER_EXPIRED",
-   "reason": "PROVIDER_EXPIRED",
-   "refused": {
-    "PROVIDER_EXPIRED": 9
+   "next_refresh": "2027-01-02T16:01:00.097232+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 9,
+   "support": {
+    "accepted": 24,
+    "books": {
+     "1x2": 9,
+     "btts": 7,
+     "over_under": 8
+    },
+    "rejected": {}
    },
-   "stored": 9
+   "usable_until": "2027-01-02T16:11:00.097232+00:00"
   }
  ],
- "record_sha256": "5aa4f08c54a9123f9e121fd23a9ecf9b0305a6d119fd5c5c8a1ff2a81015c137",
- "state": "waiting for inputs"
+ "record_sha256": "8b3e9832fdb890033ee8b9395466fbac508e9f239b3018c77295a2ac90ec82b2",
+ "risk": {
+  "any_line": 0.086089,
+  "matches": [
+   {
+    "covered": 0.382735,
+    "left_out": 0.617265,
+    "left_out_by_result": {
+     "away": 0.033128,
+     "draw": 0.087769,
+     "home": 0.496368
+    },
+    "match": "Real Madrid v Getafe",
+    "repeated": [],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.617431,
+      "goals": 0,
+      "no_goal_chance": 0.617431,
+      "team": "Getafe"
+     }
+    ],
+    "scores": [
+     "3-0",
+     "2-0",
+     "4-0"
+    ]
+   },
+   {
+    "covered": 0.261795,
+    "left_out": 0.738205,
+    "left_out_by_result": {
+     "away": 0.350894,
+     "draw": 0.147573,
+     "home": 0.239739
+    },
+    "match": "Bologna v Juventus",
+    "repeated": [],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.346258,
+      "goals": 1,
+      "no_goal_chance": 0.227887,
+      "team": "Juventus"
+     }
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ]
+   }
+  ],
+  "no_line": 0.913911
+ },
+ "state": "preview only"
 }
