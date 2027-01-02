@@ -2275,6 +2275,83 @@
     "game_low_95": -0.00012,
     "game_high_95": 0.00137,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2027-01-02": {
+    "half_life": 365,
+    "own_params": {
+     "w_league_shape": 0.156712
+    },
+    "from_day": "2026-12-18",
+    "through_day": "2027-01-01",
+    "games": 1606,
+    "games_with_it": 1597,
+    "per_day": {
+     "2026-12-18": {
+      "games": 60,
+      "mean_gain": 0.00052
+     },
+     "2026-12-19": {
+      "games": 158,
+      "mean_gain": -0.00012
+     },
+     "2026-12-20": {
+      "games": 364,
+      "mean_gain": 0.0023
+     },
+     "2026-12-21": {
+      "games": 231,
+      "mean_gain": -0.00108
+     },
+     "2026-12-22": {
+      "games": 41,
+      "mean_gain": -0.00097
+     },
+     "2026-12-23": {
+      "games": 35,
+      "mean_gain": 0.00375
+     },
+     "2026-12-24": {
+      "games": 53,
+      "mean_gain": 0.00064
+     },
+     "2026-12-25": {
+      "games": 48,
+      "mean_gain": -0.00037
+     },
+     "2026-12-26": {
+      "games": 70,
+      "mean_gain": 0.00051
+     },
+     "2026-12-27": {
+      "games": 210,
+      "mean_gain": -0.00032
+     },
+     "2026-12-28": {
+      "games": 62,
+      "mean_gain": 0.00035
+     },
+     "2026-12-29": {
+      "games": 75,
+      "mean_gain": 0.00106
+     },
+     "2026-12-30": {
+      "games": 100,
+      "mean_gain": 0.00099
+     },
+     "2026-12-31": {
+      "games": 55,
+      "mean_gain": 0.00232
+     },
+     "2027-01-01": {
+      "games": 35,
+      "mean_gain": 0.00221
+     }
+    },
+    "mean_gain_games_with_it": 0.00068,
+    "game_low_95": -3e-05,
+    "game_high_95": 0.00144,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -3256,6 +3333,80 @@
     "game_low_95": -0.00152,
     "game_high_95": 0.00368,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2027-01-02": {
+    "half_life": 180,
+    "own_params": {
+     "a_reg": -0.094296,
+     "d_reg": 0.091512
+    },
+    "from_day": "2026-12-19",
+    "through_day": "2027-01-01",
+    "games": 1544,
+    "games_with_it": 439,
+    "per_day": {
+     "2026-12-19": {
+      "games": 49,
+      "mean_gain": 0.00088
+     },
+     "2026-12-20": {
+      "games": 52,
+      "mean_gain": 0.00171
+     },
+     "2026-12-21": {
+      "games": 50,
+      "mean_gain": -0.00309
+     },
+     "2026-12-22": {
+      "games": 26,
+      "mean_gain": 0.00039
+     },
+     "2026-12-23": {
+      "games": 25,
+      "mean_gain": -0.00045
+     },
+     "2026-12-24": {
+      "games": 24,
+      "mean_gain": 0.0
+     },
+     "2026-12-25": {
+      "games": 10,
+      "mean_gain": 0.00059
+     },
+     "2026-12-26": {
+      "games": 24,
+      "mean_gain": -0.00161
+     },
+     "2026-12-27": {
+      "games": 44,
+      "mean_gain": 0.00461
+     },
+     "2026-12-28": {
+      "games": 33,
+      "mean_gain": -0.00444
+     },
+     "2026-12-29": {
+      "games": 22,
+      "mean_gain": 0.00155
+     },
+     "2026-12-30": {
+      "games": 41,
+      "mean_gain": 0.0085
+     },
+     "2026-12-31": {
+      "games": 31,
+      "mean_gain": -0.00026
+     },
+     "2027-01-01": {
+      "games": 8,
+      "mean_gain": 0.00126
+     }
+    },
+    "mean_gain_games_with_it": 0.00088,
+    "game_low_95": -0.00138,
+    "game_high_95": 0.00347,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -4220,6 +4371,121 @@
      }
     },
     "note_2027_01_01": "With 12 frozen days the gain over the 20 Dec V51 has a range above zero by days (+0.00269, +0.00134 to +0.00387), but its frozen control (the same grid without the half-time effect) gains as much (+0.00298, +0.00190 to +0.00361): the half-time part adds -0.00029 (-0.00105 to +0.00064), better on 4 of 12 days. The gain is not due to the half-time state; it is the Poisson-shaped smoothing of the prices that V52's Dixon-Coles layer already adds. Not a promotion."
+   },
+   "2027-01-02": {
+    "half_life": 180,
+    "own_params": {
+     "w_half_state": 0.449246
+    },
+    "from_day": "2026-12-20",
+    "through_day": "2027-01-01",
+    "games": 1386,
+    "games_with_it": 1386,
+    "per_day": {
+     "2026-12-20": {
+      "games": 365,
+      "mean_gain": 0.00307
+     },
+     "2026-12-21": {
+      "games": 231,
+      "mean_gain": 0.00289
+     },
+     "2026-12-22": {
+      "games": 41,
+      "mean_gain": 0.00111
+     },
+     "2026-12-23": {
+      "games": 35,
+      "mean_gain": 0.00183
+     },
+     "2026-12-24": {
+      "games": 53,
+      "mean_gain": 0.00141
+     },
+     "2026-12-25": {
+      "games": 48,
+      "mean_gain": -0.00226
+     },
+     "2026-12-26": {
+      "games": 70,
+      "mean_gain": 0.00294
+     },
+     "2026-12-27": {
+      "games": 210,
+      "mean_gain": 0.00248
+     },
+     "2026-12-28": {
+      "games": 62,
+      "mean_gain": 0.00176
+     },
+     "2026-12-29": {
+      "games": 76,
+      "mean_gain": 0.00204
+     },
+     "2026-12-30": {
+      "games": 101,
+      "mean_gain": 0.00876
+     },
+     "2026-12-31": {
+      "games": 55,
+      "mean_gain": -0.0029
+     },
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": 0.003
+     }
+    },
+    "mean_gain_games_with_it": 0.00267,
+    "game_low_95": 0.0007,
+    "game_high_95": 0.00458,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "day_range": {
+     "from_day": "2026-12-20",
+     "day_range": {
+      "games": 1386,
+      "days": 13,
+      "mean": 0.00267,
+      "low_95": 0.00142,
+      "high_95": 0.00384
+     },
+     "days_better": 11,
+     "n_days": 13
+    },
+    "vs_its_frozen_control": {
+     "from_day": "2026-12-20",
+     "games": 1386,
+     "control_fit": {
+      "w_h2h": 0.016046,
+      "w_common": 1e-06,
+      "w_half_control": 0.439929,
+      "c_draw": 0.092585
+     },
+     "half_state_over_v51": {
+      "games": 1386,
+      "days": 13,
+      "mean": 0.00267,
+      "low_95": 0.00142,
+      "high_95": 0.00384,
+      "days_better": 11
+     },
+     "control_over_v51": {
+      "games": 1386,
+      "days": 13,
+      "mean": 0.00295,
+      "low_95": 0.00189,
+      "high_95": 0.0036,
+      "days_better": 11
+     },
+     "half_state_over_control": {
+      "games": 1386,
+      "days": 13,
+      "mean": -0.00029,
+      "low_95": -0.001,
+      "high_95": 0.00069,
+      "days_better": 5
+     }
+    },
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -6697,6 +6963,46 @@
     "game_low_95": -0.00126,
     "game_high_95": 0.00119,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2027-01-02": {
+    "from_day": "2026-12-27",
+    "own_params": {
+     "t0": -6.6e-05,
+     "t1": -0.035489
+    },
+    "games": 543,
+    "through_day": "2027-01-01",
+    "per_day": {
+     "2026-12-27": {
+      "games": 210,
+      "mean_gain": -0.00059
+     },
+     "2026-12-28": {
+      "games": 62,
+      "mean_gain": 0.00099
+     },
+     "2026-12-29": {
+      "games": 76,
+      "mean_gain": -0.0001
+     },
+     "2026-12-30": {
+      "games": 101,
+      "mean_gain": -0.00086
+     },
+     "2026-12-31": {
+      "games": 55,
+      "mean_gain": 0.00323
+     },
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": -0.00055
+     }
+    },
+    "mean_gain": -0.0,
+    "game_low_95": -0.00121,
+    "game_high_95": 0.00114,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -7012,6 +7318,42 @@
     "game_low_95": -0.00243,
     "game_high_95": 0.00808,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2027-01-02": {
+    "from_day": "2026-12-28",
+    "own_params": {
+     "m1": -0.061559,
+     "m2": -0.120169
+    },
+    "games": 333,
+    "through_day": "2027-01-01",
+    "per_day": {
+     "2026-12-28": {
+      "games": 62,
+      "mean_gain": 0.00643
+     },
+     "2026-12-29": {
+      "games": 76,
+      "mean_gain": -0.00374
+     },
+     "2026-12-30": {
+      "games": 101,
+      "mean_gain": 0.0016
+     },
+     "2026-12-31": {
+      "games": 55,
+      "mean_gain": 0.01079
+     },
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": -0.00273
+     }
+    },
+    "mean_gain": 0.00229,
+    "game_low_95": -0.00262,
+    "game_high_95": 0.00694,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -7570,6 +7912,38 @@
     "game_low_95": -0.00236,
     "game_high_95": 0.00297,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2027-01-02": {
+    "from_day": "2026-12-29",
+    "own_params": {
+     "r0": 0.025847,
+     "r1": 0.044939
+    },
+    "games": 271,
+    "through_day": "2027-01-01",
+    "per_day": {
+     "2026-12-29": {
+      "games": 76,
+      "mean_gain": 0.00445
+     },
+     "2026-12-30": {
+      "games": 101,
+      "mean_gain": -0.00178
+     },
+     "2026-12-31": {
+      "games": 55,
+      "mean_gain": -0.00156
+     },
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": 0.00129
+     }
+    },
+    "mean_gain": 0.00046,
+    "game_low_95": -0.00207,
+    "game_high_95": 0.00312,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -7859,6 +8233,38 @@
     "game_low_95": -0.00527,
     "game_high_95": 0.00868,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2027-01-02": {
+    "from_day": "2026-12-29",
+    "own_params": {
+     "d0": 0.104001,
+     "d1": -0.091626
+    },
+    "games": 271,
+    "through_day": "2027-01-01",
+    "per_day": {
+     "2026-12-29": {
+      "games": 76,
+      "mean_gain": -0.00629
+     },
+     "2026-12-30": {
+      "games": 101,
+      "mean_gain": 0.00202
+     },
+     "2026-12-31": {
+      "games": 55,
+      "mean_gain": 0.01128
+     },
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": -0.00523
+     }
+    },
+    "mean_gain": 0.00052,
+    "game_low_95": -0.00572,
+    "game_high_95": 0.00665,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -8157,6 +8563,34 @@
     "game_low_95": -0.00525,
     "game_high_95": 0.00089,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2027-01-02": {
+    "from_day": "2026-12-30",
+    "own_params": {
+     "g0": 0.003703,
+     "g1": 0.214998
+    },
+    "games": 195,
+    "through_day": "2027-01-01",
+    "per_day": {
+     "2026-12-30": {
+      "games": 101,
+      "mean_gain": -0.0009
+     },
+     "2026-12-31": {
+      "games": 55,
+      "mean_gain": -0.00466
+     },
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": -0.00233
+     }
+    },
+    "mean_gain": -0.00224,
+    "game_low_95": -0.00495,
+    "game_high_95": 0.00048,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -8449,6 +8883,34 @@
     "game_low_95": -0.00061,
     "game_high_95": 0.00036,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2027-01-02": {
+    "from_day": "2026-12-30",
+    "own_params": {
+     "k0": -0.000118,
+     "k1": -0.033377
+    },
+    "games": 195,
+    "through_day": "2027-01-01",
+    "per_day": {
+     "2026-12-30": {
+      "games": 101,
+      "mean_gain": -7e-05
+     },
+     "2026-12-31": {
+      "games": 55,
+      "mean_gain": -0.00024
+     },
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": -0.00066
+     }
+    },
+    "mean_gain": -0.00023,
+    "game_low_95": -0.0007,
+    "game_high_95": 0.00025,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -8713,6 +9175,30 @@
     "game_low_95": -6e-05,
     "game_high_95": 0.00151,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2027-01-02": {
+    "from_day": "2026-12-31",
+    "own_params": {
+     "t0": 0.002937,
+     "t1": -0.003076
+    },
+    "games": 94,
+    "through_day": "2027-01-01",
+    "per_day": {
+     "2026-12-31": {
+      "games": 55,
+      "mean_gain": 0.00053
+     },
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": 0.0004
+     }
+    },
+    "mean_gain": 0.00048,
+    "game_low_95": -8e-05,
+    "game_high_95": 0.00102,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -9029,6 +9515,30 @@
     "game_low_95": -0.00991,
     "game_high_95": 0.00705,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2027-01-02": {
+    "from_day": "2026-12-31",
+    "own_params": {
+     "b0": -0.002074,
+     "b1": -0.324473
+    },
+    "games": 94,
+    "through_day": "2027-01-01",
+    "per_day": {
+     "2026-12-31": {
+      "games": 55,
+      "mean_gain": -0.00133
+     },
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": -0.00161
+     }
+    },
+    "mean_gain": -0.00145,
+    "game_low_95": -0.00703,
+    "game_high_95": 0.00408,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
    }
   }
  },
@@ -9226,7 +9736,28 @@
    }
   },
   "promotion": "none: the all-games UNSEEN range includes zero",
-  "verdict": "Not proven. BUILD weight 0.026. UNSEEN +0.00023 per game over V51 (95% range -0.00011 to +0.00053); big games -0.00138 (-0.00382 to +0.00071); walk-forward +0.00046 a day (-0.00062 to +0.00162), better on 10 of 18 days. V69 alone is far below the market (UNSEEN -0.0194 per game, -0.0341 to -0.0075), so only a small weight can help. The average with the atlas beats the plain control as a pooled source (+0.00017, +0.00007 to +0.00027), but the control itself adds nothing (+0.00005). Below V52 (-0.00047, -0.00088 to 0.00000). Same replayed pairs as V51 on every day: 0 Five / 3 Ten every league, 0 / 0 big. Stays shadow, weight 0."
+  "verdict": "Not proven. BUILD weight 0.026. UNSEEN +0.00023 per game over V51 (95% range -0.00011 to +0.00053); big games -0.00138 (-0.00382 to +0.00071); walk-forward +0.00046 a day (-0.00062 to +0.00162), better on 10 of 18 days. V69 alone is far below the market (UNSEEN -0.0194 per game, -0.0341 to -0.0075), so only a small weight can help. The average with the atlas beats the plain control as a pooled source (+0.00017, +0.00007 to +0.00027), but the control itself adds nothing (+0.00005). Below V52 (-0.00047, -0.00088 to 0.00000). Same replayed pairs as V51 on every day: 0 Five / 3 Ten every league, 0 / 0 big. Stays shadow, weight 0.",
+  "frozen_rechecks": {
+   "2027-01-02": {
+    "from_day": "2027-01-01",
+    "own_params": {
+     "w": 0.026441
+    },
+    "games": 39,
+    "through_day": "2027-01-01",
+    "per_day": {
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": -0.00029
+     }
+    },
+    "mean_gain": -0.00029,
+    "game_low_95": -0.00225,
+    "game_high_95": 0.00147,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
+   }
+  }
  },
  "v51_rating_uncertainty": {
   "tested_on": "2027-01-01",
@@ -9436,6 +9967,625 @@
    }
   },
   "promotion": "none: the all-games UNSEEN range includes zero and the mean is below zero",
-  "verdict": "No gain. BUILD fit t0 +0.0071, t1 +0.0370: it made the grid a little SHARPER for little-known teams, the reverse of the idea. UNSEEN -0.00081 per game (95% range -0.00339 to +0.00140); the most uncertain third -0.00295 (-0.01144 to +0.00322); walk-forward -0.00051 a day (-0.00248 to +0.00126), better on 10 of 18 days. The covariate moved: the most uncertain third averaged 1.96 sd on UNSEEN days against 1.10 on BUILD (winter breaks leave teams idle, and the fading variance grows), so the fit was applied outside the range it was fitted on. On UNSEEN days V51's top score hit 63, 69 and 93 times in the low, middle and high thirds against 68.8, 73.9 and 85.5 expected. Replayed pairs changed on 5 of 18 every-league days: it won one Five V51 missed (26 Dec) and lost V51's Ten of 29 Dec (1 Five / 3 Ten against 0 / 3); one replayed hit is noise, and its stated coverage rose only because it sharpened the grids. Stays shadow, weight 0."
+  "verdict": "No gain. BUILD fit t0 +0.0071, t1 +0.0370: it made the grid a little SHARPER for little-known teams, the reverse of the idea. UNSEEN -0.00081 per game (95% range -0.00339 to +0.00140); the most uncertain third -0.00295 (-0.01144 to +0.00322); walk-forward -0.00051 a day (-0.00248 to +0.00126), better on 10 of 18 days. The covariate moved: the most uncertain third averaged 1.96 sd on UNSEEN days against 1.10 on BUILD (winter breaks leave teams idle, and the fading variance grows), so the fit was applied outside the range it was fitted on. On UNSEEN days V51's top score hit 63, 69 and 93 times in the low, middle and high thirds against 68.8, 73.9 and 85.5 expected. Replayed pairs changed on 5 of 18 every-league days: it won one Five V51 missed (26 Dec) and lost V51's Ten of 29 Dec (1 Five / 3 Ten against 0 / 3); one replayed hit is noise, and its stated coverage rose only because it sharpened the grids. Stays shadow, weight 0.",
+  "frozen_rechecks": {
+   "2027-01-02": {
+    "from_day": "2027-01-01",
+    "own_params": {
+     "t0": 0.007097,
+     "t1": 0.037002
+    },
+    "games": 39,
+    "through_day": "2027-01-01",
+    "per_day": {
+     "2027-01-01": {
+      "games": 39,
+      "mean_gain": 0.00365
+     }
+    },
+    "mean_gain": 0.00365,
+    "game_low_95": -0.00539,
+    "game_high_95": 0.01183,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together",
+    "rows_note": "rows rebuilt with V51's new half-life of 90 days (it was 180 days when these ideas were frozen); each frozen idea and its frozen V51 base are scored on the same rows"
+   }
+  }
+ },
+ "v51_v70_pool": {
+  "tested_on": "2027-01-02",
+  "bench": "research/auto/v51_bench_v70.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2027-01-02.json",
+  "baseline": "current V51 (live sources ['history', 'form', 'h2h', 'xg_provider', 'injuries', 'rest'], half-life 90 days, refitted by V51's own procedure at 2027-01-02T07:46 UTC) refitted on BUILD days only (w_history 0.0115, w_h2h 0.0611, a_miss 0.0053, d_miss -0.0217, c_rest 0.0301, c_cong 0.0709)",
+  "build_days": "2026-11-19 to 2026-12-14",
+  "unseen_days": "2026-12-15 to 2027-01-01",
+  "n_unseen_days": 18,
+  "build_games": 1705,
+  "unseen_games": 1739,
+  "question": "Owner's brief 'several exact-score models': V70's exact scores from Bet365's match-result and over/under 2.5 prices (the two goal rates that explain them, then V70's frozen correction of the 36 common scores, fitted on matches up to 3 Sep 2026) pooled into V51's BUILD-fitted grid like a V51 source: log q -> (1 - w) log q_V51 + w log q_V70, renormalised; w in [0, 0.9], prior sd 0.3 (V51's). Prices as V70 reads them (v70_data.main_prices) but at V51's lock, 60 minutes before kickoff; a game without them keeps V51's grid. Control: V70's plain Poisson table of the same two rates, no correction. Pre-specified, not tuned. Caveat: V70 was designed on 2 Jan 2027 after a check on 1,606 stored matches from 7 Dec 2026, so its design may have been influenced by these UNSEEN days, though not its correction.",
+  "status": "tested",
+  "bet365_main": {
+   "first_day_with_prices": "2026-12-07",
+   "priced_build": 467,
+   "priced_unseen": 1526,
+   "priced_unseen_big": 80,
+   "build_days_with_prices": 8,
+   "moments_build": {
+    "games": 467,
+    "home_win": 0.4463,
+    "away_win": 0.3181,
+    "over_2_5": 0.5615
+   },
+   "moments_unseen": {
+    "games": 1526,
+    "home_win": 0.4387,
+    "away_win": 0.3196,
+    "over_2_5": 0.5281
+   },
+   "v51_moments_build": {
+    "games": 467,
+    "v51": {
+     "home_win": 0.4392,
+     "away_win": 0.3187,
+     "over_2_5": 0.5402
+    },
+    "real": {
+     "home_win": 0.439,
+     "away_win": 0.2976,
+     "over_2_5": 0.5846
+    }
+   },
+   "v51_moments_unseen": {
+    "games": 1526,
+    "v51": {
+     "home_win": 0.4322,
+     "away_win": 0.319,
+     "over_2_5": 0.5156
+    },
+    "real": {
+     "home_win": 0.4273,
+     "away_win": 0.3145,
+     "over_2_5": 0.5203
+    }
+   },
+   "shape": {
+    "version": "v70-main-markets-1",
+    "fitted_on": "Club Football Match Data 2000-2025 (xgabora, MIT licence): every match with Bet365 match-result and over/under 2.5 odds, ridge 300",
+    "last_match": "2026-09-03"
+   }
+  },
+  "v70_alone_build": {
+   "games": 467,
+   "v69_minus_v51": {
+    "games": 467,
+    "days": 8,
+    "mean": 0.0039,
+    "low_95": -0.00713,
+    "high_95": 0.01635
+   },
+   "v69_minus_market": {
+    "games": 467,
+    "days": 8,
+    "mean": 0.00711,
+    "low_95": -0.00213,
+    "high_95": 0.01974
+   },
+   "v51_minus_market": {
+    "games": 467,
+    "days": 8,
+    "mean": 0.00321,
+    "low_95": 0.00019,
+    "high_95": 0.0063
+   }
+  },
+  "v70_alone_unseen": {
+   "games": 1526,
+   "v69_minus_v51": {
+    "games": 1526,
+    "days": 18,
+    "mean": 0.00308,
+    "low_95": -0.00516,
+    "high_95": 0.00912
+   },
+   "v69_minus_market": {
+    "games": 1526,
+    "days": 18,
+    "mean": 0.00367,
+    "low_95": -0.00488,
+    "high_95": 0.00985
+   },
+   "v51_minus_market": {
+    "games": 1526,
+    "days": 18,
+    "mean": 0.00059,
+    "low_95": -0.00102,
+    "high_95": 0.00242
+   }
+  },
+  "v70_plain_alone_unseen": {
+   "games": 1526,
+   "v69_minus_v51": {
+    "games": 1526,
+    "days": 18,
+    "mean": 0.00103,
+    "low_95": -0.00529,
+    "high_95": 0.00512
+   },
+   "v69_minus_market": {
+    "games": 1526,
+    "days": 18,
+    "mean": 0.00162,
+    "low_95": -0.00506,
+    "high_95": 0.00611
+   },
+   "v51_minus_market": {
+    "games": 1526,
+    "days": 18,
+    "mean": 0.00059,
+    "low_95": -0.00102,
+    "high_95": 0.00242
+   }
+  },
+  "v70_alone_note": "in these three the keys named v69_minus_* hold V70 (the 1 Jan code is reused unchanged)",
+  "fit": {
+   "w": 0.281329
+  },
+  "control": "V70's plain Poisson table, no frozen correction",
+  "control_fit": {
+   "w": 0.167366
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 1739,
+   "days": 18,
+   "mean": 0.0022,
+   "low_95": 0.00014,
+   "high_95": 0.00373,
+   "game_low_95": 0.00067,
+   "game_high_95": 0.00375
+  },
+  "gain_vs_v51_unseen_big": {
+   "games": 81,
+   "days": 11,
+   "mean": -0.00432,
+   "low_95": -0.01327,
+   "high_95": 0.00468,
+   "game_low_95": -0.01327,
+   "game_high_95": 0.00358
+  },
+  "gain_vs_v51_unseen_games_with_it": {
+   "games": 1526,
+   "days": 18,
+   "mean": 0.0025,
+   "low_95": 0.00016,
+   "high_95": 0.00427,
+   "game_low_95": 0.0008,
+   "game_high_95": 0.00435
+  },
+  "gain_vs_v51_build": {
+   "games": 1705,
+   "days": 26,
+   "mean": 0.00066,
+   "low_95": -0.00019,
+   "high_95": 0.00166,
+   "game_low_95": -0.00013,
+   "game_high_95": 0.00149
+  },
+  "control_gain_vs_v51_unseen_all": {
+   "games": 1739,
+   "days": 18,
+   "mean": 0.00095,
+   "low_95": 3e-05,
+   "high_95": 0.00159,
+   "game_low_95": 5e-05,
+   "game_high_95": 0.00182
+  },
+  "idea_over_control_unseen_all": {
+   "games": 1739,
+   "days": 18,
+   "mean": 0.00125,
+   "low_95": -0.00017,
+   "high_95": 0.00264,
+   "game_low_95": 5e-05,
+   "game_high_95": 0.00243
+  },
+  "walk_forward_vs_v51": {
+   "days": 18,
+   "mean_daily_gain": 0.00292,
+   "low_95": -6e-05,
+   "high_95": 0.00599,
+   "days_better": 12
+  },
+  "gain_vs_v52_unseen_all": {
+   "games": 1739,
+   "days": 18,
+   "mean": 0.00152,
+   "low_95": -0.00015,
+   "high_95": 0.00306
+  },
+  "placebo": {
+   "reps": 100,
+   "real_mean": 0.0022,
+   "shuffles_as_good": 0,
+   "p": 0.0099,
+   "shuffles_with_range_above_zero": 1,
+   "shuffle_mean": -0.00033
+  },
+  "doubles_unseen_big": {
+   "market": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.69,
+    "expected_ten": 1.239
+   },
+   "v51": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.694,
+    "expected_ten": 1.251
+   },
+   "v70_pool": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.697,
+    "expected_ten": 1.258
+   }
+  },
+  "doubles_unseen_all": {
+   "market": {
+    "days": 18,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 2.481,
+    "expected_ten": 4.379
+   },
+   "v51": {
+    "days": 18,
+    "five": 0,
+    "ten": 3,
+    "expected_five": 2.495,
+    "expected_ten": 4.413
+   },
+   "v70_pool": {
+    "days": 18,
+    "five": 0,
+    "ten": 2,
+    "expected_five": 2.533,
+    "expected_ten": 4.453
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 467,
+   "unseen_gain_low_95": 0.00014,
+   "holm_p_two_ideas": 0.0198,
+   "promoted": false
+  },
+  "frozen": {
+   "on": "2027-01-02",
+   "v51_build_fit": {
+    "w_history": 0.011508,
+    "w_h2h": 0.061054,
+    "a_miss": 0.005314,
+    "d_miss": -0.0217,
+    "c_rest": 0.030057,
+    "c_cong": 0.070894
+   },
+   "w": 0.281329,
+   "recheck_from": "2027-01-02",
+   "how": "research/auto/v51_bench_v70.py functions main_prices, v70_tables and v51_bench_v69.pool_stack/pool_gain with these weights"
+  },
+  "verdict": "Promising, not proven; frozen. It meets the letter of the promotion rule: UNSEEN +0.00220 per game over V51 (95% range by days +0.00014 to +0.00373), fitted on 467 priced BUILD games, and 0 of 100 same-day shuffles did as well (p 0.0099; 0.02 after Holm over today's two ideas). But: the walk-forward range includes zero (+0.00292 a day, -0.00006 to +0.00599, better on 12 of 18 days); big games alone -0.00432 (-0.01327 to +0.00468, 81 games); over V52's Dixon-Coles layer +0.00152 (-0.00015 to +0.00306), not shown; V70's frozen correction over its plain Poisson control +0.00125 (-0.00017 to +0.00264), not shown (the plain control alone gains +0.00095, +0.00003 to +0.00159); the BUILD fit rests on 8 days (7-14 Dec) because Bet365's main prices were first stored on 6 Dec; and V70's design was chosen on 2 Jan after a check that covered these UNSEEN days. Replayed doubles: 0 Five / 2 Ten every league against V51's 0 / 3 (it lost V51's Ten of 24 Dec on the same pair), 0 / 0 big. NOT switched on: weight 0, settings frozen on 2027-01-02; recheck only on days from 2027-01-02. V51's grid is the base of the live V52 pick, so switching it on is the owner's decision."
+ },
+ "v51_main_tilt": {
+  "tested_on": "2027-01-02",
+  "bench": "research/auto/v51_bench_v70.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2027-01-02.json",
+  "baseline": "current V51 (live sources ['history', 'form', 'h2h', 'xg_provider', 'injuries', 'rest'], half-life 90 days, refitted by V51's own procedure at 2027-01-02T07:46 UTC) refitted on BUILD days only (w_history 0.0115, w_h2h 0.0611, a_miss 0.0053, d_miss -0.0217, c_rest 0.0301, c_cong 0.0709)",
+  "build_days": "2026-11-19 to 2026-12-14",
+  "unseen_days": "2026-12-15 to 2027-01-01",
+  "n_unseen_days": 18,
+  "build_games": 1705,
+  "unseen_games": 1739,
+  "question": "Owner's brief 'several exact-score models' (the main markets as a calibration): keep V51's own score shape and move only its home-win, away-win and over-2.5 chances towards Bet365's fair ones. Per game the smallest change of V51's grid that matches them exactly (log q + th_H [home win] + th_A [away win] + th_O [3+ goals], each th within +-3), then a shared share lam in [0, 1] of it, prior sd 0.3, fitted on BUILD days. Control: the same tilt matched to the 1X2 alone. Same prices and caveat as v51_v70_pool. Pre-specified, not tuned.",
+  "status": "tested",
+  "moments": {
+   "bet365_build": {
+    "games": 467,
+    "home_win": 0.4463,
+    "away_win": 0.3181,
+    "over_2_5": 0.5615
+   },
+   "bet365_unseen": {
+    "games": 1526,
+    "home_win": 0.4387,
+    "away_win": 0.3196,
+    "over_2_5": 0.5281
+   },
+   "v51_and_real_build": {
+    "games": 467,
+    "v51": {
+     "home_win": 0.4392,
+     "away_win": 0.3187,
+     "over_2_5": 0.5402
+    },
+    "real": {
+     "home_win": 0.439,
+     "away_win": 0.2976,
+     "over_2_5": 0.5846
+    }
+   },
+   "v51_and_real_unseen": {
+    "games": 1526,
+    "v51": {
+     "home_win": 0.4322,
+     "away_win": 0.319,
+     "over_2_5": 0.5156
+    },
+    "real": {
+     "home_win": 0.4273,
+     "away_win": 0.3145,
+     "over_2_5": 0.5203
+    }
+   }
+  },
+  "fit": {
+   "lam": 0.025806
+  },
+  "control": "the same tilt matched to 1X2 alone",
+  "control_fit": {
+   "lam": 1e-06
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 1739,
+   "days": 18,
+   "mean": 8e-05,
+   "low_95": 1e-05,
+   "high_95": 0.00016,
+   "game_low_95": 0.0,
+   "game_high_95": 0.00016
+  },
+  "gain_vs_v51_unseen_big": {
+   "games": 81,
+   "days": 11,
+   "mean": 0.00017,
+   "low_95": -0.00017,
+   "high_95": 0.00038,
+   "game_low_95": -0.0002,
+   "game_high_95": 0.00053
+  },
+  "gain_vs_v51_unseen_games_with_it": {
+   "games": 1526,
+   "days": 18,
+   "mean": 9e-05,
+   "low_95": 2e-05,
+   "high_95": 0.00019,
+   "game_low_95": -0.0,
+   "game_high_95": 0.00019
+  },
+  "gain_vs_v51_build": {
+   "games": 1705,
+   "days": 26,
+   "mean": 0.0,
+   "low_95": -2e-05,
+   "high_95": 4e-05,
+   "game_low_95": -4e-05,
+   "game_high_95": 5e-05
+  },
+  "control_gain_vs_v51_unseen_all": {
+   "games": 1739,
+   "days": 18,
+   "mean": 0.0,
+   "low_95": 0.0,
+   "high_95": 0.0,
+   "game_low_95": 0.0,
+   "game_high_95": 0.0
+  },
+  "idea_over_control_unseen_all": {
+   "games": 1739,
+   "days": 18,
+   "mean": 8e-05,
+   "low_95": 1e-05,
+   "high_95": 0.00016,
+   "game_low_95": 0.0,
+   "game_high_95": 0.00016
+  },
+  "full_match_lam_1_unseen_all": {
+   "games": 1739,
+   "days": 18,
+   "mean": 0.00113,
+   "low_95": -0.00142,
+   "high_95": 0.00405,
+   "game_low_95": -0.00191,
+   "game_high_95": 0.00392
+  },
+  "walk_forward_vs_v51": {
+   "days": 18,
+   "mean_daily_gain": 0.00059,
+   "low_95": 3e-05,
+   "high_95": 0.00122,
+   "days_better": 14
+  },
+  "gain_vs_v52_unseen_all": {
+   "games": 1739,
+   "days": 18,
+   "mean": -0.0006,
+   "low_95": -0.00103,
+   "high_95": 2e-05
+  },
+  "placebo": {
+   "reps": 100,
+   "real_mean": 8e-05,
+   "shuffles_as_good": 24,
+   "p": 0.2475,
+   "shuffles_with_range_above_zero": 0,
+   "shuffle_mean": -8e-05
+  },
+  "doubles_unseen_big": {
+   "market": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.69,
+    "expected_ten": 1.239
+   },
+   "v51": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.694,
+    "expected_ten": 1.251
+   },
+   "main_tilt": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.694,
+    "expected_ten": 1.25
+   }
+  },
+  "doubles_unseen_all": {
+   "market": {
+    "days": 18,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 2.481,
+    "expected_ten": 4.379
+   },
+   "v51": {
+    "days": 18,
+    "five": 0,
+    "ten": 3,
+    "expected_five": 2.495,
+    "expected_ten": 4.413
+   },
+   "main_tilt": {
+    "days": 18,
+    "five": 0,
+    "ten": 3,
+    "expected_five": 2.495,
+    "expected_ten": 4.412
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 467,
+   "unseen_gain_low_95": 1e-05,
+   "placebo_p": 0.2475,
+   "promoted": false
+  },
+  "verdict": "No real gain. BUILD chose lam 0.026 (almost no move) and the 1X2-only control chose 0. UNSEEN +0.00008 per game (+0.00001 to +0.00016): the range is just above zero, but 24 of 100 same-day shuffles did as well (p 0.25), so it is not shown to be the prices. Matching the main markets fully (lam = 1) gives +0.00113 (-0.00142 to +0.00405). Below V52 (-0.00060, -0.00103 to +0.00002). V51's average chances were already close to Bet365's and to what happened (UNSEEN home win 43.2% / 43.9% / 42.7%, over 2.5 51.6% / 52.8% / 52.0%). So what V70 adds is its score shape, not its 1X2 or goal level. Replayed pairs identical to V51's. Stays shadow, weight 0."
+ },
+ "v51_coverage_floor": {
+  "tested_on": "2027-01-02",
+  "bench": "research/auto/v51_bench_v70.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2027-01-02.json",
+  "baseline": "current V51 (live sources ['history', 'form', 'h2h', 'xg_provider', 'injuries', 'rest'], half-life 90 days, refitted by V51's own procedure at 2027-01-02T07:46 UTC) refitted on BUILD days only (w_history 0.0115, w_h2h 0.0611, a_miss 0.0053, d_miss -0.0217, c_rest 0.0301, c_cong 0.0709)",
+  "build_days": "2026-11-19 to 2026-12-14",
+  "unseen_days": "2026-12-15 to 2027-01-01",
+  "n_unseen_days": 18,
+  "build_games": 1705,
+  "unseen_games": 1739,
+  "question": "Owner's brief 'worldwide pair selection', report only: V69 makes a card only when its five lines have a stated chance of 10% or more (from 3 Jan 2027). The replayed V51 daily pair (one a day, every league, the highest five-line coverage) split by the same floor.",
+  "status": "report only",
+  "coverage_floor_unseen_all": {
+   "market": {
+    "at_or_above": {
+     "days": 18,
+     "five": 0,
+     "expected_five": 2.481
+    },
+    "below": {
+     "days": 0,
+     "five": 0,
+     "expected_five": 0.0
+    }
+   },
+   "v51": {
+    "at_or_above": {
+     "days": 18,
+     "five": 0,
+     "expected_five": 2.495
+    },
+    "below": {
+     "days": 0,
+     "five": 0,
+     "expected_five": 0.0
+    }
+   },
+   "v70_pool": {
+    "at_or_above": {
+     "days": 18,
+     "five": 0,
+     "expected_five": 2.533
+    },
+    "below": {
+     "days": 0,
+     "five": 0,
+     "expected_five": 0.0
+    }
+   },
+   "main_tilt": {
+    "at_or_above": {
+     "days": 18,
+     "five": 0,
+     "expected_five": 2.495
+    },
+    "below": {
+     "days": 0,
+     "five": 0,
+     "expected_five": 0.0
+    }
+   }
+  },
+  "coverage_floor_build_all": {
+   "market": {
+    "at_or_above": {
+     "days": 18,
+     "five": 1,
+     "expected_five": 2.177
+    },
+    "below": {
+     "days": 8,
+     "five": 1,
+     "expected_five": 0.716
+    }
+   },
+   "v51": {
+    "at_or_above": {
+     "days": 18,
+     "five": 1,
+     "expected_five": 2.165
+    },
+    "below": {
+     "days": 8,
+     "five": 1,
+     "expected_five": 0.712
+    }
+   },
+   "v70_pool": {
+    "at_or_above": {
+     "days": 17,
+     "five": 1,
+     "expected_five": 2.073
+    },
+    "below": {
+     "days": 9,
+     "five": 1,
+     "expected_five": 0.81
+    }
+   },
+   "main_tilt": {
+    "at_or_above": {
+     "days": 18,
+     "five": 1,
+     "expected_five": 2.165
+    },
+    "below": {
+     "days": 8,
+     "five": 1,
+     "expected_five": 0.712
+    }
+   }
+  },
+  "verdict": "Nothing to learn yet. On all 18 UNSEEN days the best V51 pair of the day was at or above 10% (0 Five wins, 2.50 expected), so the floor would skip no day. On BUILD days 18 were at or above 10% (1 Five, 2.17 expected) and 8 below (1 Five, 0.71 expected). A floor on the day's best pair changes which days are played, not the chance of a played day; 2 wins are far too few to judge it."
  }
 }
