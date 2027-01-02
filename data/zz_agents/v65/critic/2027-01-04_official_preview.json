@@ -1,0 +1,221 @@
+{
+ "day": "2027-01-04",
+ "engine": "V65",
+ "kind": "preview",
+ "own_view_first": true,
+ "review": {
+  "alternative": {
+   "chance": 0.012859,
+   "change_in_expected_hits": -0.001629,
+   "instead_of": [
+    "4-0",
+    "1-1"
+   ],
+   "its_chance": 0.014488,
+   "line": [
+    "3-0",
+    "1-2"
+   ],
+   "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
+   "used": false
+  },
+  "changes_scores": false,
+  "either_match_ends_all": {
+   "assumes": "the two matches are independent",
+   "chance": 0.64706,
+   "event": "Getafe score or 3 or more goals"
+  },
+  "matches": [
+   {
+    "distinct_scores": 3,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.38325,
+       "V64": 0.37309,
+       "exact-score prices": 0.38353
+      },
+      "chance": 0.37969,
+      "event": "Getafe score",
+      "match": "Real Madrid v Getafe"
+     },
+     {
+      "by_source": {
+       "V63": 0.36714,
+       "V64": 0.35915,
+       "exact-score prices": 0.36597
+      },
+      "chance": 0.36434,
+      "event": "both teams score",
+      "match": "Real Madrid v Getafe"
+     },
+     {
+      "by_source": {
+       "V63": 0.29876,
+       "V64": 0.30247,
+       "exact-score prices": 0.30626
+      },
+      "chance": 0.30006,
+      "event": "5 or more goals",
+      "match": "Real Madrid v Getafe"
+     },
+     {
+      "by_source": {
+       "V63": 0.0878,
+       "V64": 0.0855,
+       "exact-score prices": 0.08593
+      },
+      "chance": 0.087,
+      "event": "a draw",
+      "match": "Real Madrid v Getafe"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.30006,
+     "lines_with_two_goals_or_fewer": 2,
+     "most_goals_on_a_line": 4
+    },
+    "lines": 5,
+    "match": "Real Madrid v Getafe",
+    "teams": {
+     "Getafe": {
+      "chance_of_exactly_that": 0.62031,
+      "chance_of_no_goal": 0.62031,
+      "lines_needing_no_goal": 5,
+      "lines_with_it": 5,
+      "most_repeated_goals": 0
+     },
+     "Real Madrid": {
+      "chance_of_exactly_that": 0.21342,
+      "chance_of_no_goal": 0.0446,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 2,
+      "most_repeated_goals": 2
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.03143,
+      "lines": 0
+     },
+     "draw": {
+      "chance": 0.087,
+      "lines": 0
+     },
+     "home": {
+      "chance": 0.88157,
+      "lines": 5
+     }
+    }
+   },
+   {
+    "distinct_scores": 2,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.43307,
+       "V64": 0.42721,
+       "exact-score prices": 0.43896
+      },
+      "chance": 0.43102,
+      "event": "3 or more goals",
+      "match": "Bologna v Juventus"
+     },
+     {
+      "by_source": {
+       "V63": 0.42497,
+       "V64": 0.42367,
+       "exact-score prices": 0.428
+      },
+      "chance": 0.42452,
+      "event": "Juventus score 2 or more",
+      "match": "Bologna v Juventus"
+     },
+     {
+      "by_source": {
+       "V63": 0.24893,
+       "V64": 0.24206,
+       "exact-score prices": 0.25345
+      },
+      "chance": 0.24652,
+      "event": "Bologna score 2 or more",
+      "match": "Bologna v Juventus"
+     },
+     {
+      "by_source": {
+       "V63": 0.23984,
+       "V64": 0.23716,
+       "exact-score prices": 0.23742
+      },
+      "chance": 0.2389,
+      "event": "Bologna win",
+      "match": "Bologna v Juventus"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.43102,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
+    },
+    "lines": 5,
+    "match": "Bologna v Juventus",
+    "teams": {
+     "Bologna": {
+      "chance_of_exactly_that": 0.37053,
+      "chance_of_no_goal": 0.38295,
+      "lines_needing_no_goal": 2,
+      "lines_with_it": 3,
+      "most_repeated_goals": 1
+     },
+     "Juventus": {
+      "chance_of_exactly_that": 0.3466,
+      "chance_of_no_goal": 0.22889,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 5,
+      "most_repeated_goals": 1
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.48132,
+      "lines": 2
+     },
+     "draw": {
+      "chance": 0.27978,
+      "lines": 3
+     },
+     "home": {
+      "chance": 0.2389,
+      "lines": 0
+     }
+    }
+   }
+  ],
+  "must_stay_scoreless_on_every_line": [
+   "Getafe"
+  ],
+  "no_line_hits": 0.91385,
+  "one_event_ends_all": {
+   "chance": 0.43102,
+   "event": "3 or more goals",
+   "match": "Bologna v Juventus"
+  },
+  "strongest_contrary_evidence": {
+   "event": "3 or more goals",
+   "its_chance": 0.43896,
+   "match": "Bologna v Juventus",
+   "source": "exact-score prices",
+   "spread_between_sources": 0.01175,
+   "used_chance": 0.43102
+  },
+  "version": "zz-critic-2"
+ },
+ "source_sha256": "c191e3f0856f26d418abedca1d6efbcb616f9913aadbe0132862a561bd1c9eb7",
+ "text": [
+  "All 5 lines need Getafe to stay scoreless.",
+  "All 5 lines miss if this happens in Bologna v Juventus — 3 or more goals (43%).",
+  "The highest estimate for 3 or more goals in Bologna v Juventus is 44%, from the exact-score prices."
+ ],
+ "track": "official",
+ "written_at": "2027-01-02T13:50:15.997340+00:00"
+}
