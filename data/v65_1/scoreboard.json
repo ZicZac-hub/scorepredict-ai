@@ -1,40 +1,40 @@
 {
  "agent_scores": [
   {
-   "V65 log loss": 0.60523,
-   "log loss": 0.73397,
-   "matches": 1,
+   "V65 log loss": 0.95158,
+   "log loss": 0.98193,
+   "matches": 3,
    "service": "claude"
   },
   {
-   "V65 log loss": 0.94683,
-   "log loss": 0.99957,
-   "matches": 9,
+   "V65 log loss": 0.97918,
+   "log loss": 1.01208,
+   "matches": 11,
    "service": "cohere"
   },
   {
-   "V65 log loss": 0.94683,
-   "log loss": 1.04337,
-   "matches": 9,
+   "V65 log loss": 0.97918,
+   "log loss": 1.04792,
+   "matches": 11,
    "service": "gemini"
   },
   {
-   "V65 log loss": 0.94683,
-   "log loss": 1.03424,
-   "matches": 9,
+   "V65 log loss": 0.97918,
+   "log loss": 1.04045,
+   "matches": 11,
    "service": "groqcloud"
   },
   {
-   "V65 log loss": 0.94683,
-   "log loss": 1.06095,
-   "matches": 9,
+   "V65 log loss": 0.97918,
+   "log loss": 1.06227,
+   "matches": 11,
    "service": "openai"
   }
  ],
  "claim": {
   "better_chances": false,
   "days": 4,
-  "doubles": 1,
+  "doubles": 2,
   "first_review": {
    "days": 28,
    "matches": 400
@@ -43,7 +43,7 @@
   "hits": 0,
   "independent_reproduction": false,
   "lost": 0,
-  "matches": 99,
+  "matches": 100,
   "more_hits": false,
   "needs": {
    "days": 60,
@@ -1593,10 +1593,10 @@
     "Wigan v Bradford",
     "Cagliari v Genoa"
    ],
-   "result": "pending",
+   "result": "miss",
    "scores": [
     "1-1",
-    null
+    "2-1"
    ],
    "stages": [
     "1",
@@ -1980,10 +1980,10 @@
     "Wigan v Bradford",
     "Cagliari v Genoa"
    ],
-   "result": "pending",
+   "result": "miss",
    "scores": [
     "1-1",
-    null
+    "2-1"
    ],
    "stages": [
     "1",
@@ -4189,17 +4189,17 @@
   },
   {
    "engine": "V65",
-   "expected": 0.3981,
-   "hit_rate": 0.25,
+   "expected": 0.4846,
+   "hit_rate": 0.2,
    "invalid": 0,
    "kind": "official",
    "locked": 0,
-   "losses": 3,
-   "pending": 2,
+   "losses": 4,
+   "pending": 1,
    "picks": 6,
    "range": [
-    0.0456,
-    0.6994
+    0.0362,
+    0.6245
    ],
    "skipped": 0,
    "void": 0,
@@ -4225,17 +4225,17 @@
   },
   {
    "engine": "V65.1",
-   "expected": 0.0651,
+   "expected": 0.1517,
    "hit_rate": 0.0,
    "invalid": 0,
    "kind": "shadow",
    "locked": 1,
-   "losses": 1,
-   "pending": 1,
+   "losses": 2,
+   "pending": 0,
    "picks": 3,
    "range": [
     0.0,
-    0.7935
+    0.6576
    ],
    "skipped": 0,
    "void": 0,
@@ -4303,46 +4303,46 @@
   "stage": "1"
  },
  "matches": {
-  "compared": 99,
+  "compared": 100,
   "days": 4,
   "gain_on_v65": {
    "blend_40_60": {
     "days": 4,
     "high": 0.00286,
-    "low": -0.00025,
-    "mean": 0.00047,
-    "n": 99
+    "low": -0.00011,
+    "mean": 0.00053,
+    "n": 100
    },
    "intel": {
     "days": 4,
-    "high": 0.00341,
+    "high": 0.00332,
     "low": -0.00211,
-    "mean": 0.00064,
-    "n": 99
+    "mean": 0.00063,
+    "n": 100
    },
    "v63": {
     "days": 4,
-    "high": 0.00022,
+    "high": 3e-05,
     "low": -0.00413,
-    "mean": -0.0008,
-    "n": 99
+    "mean": -0.00088,
+    "n": 100
    },
    "v64": {
     "days": 4,
     "high": 0.00727,
-    "low": -0.00082,
-    "mean": 0.00106,
-    "n": 99
+    "low": -0.00047,
+    "mean": 0.00121,
+    "n": 100
    }
   },
   "log_loss": {
-   "blend_40_60": 2.81828,
-   "control": 2.81876,
-   "intel": 2.81811,
-   "v63": 2.81955,
-   "v64": 2.8177
+   "blend_40_60": 2.81592,
+   "control": 2.81645,
+   "intel": 2.81582,
+   "v63": 2.81733,
+   "v64": 2.81525
   },
-  "pending": 117
+  "pending": 116
  },
  "midnight": {
   "damaged": 0,
@@ -4599,16 +4599,16 @@
    "chance": 0.0864599381078135,
    "day": "2027-01-02",
    "engine": "V65",
-   "hit": null,
+   "hit": false,
    "matches": [
     "Wigan v Bradford",
     "Cagliari v Genoa"
    ],
    "scores": [
     "1-1",
-    null
+    "2-1"
    ],
-   "state": "pending",
+   "state": "verified",
    "track": "official"
   },
   {
@@ -4797,12 +4797,12 @@
   "candidates": [],
   "topics": {
    "chance: draw": 1,
-   "chance: result": 4,
-   "open question: line-up": 8,
+   "chance: result": 6,
+   "open question: line-up": 12,
    "open question: missing data": 4,
    "open question: price movement": 2
   },
-  "written": 4
+  "written": 6
  },
  "selection": {
   "days": 6,
@@ -4814,19 +4814,19 @@
     "verified": 2
    },
    "shortlist": {
-    "expected": 0.2773,
+    "expected": 0.3627,
     "hits": 0,
-    "verified": 3
+    "verified": 4
    },
    "wide": {
-    "expected": 0.2773,
+    "expected": 0.3627,
     "hits": 0,
-    "verified": 3
+    "verified": 4
    },
    "wide_coverage": {
-    "expected": 0.29,
+    "expected": 0.3754,
     "hits": 0,
-    "verified": 3
+    "verified": 4
    }
   }
  },
@@ -4837,11 +4837,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 2.0,
-   "expected 3+": 0.556,
-   "expected 4+": 0.181,
-   "expected 5+": 0.049,
-   "expected upsets": 0.614,
+   "entries": 4.0,
+   "expected 3+": 0.946,
+   "expected 4+": 0.29,
+   "expected 5+": 0.074,
+   "expected upsets": 1.252,
    "model": "control",
    "stage": "1",
    "track": "official"
@@ -4851,11 +4851,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 2.0,
-   "expected 3+": 0.564,
-   "expected 4+": 0.19,
-   "expected 5+": 0.053,
-   "expected upsets": 0.611,
+   "entries": 4.0,
+   "expected 3+": 0.969,
+   "expected 4+": 0.307,
+   "expected 5+": 0.082,
+   "expected upsets": 1.242,
    "model": "football_25",
    "stage": "1",
    "track": "official"
@@ -4865,11 +4865,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 2.0,
-   "expected 3+": 0.587,
-   "expected 4+": 0.216,
-   "expected 5+": 0.067,
-   "expected upsets": 0.6,
+   "entries": 4.0,
+   "expected 3+": 1.038,
+   "expected 4+": 0.357,
+   "expected 5+": 0.104,
+   "expected upsets": 1.21,
    "model": "football_only",
    "stage": "1",
    "track": "official"
@@ -4879,11 +4879,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 4.0,
-   "expected 3+": 1.125,
-   "expected 4+": 0.404,
-   "expected 5+": 0.12,
-   "expected upsets": 0.844,
+   "entries": 6.0,
+   "expected 3+": 1.515,
+   "expected 4+": 0.513,
+   "expected 5+": 0.145,
+   "expected upsets": 1.482,
    "model": "control",
    "stage": "2",
    "track": "official"
@@ -4893,11 +4893,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 4.0,
-   "expected 3+": 1.148,
-   "expected 4+": 0.422,
-   "expected 5+": 0.13,
-   "expected upsets": 0.868,
+   "entries": 6.0,
+   "expected 3+": 1.554,
+   "expected 4+": 0.539,
+   "expected 5+": 0.158,
+   "expected upsets": 1.499,
    "model": "football_25",
    "stage": "2",
    "track": "official"
@@ -4907,11 +4907,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 4.0,
-   "expected 3+": 1.218,
-   "expected 4+": 0.475,
-   "expected 5+": 0.16,
-   "expected upsets": 0.94,
+   "entries": 6.0,
+   "expected 3+": 1.669,
+   "expected 4+": 0.616,
+   "expected 5+": 0.197,
+   "expected upsets": 1.55,
    "model": "football_only",
    "stage": "2",
    "track": "official"
@@ -4963,11 +4963,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 2.0,
-   "expected 3+": 0.556,
-   "expected 4+": 0.181,
-   "expected 5+": 0.049,
-   "expected upsets": 0.614,
+   "entries": 4.0,
+   "expected 3+": 0.946,
+   "expected 4+": 0.29,
+   "expected 5+": 0.074,
+   "expected upsets": 1.252,
    "model": "control",
    "stage": "1",
    "track": "own"
@@ -4977,11 +4977,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 2.0,
-   "expected 3+": 0.564,
-   "expected 4+": 0.19,
-   "expected 5+": 0.053,
-   "expected upsets": 0.611,
+   "entries": 4.0,
+   "expected 3+": 0.969,
+   "expected 4+": 0.307,
+   "expected 5+": 0.082,
+   "expected upsets": 1.242,
    "model": "football_25",
    "stage": "1",
    "track": "own"
@@ -4991,11 +4991,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 2.0,
-   "expected 3+": 0.587,
-   "expected 4+": 0.216,
-   "expected 5+": 0.067,
-   "expected upsets": 0.6,
+   "entries": 4.0,
+   "expected 3+": 1.038,
+   "expected 4+": 0.357,
+   "expected 5+": 0.104,
+   "expected upsets": 1.21,
    "model": "football_only",
    "stage": "1",
    "track": "own"
@@ -5005,11 +5005,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 4.0,
-   "expected 3+": 1.027,
-   "expected 4+": 0.346,
-   "expected 5+": 0.095,
-   "expected upsets": 0.901,
+   "entries": 6.0,
+   "expected 3+": 1.417,
+   "expected 4+": 0.455,
+   "expected 5+": 0.121,
+   "expected upsets": 1.539,
    "model": "control",
    "stage": "2",
    "track": "own"
@@ -5019,11 +5019,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 4.0,
-   "expected 3+": 1.052,
-   "expected 4+": 0.365,
-   "expected 5+": 0.106,
-   "expected upsets": 0.934,
+   "entries": 6.0,
+   "expected 3+": 1.458,
+   "expected 4+": 0.483,
+   "expected 5+": 0.134,
+   "expected upsets": 1.565,
    "model": "football_25",
    "stage": "2",
    "track": "own"
@@ -5033,11 +5033,11 @@
    "actual 4+": 0.0,
    "actual 5+": 0.0,
    "actual upsets": 1.0,
-   "entries": 4.0,
-   "expected 3+": 1.127,
-   "expected 4+": 0.423,
-   "expected 5+": 0.138,
-   "expected upsets": 1.032,
+   "entries": 6.0,
+   "expected 3+": 1.578,
+   "expected 4+": 0.564,
+   "expected 5+": 0.175,
+   "expected upsets": 1.642,
    "model": "football_only",
    "stage": "2",
    "track": "own"
@@ -5232,98 +5232,98 @@
     "1": {
      "bands": [
       {
-       "doubles": 1,
+       "doubles": 2,
        "from": 0.05,
        "observed": 0.0,
-       "predicted": 0.065072,
+       "predicted": 0.075831,
        "to": 0.1
       }
      ],
      "paired": {
       "blend_40_60": {
-       "brier": 0.00426273,
-       "doubles": 1,
-       "expected": 0.06529,
+       "brier": 0.00589994,
+       "doubles": 2,
+       "expected": 0.152106,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "cap3": {
-       "brier": 0.00423437,
-       "doubles": 1,
-       "expected": 0.065072,
+       "brier": 0.00575567,
+       "doubles": 2,
+       "expected": 0.150377,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "control": {
-       "brier": 0.00423437,
-       "doubles": 1,
-       "expected": 0.065072,
+       "brier": 0.00586609,
+       "doubles": 2,
+       "expected": 0.151662,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "fifth": {
-       "brier": 0.00423437,
-       "doubles": 1,
-       "expected": 0.065072,
+       "brier": 0.00586609,
+       "doubles": 2,
+       "expected": 0.151662,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "football_25": {
-       "brier": 0.00397184,
-       "doubles": 1,
-       "expected": 0.063023,
+       "brier": 0.00542225,
+       "doubles": 2,
+       "expected": 0.145924,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "football_only": {
-       "brier": 0.00361252,
-       "doubles": 1,
-       "expected": 0.060104,
+       "brier": 0.00474482,
+       "doubles": 2,
+       "expected": 0.136767,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "intel": {
-       "brier": 0.00423341,
-       "doubles": 1,
-       "expected": 0.065065,
+       "brier": 0.00588327,
+       "doubles": 2,
+       "expected": 0.151858,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "underdog": {
-       "brier": 0.00423437,
-       "doubles": 1,
-       "expected": 0.065072,
+       "brier": 0.00586609,
+       "doubles": 2,
+       "expected": 0.151662,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "v63": {
-       "brier": 0.0042081,
-       "doubles": 1,
-       "expected": 0.06487,
+       "brier": 0.00582548,
+       "doubles": 2,
+       "expected": 0.151142,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "v64": {
-       "brier": 0.00432248,
-       "doubles": 1,
-       "expected": 0.065746,
+       "brier": 0.0059614,
+       "doubles": 2,
+       "expected": 0.152925,
        "gained": 0,
        "hits": 0,
        "lost": 0
       }
      },
      "underdogs": {
-      "expected": 0.614192,
-      "matches": 2,
+      "expected": 1.251878,
+      "matches": 4,
       "uncovered_wins": 1,
       "wins": 1
      }
@@ -5331,98 +5331,98 @@
     "2": {
      "bands": [
       {
-       "doubles": 2,
+       "doubles": 3,
        "from": 0.05,
        "observed": 0.0,
-       "predicted": 0.082079,
+       "predicted": 0.083582,
        "to": 0.1
       }
      ],
      "paired": {
       "blend_40_60": {
-       "brier": 0.00703033,
-       "doubles": 2,
-       "expected": 0.164861,
+       "brier": 0.00719911,
+       "doubles": 3,
+       "expected": 0.251675,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "cap3": {
-       "brier": 0.006972,
-       "doubles": 2,
-       "expected": 0.164159,
+       "brier": 0.00707358,
+       "doubles": 3,
+       "expected": 0.249463,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "control": {
-       "brier": 0.006972,
-       "doubles": 2,
-       "expected": 0.164159,
+       "brier": 0.00714717,
+       "doubles": 3,
+       "expected": 0.250747,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "fifth": {
-       "brier": 0.006972,
-       "doubles": 2,
-       "expected": 0.164159,
+       "brier": 0.00714717,
+       "doubles": 3,
+       "expected": 0.250747,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "football_25": {
-       "brier": 0.00628472,
-       "doubles": 2,
-       "expected": 0.156143,
+       "brier": 0.00647972,
+       "doubles": 3,
+       "expected": 0.239026,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "football_only": {
-       "brier": 0.00471649,
-       "doubles": 2,
-       "expected": 0.136384,
+       "brier": 0.00510057,
+       "doubles": 3,
+       "expected": 0.212992,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "intel": {
-       "brier": 0.00693882,
-       "doubles": 2,
-       "expected": 0.16383,
+       "brier": 0.00713684,
+       "doubles": 3,
+       "expected": 0.250622,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "underdog": {
-       "brier": 0.006972,
-       "doubles": 2,
-       "expected": 0.164159,
+       "brier": 0.00714717,
+       "doubles": 3,
+       "expected": 0.250747,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "v63": {
-       "brier": 0.00689094,
-       "doubles": 2,
-       "expected": 0.163178,
+       "brier": 0.00707491,
+       "doubles": 3,
+       "expected": 0.24945,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "v64": {
-       "brier": 0.00712443,
-       "doubles": 2,
-       "expected": 0.165989,
+       "brier": 0.00728279,
+       "doubles": 3,
+       "expected": 0.253164,
        "gained": 0,
        "hits": 0,
        "lost": 0
       }
      },
      "underdogs": {
-      "expected": 0.843903,
-      "matches": 4,
+      "expected": 1.481587,
+      "matches": 6,
       "uncovered_wins": 1,
       "wins": 1
      }
@@ -5528,228 +5528,86 @@
     }
    },
    "days": 4,
-   "pending": 2,
+   "pending": 1,
    "stages": {
     "1": {
      "blend_40_60": {
-      "brier": 0.00426273,
-      "doubles": 1,
-      "expected": 0.06529,
-      "gained": 0,
-      "hits": 0,
-      "joint_log_loss": 5.85956,
-      "lost": 0,
-      "median_rank": 108.0,
-      "range": [
-       0.0,
-       0.7935
-      ]
-     },
-     "cap3": {
-      "brier": 0.00423437,
-      "doubles": 1,
-      "expected": 0.065072,
-      "gained": 0,
-      "hits": 0,
-      "joint_log_loss": 5.87048,
-      "lost": 0,
-      "median_rank": 107.0,
-      "range": [
-       0.0,
-       0.7935
-      ]
-     },
-     "control": {
-      "brier": 0.00423437,
-      "doubles": 1,
-      "expected": 0.065072,
-      "gained": 0,
-      "hits": 0,
-      "joint_log_loss": 5.87048,
-      "lost": 0,
-      "median_rank": 107.0,
-      "range": [
-       0.0,
-       0.7935
-      ]
-     },
-     "fifth": {
-      "brier": 0.00423437,
-      "doubles": 1,
-      "expected": 0.065072,
-      "gained": 0,
-      "hits": 0,
-      "joint_log_loss": 5.87048,
-      "lost": 0,
-      "median_rank": 107.0,
-      "range": [
-       0.0,
-       0.7935
-      ]
-     },
-     "football_25": {
-      "brier": 0.00397184,
-      "doubles": 1,
-      "expected": 0.063023,
-      "gained": 0,
-      "hits": 0,
-      "joint_log_loss": 5.6705,
-      "lost": 0,
-      "median_rank": 89.0,
-      "range": [
-       0.0,
-       0.7935
-      ]
-     },
-     "football_only": {
-      "brier": 0.00361252,
-      "doubles": 1,
-      "expected": 0.060104,
-      "gained": 0,
-      "hits": 0,
-      "joint_log_loss": 5.16997,
-      "lost": 0,
-      "median_rank": 44.0,
-      "range": [
-       0.0,
-       0.7935
-      ]
-     },
-     "intel": {
-      "brier": 0.00423341,
-      "doubles": 1,
-      "expected": 0.065065,
-      "gained": 0,
-      "hits": 0,
-      "joint_log_loss": 5.87691,
-      "lost": 0,
-      "median_rank": 107.0,
-      "range": [
-       0.0,
-       0.7935
-      ]
-     },
-     "underdog": {
-      "brier": 0.00423437,
-      "doubles": 1,
-      "expected": 0.065072,
-      "gained": 0,
-      "hits": 0,
-      "joint_log_loss": 5.87048,
-      "lost": 0,
-      "median_rank": 107.0,
-      "range": [
-       0.0,
-       0.7935
-      ]
-     },
-     "v63": {
-      "brier": 0.0042081,
-      "doubles": 1,
-      "expected": 0.06487,
-      "gained": 0,
-      "hits": 0,
-      "joint_log_loss": 5.88586,
-      "lost": 0,
-      "median_rank": 109.0,
-      "range": [
-       0.0,
-       0.7935
-      ]
-     },
-     "v64": {
-      "brier": 0.00432248,
-      "doubles": 1,
-      "expected": 0.065746,
-      "gained": 0,
-      "hits": 0,
-      "joint_log_loss": 5.84223,
-      "lost": 0,
-      "median_rank": 108.0,
-      "range": [
-       0.0,
-       0.7935
-      ]
-     }
-    },
-    "2": {
-     "blend_40_60": {
-      "brier": 0.00703033,
+      "brier": 0.00589994,
       "doubles": 2,
-      "expected": 0.164861,
+      "expected": 0.152106,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.13864,
+      "joint_log_loss": 5.1973,
       "lost": 0,
-      "median_rank": 60.5,
+      "median_rank": 63.5,
       "range": [
        0.0,
        0.6576
       ]
      },
      "cap3": {
-      "brier": 0.006972,
+      "brier": 0.00575567,
       "doubles": 2,
-      "expected": 0.164159,
+      "expected": 0.150377,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.14875,
+      "joint_log_loss": 5.20553,
       "lost": 0,
-      "median_rank": 61.0,
+      "median_rank": 63.0,
       "range": [
        0.0,
        0.6576
       ]
      },
      "control": {
-      "brier": 0.006972,
+      "brier": 0.00586609,
       "doubles": 2,
-      "expected": 0.164159,
+      "expected": 0.151662,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.14875,
+      "joint_log_loss": 5.20553,
       "lost": 0,
-      "median_rank": 61.0,
+      "median_rank": 63.0,
       "range": [
        0.0,
        0.6576
       ]
      },
      "fifth": {
-      "brier": 0.006972,
+      "brier": 0.00586609,
       "doubles": 2,
-      "expected": 0.164159,
+      "expected": 0.151662,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.14875,
+      "joint_log_loss": 5.20553,
       "lost": 0,
-      "median_rank": 61.0,
+      "median_rank": 63.0,
       "range": [
        0.0,
        0.6576
       ]
      },
      "football_25": {
-      "brier": 0.00628472,
+      "brier": 0.00542225,
       "doubles": 2,
-      "expected": 0.156143,
+      "expected": 0.145924,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.0871,
+      "joint_log_loss": 5.11528,
       "lost": 0,
-      "median_rank": 51.0,
+      "median_rank": 54.0,
       "range": [
        0.0,
        0.6576
       ]
      },
      "football_only": {
-      "brier": 0.00471649,
+      "brier": 0.00474482,
       "doubles": 2,
-      "expected": 0.136384,
+      "expected": 0.136767,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 4.94221,
+      "joint_log_loss": 4.8963,
       "lost": 0,
       "median_rank": 32.0,
       "range": [
@@ -5758,59 +5616,201 @@
       ]
      },
      "intel": {
-      "brier": 0.00693882,
+      "brier": 0.00588327,
       "doubles": 2,
-      "expected": 0.16383,
+      "expected": 0.151858,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.15629,
+      "joint_log_loss": 5.20778,
       "lost": 0,
-      "median_rank": 61.0,
+      "median_rank": 63.0,
       "range": [
        0.0,
        0.6576
       ]
      },
      "underdog": {
-      "brier": 0.006972,
+      "brier": 0.00586609,
       "doubles": 2,
-      "expected": 0.164159,
+      "expected": 0.151662,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.14875,
+      "joint_log_loss": 5.20553,
       "lost": 0,
-      "median_rank": 61.0,
+      "median_rank": 63.0,
       "range": [
        0.0,
        0.6576
       ]
      },
      "v63": {
-      "brier": 0.00689094,
+      "brier": 0.00582548,
       "doubles": 2,
-      "expected": 0.163178,
+      "expected": 0.151142,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.16301,
+      "joint_log_loss": 5.21713,
       "lost": 0,
-      "median_rank": 60.5,
+      "median_rank": 64.0,
       "range": [
        0.0,
        0.6576
       ]
      },
      "v64": {
-      "brier": 0.00712443,
+      "brier": 0.0059614,
       "doubles": 2,
-      "expected": 0.165989,
+      "expected": 0.152925,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.12259,
+      "joint_log_loss": 5.18423,
       "lost": 0,
-      "median_rank": 60.0,
+      "median_rank": 63.5,
       "range": [
        0.0,
        0.6576
+      ]
+     }
+    },
+    "2": {
+     "blend_40_60": {
+      "brier": 0.00719911,
+      "doubles": 3,
+      "expected": 0.251675,
+      "gained": 0,
+      "hits": 0,
+      "joint_log_loss": 4.93742,
+      "lost": 0,
+      "median_rank": 22.0,
+      "range": [
+       0.0,
+       0.5615
+      ]
+     },
+     "cap3": {
+      "brier": 0.00707358,
+      "doubles": 3,
+      "expected": 0.249463,
+      "gained": 0,
+      "hits": 0,
+      "joint_log_loss": 4.94602,
+      "lost": 0,
+      "median_rank": 22.0,
+      "range": [
+       0.0,
+       0.5615
+      ]
+     },
+     "control": {
+      "brier": 0.00714717,
+      "doubles": 3,
+      "expected": 0.250747,
+      "gained": 0,
+      "hits": 0,
+      "joint_log_loss": 4.94602,
+      "lost": 0,
+      "median_rank": 22.0,
+      "range": [
+       0.0,
+       0.5615
+      ]
+     },
+     "fifth": {
+      "brier": 0.00714717,
+      "doubles": 3,
+      "expected": 0.250747,
+      "gained": 0,
+      "hits": 0,
+      "joint_log_loss": 4.94602,
+      "lost": 0,
+      "median_rank": 22.0,
+      "range": [
+       0.0,
+       0.5615
+      ]
+     },
+     "football_25": {
+      "brier": 0.00647972,
+      "doubles": 3,
+      "expected": 0.239026,
+      "gained": 0,
+      "hits": 0,
+      "joint_log_loss": 4.91136,
+      "lost": 0,
+      "median_rank": 21.0,
+      "range": [
+       0.0,
+       0.5615
+      ]
+     },
+     "football_only": {
+      "brier": 0.00510057,
+      "doubles": 3,
+      "expected": 0.212992,
+      "gained": 0,
+      "hits": 0,
+      "joint_log_loss": 4.83547,
+      "lost": 0,
+      "median_rank": 20.0,
+      "range": [
+       0.0,
+       0.5615
+      ]
+     },
+     "intel": {
+      "brier": 0.00713684,
+      "doubles": 3,
+      "expected": 0.250622,
+      "gained": 0,
+      "hits": 0,
+      "joint_log_loss": 4.9504,
+      "lost": 0,
+      "median_rank": 22.0,
+      "range": [
+       0.0,
+       0.5615
+      ]
+     },
+     "underdog": {
+      "brier": 0.00714717,
+      "doubles": 3,
+      "expected": 0.250747,
+      "gained": 0,
+      "hits": 0,
+      "joint_log_loss": 4.94602,
+      "lost": 0,
+      "median_rank": 22.0,
+      "range": [
+       0.0,
+       0.5615
+      ]
+     },
+     "v63": {
+      "brier": 0.00707491,
+      "doubles": 3,
+      "expected": 0.24945,
+      "gained": 0,
+      "hits": 0,
+      "joint_log_loss": 4.95814,
+      "lost": 0,
+      "median_rank": 21.0,
+      "range": [
+       0.0,
+       0.5615
+      ]
+     },
+     "v64": {
+      "brier": 0.00728279,
+      "doubles": 3,
+      "expected": 0.253164,
+      "gained": 0,
+      "hits": 0,
+      "joint_log_loss": 4.92379,
+      "lost": 0,
+      "median_rank": 22.0,
+      "range": [
+       0.0,
+       0.5615
       ]
      }
     },
@@ -5957,7 +5957,7 @@
      }
     }
    },
-   "verified": 2,
+   "verified": 3,
    "void": 0
   },
   "own": {
@@ -5980,98 +5980,98 @@
     "1": {
      "bands": [
       {
-       "doubles": 1,
+       "doubles": 2,
        "from": 0.05,
        "observed": 0.0,
-       "predicted": 0.065072,
+       "predicted": 0.075831,
        "to": 0.1
       }
      ],
      "paired": {
       "blend_40_60": {
-       "brier": 0.00426273,
-       "doubles": 1,
-       "expected": 0.06529,
+       "brier": 0.00589994,
+       "doubles": 2,
+       "expected": 0.152106,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "cap3": {
-       "brier": 0.00423437,
-       "doubles": 1,
-       "expected": 0.065072,
+       "brier": 0.00575567,
+       "doubles": 2,
+       "expected": 0.150377,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "control": {
-       "brier": 0.00423437,
-       "doubles": 1,
-       "expected": 0.065072,
+       "brier": 0.00586609,
+       "doubles": 2,
+       "expected": 0.151662,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "fifth": {
-       "brier": 0.00423437,
-       "doubles": 1,
-       "expected": 0.065072,
+       "brier": 0.00586609,
+       "doubles": 2,
+       "expected": 0.151662,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "football_25": {
-       "brier": 0.00397184,
-       "doubles": 1,
-       "expected": 0.063023,
+       "brier": 0.00542225,
+       "doubles": 2,
+       "expected": 0.145924,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "football_only": {
-       "brier": 0.00361252,
-       "doubles": 1,
-       "expected": 0.060104,
+       "brier": 0.00474482,
+       "doubles": 2,
+       "expected": 0.136767,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "intel": {
-       "brier": 0.00423341,
-       "doubles": 1,
-       "expected": 0.065065,
+       "brier": 0.00588327,
+       "doubles": 2,
+       "expected": 0.151858,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "underdog": {
-       "brier": 0.00423437,
-       "doubles": 1,
-       "expected": 0.065072,
+       "brier": 0.00586609,
+       "doubles": 2,
+       "expected": 0.151662,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "v63": {
-       "brier": 0.0042081,
-       "doubles": 1,
-       "expected": 0.06487,
+       "brier": 0.00582548,
+       "doubles": 2,
+       "expected": 0.151142,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "v64": {
-       "brier": 0.00432248,
-       "doubles": 1,
-       "expected": 0.065746,
+       "brier": 0.0059614,
+       "doubles": 2,
+       "expected": 0.152925,
        "gained": 0,
        "hits": 0,
        "lost": 0
       }
      },
      "underdogs": {
-      "expected": 0.614192,
-      "matches": 2,
+      "expected": 1.251878,
+      "matches": 4,
       "uncovered_wins": 1,
       "wins": 1
      }
@@ -6079,10 +6079,10 @@
     "2": {
      "bands": [
       {
-       "doubles": 1,
+       "doubles": 2,
        "from": 0.05,
        "observed": 0.0,
-       "predicted": 0.066751,
+       "predicted": 0.07667,
        "to": 0.1
       },
       {
@@ -6095,89 +6095,89 @@
      ],
      "paired": {
       "blend_40_60": {
-       "brier": 0.00815141,
-       "doubles": 2,
-       "expected": 0.175724,
+       "brier": 0.0079465,
+       "doubles": 3,
+       "expected": 0.262538,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "cap3": {
-       "brier": 0.00809786,
-       "doubles": 2,
-       "expected": 0.175102,
+       "brier": 0.00782416,
+       "doubles": 3,
+       "expected": 0.260406,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "control": {
-       "brier": 0.00809786,
-       "doubles": 2,
-       "expected": 0.175102,
+       "brier": 0.00789774,
+       "doubles": 3,
+       "expected": 0.261691,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "fifth": {
-       "brier": 0.00809786,
-       "doubles": 2,
-       "expected": 0.175102,
+       "brier": 0.00789774,
+       "doubles": 3,
+       "expected": 0.261691,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "football_25": {
-       "brier": 0.00721488,
-       "doubles": 2,
-       "expected": 0.165766,
+       "brier": 0.00709982,
+       "doubles": 3,
+       "expected": 0.24865,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "football_only": {
-       "brier": 0.0052678,
-       "doubles": 2,
-       "expected": 0.143294,
+       "brier": 0.00546811,
+       "doubles": 3,
+       "expected": 0.219902,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "intel": {
-       "brier": 0.0080985,
-       "doubles": 2,
-       "expected": 0.175123,
+       "brier": 0.00790996,
+       "doubles": 3,
+       "expected": 0.261915,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "underdog": {
-       "brier": 0.00809786,
-       "doubles": 2,
-       "expected": 0.175102,
+       "brier": 0.00789774,
+       "doubles": 3,
+       "expected": 0.261691,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "v63": {
-       "brier": 0.00802338,
-       "doubles": 2,
-       "expected": 0.174234,
+       "brier": 0.00782987,
+       "doubles": 3,
+       "expected": 0.260506,
        "gained": 0,
        "hits": 0,
        "lost": 0
       },
       "v64": {
-       "brier": 0.00823773,
-       "doubles": 2,
-       "expected": 0.176721,
+       "brier": 0.00802499,
+       "doubles": 3,
+       "expected": 0.263896,
        "gained": 0,
        "hits": 0,
        "lost": 0
       }
      },
      "underdogs": {
-      "expected": 0.900891,
-      "matches": 4,
+      "expected": 1.538575,
+      "matches": 6,
       "uncovered_wins": 1,
       "wins": 1
      }
@@ -6290,289 +6290,289 @@
     }
    },
    "days": 4,
-   "pending": 2,
+   "pending": 1,
    "stages": {
     "1": {
      "blend_40_60": {
-      "brier": 0.00426273,
-      "doubles": 1,
-      "expected": 0.06529,
+      "brier": 0.00589994,
+      "doubles": 2,
+      "expected": 0.152106,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.85956,
+      "joint_log_loss": 5.1973,
       "lost": 0,
-      "median_rank": 108.0,
+      "median_rank": 63.5,
       "range": [
        0.0,
-       0.7935
+       0.6576
       ]
      },
      "cap3": {
-      "brier": 0.00423437,
-      "doubles": 1,
-      "expected": 0.065072,
+      "brier": 0.00575567,
+      "doubles": 2,
+      "expected": 0.150377,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.87048,
+      "joint_log_loss": 5.20553,
       "lost": 0,
-      "median_rank": 107.0,
+      "median_rank": 63.0,
       "range": [
        0.0,
-       0.7935
+       0.6576
       ]
      },
      "control": {
-      "brier": 0.00423437,
-      "doubles": 1,
-      "expected": 0.065072,
+      "brier": 0.00586609,
+      "doubles": 2,
+      "expected": 0.151662,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.87048,
+      "joint_log_loss": 5.20553,
       "lost": 0,
-      "median_rank": 107.0,
+      "median_rank": 63.0,
       "range": [
        0.0,
-       0.7935
+       0.6576
       ]
      },
      "fifth": {
-      "brier": 0.00423437,
-      "doubles": 1,
-      "expected": 0.065072,
+      "brier": 0.00586609,
+      "doubles": 2,
+      "expected": 0.151662,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.87048,
+      "joint_log_loss": 5.20553,
       "lost": 0,
-      "median_rank": 107.0,
+      "median_rank": 63.0,
       "range": [
        0.0,
-       0.7935
+       0.6576
       ]
      },
      "football_25": {
-      "brier": 0.00397184,
-      "doubles": 1,
-      "expected": 0.063023,
+      "brier": 0.00542225,
+      "doubles": 2,
+      "expected": 0.145924,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.6705,
+      "joint_log_loss": 5.11528,
       "lost": 0,
-      "median_rank": 89.0,
+      "median_rank": 54.0,
       "range": [
        0.0,
-       0.7935
+       0.6576
       ]
      },
      "football_only": {
-      "brier": 0.00361252,
-      "doubles": 1,
-      "expected": 0.060104,
+      "brier": 0.00474482,
+      "doubles": 2,
+      "expected": 0.136767,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.16997,
+      "joint_log_loss": 4.8963,
       "lost": 0,
-      "median_rank": 44.0,
+      "median_rank": 32.0,
       "range": [
        0.0,
-       0.7935
+       0.6576
       ]
      },
      "intel": {
-      "brier": 0.00423341,
-      "doubles": 1,
-      "expected": 0.065065,
+      "brier": 0.00588327,
+      "doubles": 2,
+      "expected": 0.151858,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.87691,
+      "joint_log_loss": 5.20778,
       "lost": 0,
-      "median_rank": 107.0,
+      "median_rank": 63.0,
       "range": [
        0.0,
-       0.7935
+       0.6576
       ]
      },
      "underdog": {
-      "brier": 0.00423437,
-      "doubles": 1,
-      "expected": 0.065072,
+      "brier": 0.00586609,
+      "doubles": 2,
+      "expected": 0.151662,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.87048,
+      "joint_log_loss": 5.20553,
       "lost": 0,
-      "median_rank": 107.0,
+      "median_rank": 63.0,
       "range": [
        0.0,
-       0.7935
+       0.6576
       ]
      },
      "v63": {
-      "brier": 0.0042081,
-      "doubles": 1,
-      "expected": 0.06487,
+      "brier": 0.00582548,
+      "doubles": 2,
+      "expected": 0.151142,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.88586,
+      "joint_log_loss": 5.21713,
       "lost": 0,
-      "median_rank": 109.0,
+      "median_rank": 64.0,
       "range": [
        0.0,
-       0.7935
+       0.6576
       ]
      },
      "v64": {
-      "brier": 0.00432248,
-      "doubles": 1,
-      "expected": 0.065746,
+      "brier": 0.0059614,
+      "doubles": 2,
+      "expected": 0.152925,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.84223,
+      "joint_log_loss": 5.18423,
       "lost": 0,
-      "median_rank": 108.0,
+      "median_rank": 63.5,
       "range": [
        0.0,
-       0.7935
+       0.6576
       ]
      }
     },
     "2": {
      "blend_40_60": {
-      "brier": 0.00815141,
-      "doubles": 2,
-      "expected": 0.175724,
+      "brier": 0.0079465,
+      "doubles": 3,
+      "expected": 0.262538,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.99695,
+      "joint_log_loss": 5.50963,
       "lost": 0,
-      "median_rank": 109.0,
+      "median_rank": 99.0,
       "range": [
        0.0,
-       0.6576
+       0.5615
       ]
      },
      "cap3": {
-      "brier": 0.00809786,
-      "doubles": 2,
-      "expected": 0.175102,
+      "brier": 0.00782416,
+      "doubles": 3,
+      "expected": 0.260406,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 6.00529,
+      "joint_log_loss": 5.51704,
       "lost": 0,
-      "median_rank": 109.0,
+      "median_rank": 100.0,
       "range": [
        0.0,
-       0.6576
+       0.5615
       ]
      },
      "control": {
-      "brier": 0.00809786,
-      "doubles": 2,
-      "expected": 0.175102,
+      "brier": 0.00789774,
+      "doubles": 3,
+      "expected": 0.261691,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 6.00529,
+      "joint_log_loss": 5.51704,
       "lost": 0,
-      "median_rank": 109.0,
+      "median_rank": 100.0,
       "range": [
        0.0,
-       0.6576
+       0.5615
       ]
      },
      "fifth": {
-      "brier": 0.00809786,
-      "doubles": 2,
-      "expected": 0.175102,
+      "brier": 0.00789774,
+      "doubles": 3,
+      "expected": 0.261691,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 6.00529,
+      "joint_log_loss": 5.51704,
       "lost": 0,
-      "median_rank": 109.0,
+      "median_rank": 100.0,
       "range": [
        0.0,
-       0.6576
+       0.5615
       ]
      },
      "football_25": {
-      "brier": 0.00721488,
-      "doubles": 2,
-      "expected": 0.165766,
+      "brier": 0.00709982,
+      "doubles": 3,
+      "expected": 0.24865,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.94115,
+      "joint_log_loss": 5.48073,
       "lost": 0,
-      "median_rank": 104.5,
+      "median_rank": 81.0,
       "range": [
        0.0,
-       0.6576
+       0.5615
       ]
      },
      "football_only": {
-      "brier": 0.0052678,
-      "doubles": 2,
-      "expected": 0.143294,
+      "brier": 0.00546811,
+      "doubles": 3,
+      "expected": 0.219902,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.7885,
+      "joint_log_loss": 5.39966,
       "lost": 0,
-      "median_rank": 96.5,
+      "median_rank": 44.0,
       "range": [
        0.0,
-       0.6576
+       0.5615
       ]
      },
      "intel": {
-      "brier": 0.0080985,
-      "doubles": 2,
-      "expected": 0.175123,
+      "brier": 0.00790996,
+      "doubles": 3,
+      "expected": 0.261915,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 6.01253,
+      "joint_log_loss": 5.52123,
       "lost": 0,
-      "median_rank": 110.0,
+      "median_rank": 100.0,
       "range": [
        0.0,
-       0.6576
+       0.5615
       ]
      },
      "underdog": {
-      "brier": 0.00809786,
-      "doubles": 2,
-      "expected": 0.175102,
+      "brier": 0.00789774,
+      "doubles": 3,
+      "expected": 0.261691,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 6.00529,
+      "joint_log_loss": 5.51704,
       "lost": 0,
-      "median_rank": 109.0,
+      "median_rank": 100.0,
       "range": [
        0.0,
-       0.6576
+       0.5615
       ]
      },
      "v63": {
-      "brier": 0.00802338,
-      "doubles": 2,
-      "expected": 0.174234,
+      "brier": 0.00782987,
+      "doubles": 3,
+      "expected": 0.260506,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 6.01705,
+      "joint_log_loss": 5.5275,
       "lost": 0,
-      "median_rank": 109.0,
+      "median_rank": 100.0,
       "range": [
        0.0,
-       0.6576
+       0.5615
       ]
      },
      "v64": {
-      "brier": 0.00823773,
-      "doubles": 2,
-      "expected": 0.176721,
+      "brier": 0.00802499,
+      "doubles": 3,
+      "expected": 0.263896,
       "gained": 0,
       "hits": 0,
-      "joint_log_loss": 5.98372,
+      "joint_log_loss": 5.49787,
       "lost": 0,
-      "median_rank": 108.5,
+      "median_rank": 98.0,
       "range": [
        0.0,
-       0.6576
+       0.5615
       ]
      }
     },
@@ -6719,7 +6719,7 @@
      }
     }
    },
-   "verified": 2,
+   "verified": 3,
    "void": 0
   },
   "unofficial": {
@@ -7471,7 +7471,7 @@
    "void": 0
   }
  },
- "updated_at": "2027-01-02T13:25:14.662063+00:00",
- "updated_sydney": "Sun 03 Jan 2027, 12:25 AM",
+ "updated_at": "2027-01-02T13:30:26.919593+00:00",
+ "updated_sydney": "Sun 03 Jan 2027, 12:30 AM",
  "version": "v65.1-shadow-1"
 }
