@@ -79,6 +79,9 @@ def shadow(board, mode):
             for stage, arms in t["stages"].items():
                 if arms:
                     out += [f"Stage {stage}:", ""] + _table(("Arm", "Hits", "Expected", "Gained", "Lost", "Joint log loss"), [(ARMS.get(k, k), f"{v['hits']} of {v['doubles']}", v["expected"], v["gained"], v["lost"], v["joint_log_loss"]) for k, v in arms.items()])
+    if board.get("midnight"):
+        import v65_1_midnight
+        out += v65_1_midnight.report(board["midnight"], _table)
     c = board["claim"]
     out += ["## Is it better than V65?", "", f"{c['state']} {c['days']} of {c['needs']['days']} days, {c['doubles']} of {c['needs']['settled_doubles']} finished doubles, {c['matches']} of {c['needs']['matches']} matches.", "",
             "## Every day", ""]

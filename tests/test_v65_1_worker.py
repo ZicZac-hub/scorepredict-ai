@@ -279,7 +279,10 @@ def test_the_worker_sleeps_until_something_is_due(root):
     root["go"](CHOSEN - 5*HOUR)                                                                       # the day before gets its pair
     assert W.next_due(root["root"], CHOSEN - 4*HOUR) == CHOSEN + C.STORE_WAIT
     root["go"](CHOSEN + 5*MIN)
+    assert W.next_due(root["root"], CHOSEN + 6*MIN) == O.midnight("2027-01-09") + C.STORE_WAIT         # the midnight choice of the day between
+    (root["root"] / "v65_1/switch.json").write_text(json.dumps({"mode": "shadow", "parts": {"midnight": "off"}}))
     assert W.next_due(root["root"], CHOSEN + 6*MIN) == MIDNIGHT + C.STORE_WAIT
+    (root["root"] / "v65_1/switch.json").write_text(json.dumps({"mode": "shadow"}))
     whole_day(root)
     assert W.next_due(root["root"], KO + 9*MIN) > KO + 9*MIN                                          # the days after
 

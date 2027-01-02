@@ -15,6 +15,7 @@ import v47_pro_five as V
 import v51_settle as settle
 import v65_1_config as config
 import v65_1_choices as choices
+import v65_1_midnight as at_midnight
 import v65_1_model as D
 import v65_1_worker as worker
 import v65_1_trials as trials
@@ -258,7 +259,7 @@ def board(root, now):
     return {"version": config.VERSION, "updated_at": now.isoformat(), "updated_sydney": now.astimezone(ZoneInfo("Australia/Sydney")).strftime("%a %d %b %Y, %I:%M %p"), "official_engine": "V65",
             "research_only": True, "main": {"arm": config.MAIN, "choice": config.CHOICE, "stage": "1"}, "engines": engines(picks, own, v64), "tracks": {t: track_table(good, t) for t in worker.TRACKS},
             "tails": trials.diagnostics(good), "agent_scores": trials.agents(root, picks, shared),
-            "matches": table, "selection": selections(root, now, finals), "claim": claim(own, picks, table), "days": listed, "skipped_days": skipped, "failed_checks": broken, "reviews": made,
+            "matches": table, "selection": selections(root, now, finals), "midnight": at_midnight.board(root, now, finals, picks, graded, sign), "claim": claim(own, picks, table), "days": listed, "skipped_days": skipped, "failed_checks": broken, "reviews": made,
             "picks": [{k: p.get(k) for k in ("day", "track", "engine", "state", "matches", "scores", "hit", "chance")} for p in reversed(picks)]}
 
 

@@ -1,8 +1,8 @@
 """What happened: the grade of each sealed card, the running record, and the comparison with V65 and V68.
 
 A card is won only when both real 90-minute scores stand on the same one of its five lines. Otherwise it is lost, pending or void.
-Extra time and penalties never count. The scores come from the repository's own settlement (``v67_results.Scores``), read only. A
-sealed card is never touched: a corrected score changes the grade, and the earlier grade stays in the file.
+Extra time and penalties never count. The scores come from the repository's own settlement (``v67_results.Scores``), read only. So
+does the shared archive's note that a match was called off, which can be there hours before a fixture list says it. A sealed card is never touched: a corrected score changes the grade, and the earlier grade stays in the file.
 
 V65's and V68's card of a day is opened here, and only after V69's own card of that day is sealed and settled. Nothing here is read by
 the code that makes a card.
@@ -21,6 +21,28 @@ Z = 1.959964
 
 
 # ------------------------------------------------------------------ grading
+
+class Found:
+    """The verified scores, and for a match without one the shared archive's note that it was called off at this kickoff.
+
+    The fixture lists are not asked for again until the next morning, so on 2 January 2027 a postponed match stayed "pending" although
+    ``data/v47_pro_five/void`` already had it. The project's own rule decides which note counts (``v51_settle``): this provider, this
+    match, this kickoff, and received by now. A note from before the card was sealed does not count. A finished or disputed match never
+    becomes void here."""
+
+    def __init__(self, root, now):
+        from v67_results import Scores
+        self.root, self.now, self.scores = root, now, Scores(root, now)
+
+    def of(self, fixture, issued):
+        state, score = self.scores.of(fixture, issued)
+        if state != "pending":
+            return state, score
+        from v51_settle import _void_record
+        from v67_results import CALLED_OFF
+        note = _void_record(self.root, str(fixture["fixture_id"]), fixture["kickoff_utc"], self.now)
+        return (CALLED_OFF[note["status"]], None) if note and C.utc(note["recorded_at_utc"]) > C.utc(issued) else (state, score)
+
 
 def grade(fixtures, lines, issued, found):
     """The state of five lines from the two verified scores."""
@@ -220,8 +242,7 @@ def update(root, now, s):
     """Grade and count. The record is written only when something in it changed."""
     if not W.days_of(root):
         return []
-    from v67_results import Scores
-    found = Scores(root, now)
+    found = Found(root, now)
     out, path = settle(root, now, found), C.folder(root)/"scoreboard.json"
     new = board(root, found, s)
     old = C.read(path)

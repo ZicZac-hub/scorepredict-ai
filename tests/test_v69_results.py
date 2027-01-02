@@ -55,6 +55,40 @@ def test_a_match_that_was_called_off_makes_the_card_void(tmp_path):
     assert b["settled"] == 0 and b["days"]["void"] == 1 and b["scheduled_days"] == 1 and b["paper"]["staked"] == 0
 
 
+def called_off(root, f, when, **more):
+    """The shared archive's own note that a match was called off. The fixture lists do not say it yet."""
+    put(root/"v47_pro_five/void"/f"{f['fixture_id']}.json", {"fixture_id": f["fixture_id"], "provider": "API-Football", "status": "PST", "original_kickoff_utc": f["kickoff_utc"], "provider_kickoff_utc": f["kickoff_utc"], "recorded_at_utc": when.isoformat(), **more})
+
+
+def test_a_match_called_off_only_in_the_shared_archive_makes_the_card_void(tmp_path):
+    """Colchester v Rotherham, 2 January 2027: the archive knew it at 3:31 am, and the card still waited for a result."""
+    rows, rec = locked(tmp_path)
+    called_off(tmp_path, rec["fixtures"][0], NIGHT + 11*HOUR)
+    finish(tmp_path, DAY, rows, {rec["fixtures"][1]["fixture_id"]: (1, 1)}, NIGHT + 12*HOUR)
+    go(tmp_path, LATER)
+    g, b = read(tmp_path, f"results/{DAY}.json"), read(tmp_path, "scoreboard.json")
+    assert g["card"]["state"] == "void" and g["card"]["why"] == "a match was postponed" and g["card"]["scores"] == [None, "1-1"] and g["card"]["paper"] is None
+    assert b["days"]["void"] == 1 and b["days"]["pending"] == 0 and b["settled"] == 0 and b["scheduled_days"] == 1 and W.check(tmp_path, LATER) == []
+
+
+@pytest.mark.parametrize("more", [{"provider": "Other"}, {"fixture_id": "1"}, {"status": "NS"}, {"recorded_at_utc": (LATER + HOUR).isoformat()}, {"recorded_at_utc": (NIGHT - HOUR).isoformat()},
+                                  {"original_kickoff_utc": (NIGHT - 48*HOUR).isoformat()}, {"recorded_at_utc": "soon"}])
+def test_a_note_of_another_match_time_or_source_voids_nothing(tmp_path, more):
+    rows, rec = locked(tmp_path)
+    called_off(tmp_path, rec["fixtures"][0], NIGHT + 11*HOUR, **more)
+    finish(tmp_path, DAY, rows, {rec["fixtures"][1]["fixture_id"]: (1, 1)}, NIGHT + 12*HOUR)
+    go(tmp_path, LATER)
+    assert read(tmp_path, f"results/{DAY}.json")["card"]["state"] == "pending"
+
+
+def test_a_verified_score_outweighs_the_note_and_the_other_engines_follow_the_same_rule(tmp_path):
+    rows, rec = locked(tmp_path)
+    called_off(tmp_path, rec["fixtures"][0], NIGHT + 11*HOUR)
+    finish(tmp_path, DAY, rows, scores_of(rec, rec["lines"][1]), NIGHT + 12*HOUR)
+    go(tmp_path, LATER)
+    assert read(tmp_path, f"results/{DAY}.json")["card"]["state"] == "won"
+
+
 @pytest.mark.parametrize("word", ["cancelled", "abandoned", "postponed"])
 def test_cancelled_and_abandoned_too(word):
     f = [{"fixture_id": "1"}, {"fixture_id": "2"}]

@@ -8,7 +8,8 @@
 A missing or damaged file means off. The repository variable ``V65_1_SHADOW=off`` stops the next pass without a commit.
 There is no mode that makes V65.1 official: that needs the owner's decision and a separate reviewed release.
 Single parts can be switched off in the same file under ``"parts"``: ``intel`` (the football blocks' arm), ``official_track``
-(V65's pair with V65.1's grids), ``selection`` (V65.1's own pair) and ``collect`` (its few provider requests).
+(V65's pair with V65.1's grids), ``selection`` (V65.1's own pair), ``collect`` (its few provider requests) and ``midnight`` (V65's pair chosen at midnight,
+``v65_1_midnight``).
 """
 from datetime import timedelta
 import json
@@ -18,7 +19,7 @@ from pathlib import Path
 VERSION = "v65.1-shadow-1"
 DIR = "v65_1"
 MODES = ("off", "shadow")
-PARTS = ("intel", "official_track", "unofficial_track", "selection", "collect")
+PARTS = ("intel", "official_track", "unofficial_track", "selection", "collect", "midnight")
 STAGES = {"1": "Sydney midnight", "2": "60 minutes before the earlier kickoff", "3": "25 minutes before the earlier kickoff"}
 BEFORE = {"2": timedelta(minutes=60), "3": timedelta(minutes=25)}
 LATEST = timedelta(hours=2)                             # stage 1 may be made this late, always with what had been received by its cutoff

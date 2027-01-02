@@ -26,6 +26,17 @@ V65 stays the official engine. V65.1 forecasts in private, writes only below `da
 
 Only `control` at stage 1 on V65.1's own pair counts as a V65.1 result. Everything else is an experiment with its own record.
 
+## V65's pair chosen at midnight
+
+V65 names its two matches 30 to 54 hours ahead, when many have no prices yet. From 3 January 2027 `v65_1_midnight.py` writes down once a day which pair V65 would take at Sydney midnight, from every match whose prices a lock accepts at that moment, with V65's own grid, checks and line rule. **The official pick and the 24 to 48 hours' notice stay as they are.** Two rules were fixed before the first record:
+
+* `midnight`: always the best pair of midnight.
+* `switch`: V65's own pair, unless another one is at least 1 percentage point better at midnight.
+
+Each is compared with V65's official card on the days on which both are won or lost. Nothing is said about the difference before 60 settled days on which the pairs differ. A record that missed its two hours after midnight is never made later. `data/v65_1/SHADOW_REPORT.md` shows the record, `"midnight": "off"` under `"parts"` stops it.
+
+Why it is a test and no change: worked out again for 30 December to 2 January, midnight took another pair on two of four days. On 30 December its pair had 14.4% instead of 12.0%, and it lost while V65's own pair won. These days are not in the record.
+
 ## What the tests on finished matches say
 
 Everything here is a replay. Full tables: `research/v65_1/REPORT.md`. Rules written before the first score, and every departure from them: `research/v65_1/protocol.json`.
@@ -63,10 +74,10 @@ The shadow job has no provider key. For V65.1's own pair the live loop sends at 
 | --- | --- |
 | Repository variable `V65_1_SHADOW` = `off` | The next pass does nothing. No commit needed |
 | `data/v65_1/switch.json` with `"mode": "off"` | The same, by commit. It also stops the requests |
-| `"parts"` in the same file: `selection`, `official_track`, `intel`, `collect` | Switches one part off |
+| `"parts"` in the same file: `selection`, `official_track`, `intel`, `collect`, `midnight` | Switches one part off |
 | Revert the merge commit | Removes all of it. V65 is not affected |
 
-There is no setting that makes V65.1 official. Never delete files in `data/v65_1/forecasts`, `selection` or `grids`: the archive raises an alarm when one changes.
+There is no setting that makes V65.1 official. Never delete files in `data/v65_1/forecasts`, `selection`, `grids` or `midnight`: the archive raises an alarm when one changes.
 
 ## Where to look
 
