@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 31358,
+   "completed": 31360,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-02T10:35:44.928394+00:00",
+   "last_heartbeat": "2027-01-02T10:38:38.136402+00:00",
    "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-03: saved, not locked, 2 of 2 matches have prices the lock accepts",
-   "last_success": "2027-01-02T10:35:44.928394+00:00",
+   "last_success": "2027-01-02T10:38:38.136402+00:00",
    "learning": {
     "anomalous": false,
     "at": "2027-01-02T10:30:15.513706+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 33221,
+   "completed": 33223,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-02T10:35:44.856904+00:00",
+   "last_heartbeat": "2027-01-02T10:38:38.665505+00:00",
    "last_result": "V65 Exact Five Double · Decision recorded",
-   "last_success": "2027-01-02T10:35:44.856904+00:00",
+   "last_success": "2027-01-02T10:38:38.665505+00:00",
    "learning": {
     "anomalous": false,
     "at": "2027-01-02T10:35:13.273711+00:00",
@@ -1158,13 +1158,13 @@
   "zz-data.five_inputs|named_ready|Olympique Béja v Club Africain": {
    "code": "named_ready",
    "first_seen": "2027-01-02T10:30:44.920100+00:00",
-   "last_seen": "2027-01-02T10:35:44.928394+00:00",
+   "last_seen": "2027-01-02T10:38:38.136402+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.five_inputs",
    "status": "open",
    "subject": "Olympique Béja v Club Africain",
-   "text": "Named pair of 2027-01-03 not locked yet. Olympique Béja v Club Africain: prices are 4 h 35 min old, close to the 6-hour limit. 8 of 8 price lists accepted, good until 22:56 Sydney time"
+   "text": "Named pair of 2027-01-03 not locked yet. Olympique Béja v Club Africain: prices are 4 h 38 min old, close to the 6-hour limit. 8 of 8 price lists accepted, good until 22:56 Sydney time"
   },
   "zz-data.five_inputs|named_ready|Tottenham v Brighton": {
    "code": "named_ready",
@@ -2089,13 +2089,16 @@
   }
  ],
  "orchestrator": {
-  "agents": [],
-  "executor": "workflow_dispatch",
+  "agents": [
+   "zz-data",
+   "zz-pairs"
+  ],
+  "executor": "continuous",
   "independent": true,
-  "last_tick": "2027-01-02T10:37:50.879920+00:00",
+  "last_tick": "2027-01-02T10:38:38.675698+00:00",
   "left": 0,
-  "ran": 0,
-  "seconds": 0.0
+  "ran": 2,
+  "seconds": 2.5
  },
  "reviews": [
   {
