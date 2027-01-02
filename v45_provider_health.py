@@ -10,7 +10,8 @@ import re
 import requests
 
 from sportmonks_probability_research import API_ROOT
-from sportmonks_xg_research import EXPECTED_GOALS_TYPE, _safe_message_class, _xg_pair, _successful_xg_observation
+from sportmonks_xg_research import (EXPECTED_GOALS_TYPE, _safe_message_class, _xg_pair,
+                                    _successful_xg_observation, safe_access_failure)
 from sportmonks_xg_validation import _xg_number
 from v44_collection_health import read, utc
 
@@ -241,6 +242,7 @@ def _archive_entry(item, counters):
     reason = item.get("reason")
     entry = {"at_utc": at, "reason": reason if isinstance(reason, str)
              and reason in ARCHIVED_REASONS else "unclassified"}
+    entry.update(safe_access_failure(item))
     for field in counters:
         value = item.get(field)
         entry[field] = value if type(value) is int and value >= 0 else None

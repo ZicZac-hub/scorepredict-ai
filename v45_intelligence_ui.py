@@ -343,6 +343,14 @@ def render(st):
         st.write(f"Sportmonks historical xG · {_label(observation['reason'])}")
         if observation.get("at_utc"):
             st.caption(f"Last archived provider response · {sydney_timestamp(observation['at_utc'])}")
+    if observation.get("http_status_category") == "authentication_or_permission":
+        phase = "historical xG" if observation.get("access_stage") == "historical_xg" else "fixture discovery"
+        if observation.get("access_http_status") == 401:
+            st.caption(f"The last {phase} request failed authentication (HTTP 401). Check the configured Sportmonks token.")
+        elif observation.get("access_http_status") == 403:
+            st.caption(f"Sportmonks denied the last {phase} request (HTTP 403). Check access to that resource and competition.")
+        else:
+            st.caption("The archive groups token and permission failures together for this request. Its exact HTTP code is unknown.")
     probe = report["sportmonks_probe"]
     if probe:
         with st.expander("Sportmonks fixture and xG coverage probe"):

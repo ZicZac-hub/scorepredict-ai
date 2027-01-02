@@ -366,6 +366,8 @@ def test_http_403_category_is_preserved_without_response_text(tmp_path):
     assert result["reason"]=="provider_access_subscription_or_network_error"
     assert result["http_status_category"]=="authentication_or_permission"
     assert result["last_provider_observation"]["http_status_category"]=="authentication_or_permission"
+    assert result["last_provider_observation"]["access_stage"] == "fixture_discovery"
+    assert result["last_provider_observation"]["access_http_status"] == 403
     receipts = list((tmp_path/"request_outcomes"/NOW.date().isoformat()).glob("*.json"))
     assert len(receipts) == 1
     receipt = json.loads(receipts[0].read_text())
@@ -1188,3 +1190,51 @@ def test_v45_preview_prioritizes_only_exact_eligible_legs(tmp_path):
     sets.mkdir()
     (sets/(day+".json")).write_text("{}")
     assert prioritize_daily_legs([other,target],root,NOW)==([other,target],0)
+
+
+def test_history_denial_after_discovery_reports_stage_and_code_without_retry(tmp_path):
+    from sportmonks_xg_research import capture_batch
+    from v45_provider_health import archived_health
+    secret = "DO-NOT-PUBLISH-ME"
+    env = {"SPORTMONKS_XG_ENABLED": "true", "SPORTMONKS_API_TOKEN": secret}
+
+    for status in (401, 403):
+        root = tmp_path / str(status)
+        calls = []
+
+        class Reply:
+            def __init__(self, code):
+                self.status_code = code
+
+            def json(self):
+                return {"data": [next_match()], "pagination": {"has_more": False}}
+
+            def raise_for_status(self):
+                if self.status_code != 200:
+                    raise requests.HTTPError(secret, response=self)
+
+        def request(url, **kw):
+            calls.append(url)
+            return Reply(200 if "/fixtures/date/" in url else status)
+
+        args = dict(root=root / "sportmonks_xg", now=NOW, clock=lambda: NOW, originals=[original()],
+                    request=request, environ=env)
+        result = capture_batch(**args)
+        assert len(calls) == result["requests_this_run"] == result["request_receipts"]["outcome_recorded"] == 2
+        assert result["access_http_status"] == status and result["access_stage"] == "historical_xg"
+        assert result["captured"] == 0 and not result["subscription_entitlement_verified"]
+        assert result["request_receipts"]["outcome_unknown"] == 0
+        assert capture(**args)["requests_this_run"] == 0 and len(calls) == 2
+        last = archived_health(root, now=NOW)["last_provider_observation"]
+        assert last["access_http_status"] == status and last["access_stage"] == "historical_xg"
+        assert secret not in json.dumps(result) and secret not in json.dumps(last)
+        assert all(secret not in f.read_text() for f in root.rglob("*.json"))
+
+
+def test_legacy_access_failure_does_not_infer_code_or_expose_untrusted_values():
+    from sportmonks_xg_research import safe_access_failure
+    old = {"http_status_category": "authentication_or_permission"}
+    assert safe_access_failure(old) == old
+    assert safe_access_failure({**old, "access_http_status": 403, "access_stage": "private URL"}) == old
+    assert safe_access_failure({**old, "access_http_status": "401", "access_stage": "fixture_discovery"}) == old
+    assert safe_access_failure({"http_status_category": "rate_limited", "access_http_status": 401}) == {}
