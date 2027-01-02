@@ -1,6 +1,8 @@
 {
- "as_of": "2027-01-02T02:46:21.902778+00:00",
+ "as_of": "2027-01-02T02:50:22.245729+00:00",
+ "coverage": 0.13163521175519427,
  "day": "2027-01-03",
+ "expires": "2027-01-02T04:18:12.585978+00:00",
  "fixtures": [
   {
    "away_team": "Club Africain",
@@ -27,35 +29,139 @@
    "league_id": 186
   }
  ],
+ "lines": [
+  {
+   "first_probability": 0.17214720226107347,
+   "joint_probability": 0.03236584432373362,
+   "score1": "0-1",
+   "score2": "0-0",
+   "second_probability": 0.18801260722581198
+  },
+  {
+   "first_probability": 0.17214720226107347,
+   "joint_probability": 0.025728368693685066,
+   "score1": "0-1",
+   "score2": "1-0",
+   "second_probability": 0.14945563073785054
+  },
+  {
+   "first_probability": 0.17214720226107347,
+   "joint_probability": 0.025140015611931205,
+   "score1": "0-1",
+   "score2": "0-1",
+   "second_probability": 0.14603789827385394
+  },
+  {
+   "first_probability": 0.17214720226107347,
+   "joint_probability": 0.024373303236542406,
+   "score1": "0-1",
+   "score2": "1-1",
+   "second_probability": 0.1415840798828584
+  },
+  {
+   "first_probability": 0.1277982378088274,
+   "joint_probability": 0.02402767988930198,
+   "score1": "0-0",
+   "score2": "0-0",
+   "second_probability": 0.18801260722581198
+  }
+ ],
+ "prediction_engine": "V63",
  "preview_only": true,
  "readiness": [
   {
-   "books": 0,
+   "books": 8,
    "id": "1607514",
    "lineup": false,
    "match": "Olympique Béja v Club Africain",
-   "next_refresh": "2027-01-02T02:46:21.902778+00:00",
-   "prices": "PROVIDER_EXPIRED",
-   "reason": "PROVIDER_EXPIRED",
-   "refused": {
-    "PROVIDER_EXPIRED": 7
+   "next_refresh": "2027-01-02T04:08:12.585978+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 8,
+   "support": {
+    "accepted": 24,
+    "books": {
+     "1x2": 10,
+     "btts": 6,
+     "over_under": 8
+    },
+    "rejected": {}
    },
-   "stored": 7
+   "usable_until": "2027-01-02T04:18:12.585978+00:00"
   },
   {
-   "books": 0,
+   "books": 6,
    "id": "1611484",
    "lineup": false,
    "match": "US Biskra v Olympique Akbou",
-   "next_refresh": "2027-01-02T02:46:21.902778+00:00",
-   "prices": "PROVIDER_EXPIRED",
-   "reason": "PROVIDER_EXPIRED",
-   "refused": {
-    "PROVIDER_EXPIRED": 6
+   "next_refresh": "2027-01-02T04:08:12.926079+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 6,
+   "support": {
+    "accepted": 23,
+    "books": {
+     "1x2": 9,
+     "btts": 7,
+     "over_under": 7
+    },
+    "rejected": {}
    },
-   "stored": 6
+   "usable_until": "2027-01-02T04:18:12.926079+00:00"
   }
  ],
- "record_sha256": "ce6750c89c4ba512dd216322da7236da2e05e4094914b321fd06ab9e7f03bfc6",
- "state": "waiting for inputs"
+ "record_sha256": "805632f3f11debc3564a4313f02cb8586129c3ee120a4900b28b1e7daa3ea7bc",
+ "risk": {
+  "any_line": 0.131635,
+  "matches": [
+   {
+    "covered": 0.299945,
+    "left_out": 0.700055,
+    "left_out_by_result": {
+     "away": 0.366723,
+     "draw": 0.15848,
+     "home": 0.174851
+    },
+    "match": "Olympique Béja v Club Africain",
+    "repeated": [
+     {
+      "lines": 4,
+      "score": "0-1"
+     }
+    ],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.502448,
+      "goals": 0,
+      "no_goal_chance": 0.502448,
+      "team": "Olympique Béja"
+     }
+    ],
+    "scores": [
+     "0-1",
+     "0-0"
+    ]
+   },
+   {
+    "covered": 0.62509,
+    "left_out": 0.37491,
+    "left_out_by_result": {
+     "away": 0.170655,
+     "draw": 0.02789,
+     "home": 0.176364
+    },
+    "match": "US Biskra v Olympique Akbou",
+    "repeated": [],
+    "same_goals_on_every_line": [],
+    "scores": [
+     "0-0",
+     "1-0",
+     "0-1",
+     "1-1"
+    ]
+   }
+  ],
+  "no_line": 0.868365
+ },
+ "state": "preview only"
 }
