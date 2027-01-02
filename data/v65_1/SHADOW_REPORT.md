@@ -1,10 +1,10 @@
 # V65.1 shadow record
 
-Updated Sun 03 Jan 2027, 12:00 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Sun 03 Jan 2027, 12:04 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
-Pairs on 3 days: 2 finished, 1 pending, 0 void.
+Pairs on 4 days: 2 finished, 2 pending, 0 void.
 
 Stage 1:
 
@@ -153,12 +153,16 @@ Stage 3:
 
 A private test from 2027-01-03. The official pick never changes. `switch` leaves V65's pair only for one that is at least 1 percentage point better at midnight. Not proven. V65 keeps naming its pair early.
 
-0 records: 0 finished, 0 pending, 0 void, 0 without a pair.
+1 records: 0 finished, 1 pending, 0 void, 0 without a pair.
 
 | Rule | Days beside V65 | Other pair | Hits | V65 hits | Expected | V65 expected | Gained | Lost |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | midnight | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | switch | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Day | Midnight pair | Chance | V65's pair at midnight | Same pair | Switch | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2027-01-03 | Sunderland v Hull City and Gimnastic v Rayo Majadahonda | 9.6% |  | no | cannot say | pending |
 
 ## Is it better than V65?
 
@@ -168,6 +172,7 @@ Not proven. The shadow run goes on. 4 of 60 days, 1 of 60 finished doubles, 99 o
 
 | Day | Track | Matches | Stages | Scores | Main arm |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-03 | own | Sunderland v Hull City and Gimnastic v Rayo Majadahonda | 1 | ? and ? | pending |
 | 2027-01-03 | official | Olympique Béja v Club Africain and US Biskra v Olympique Akbou | 2, 3 | ? and ? | pending |
 | 2027-01-02 | unofficial | Birmingham v Portsmouth and Leeds v Everton | 1, 2, 3 | 2-1 and 3-1 | miss |
 | 2027-01-02 | own | Wigan v Bradford and Cagliari v Genoa | 1, 2 | 1-1 and ? | pending |
