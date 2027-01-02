@@ -2,22 +2,25 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2027-01-02T11:17:40.230817+00:00",
+      "at_utc": "2027-01-02T14:02:12.119680+00:00",
       "enabled": true,
-      "reason": "no_new_source_evidence",
-      "eligible_legs": 42,
-      "attempted_legs": 0,
+      "reason": "partial_or_complete_source_packets",
+      "eligible_legs": 37,
+      "attempted_legs": 2,
       "daily_attempts_limit": 6,
-      "daily_attempts_used": 4,
-      "new_packets": []
+      "daily_attempts_used": 6,
+      "new_packets": [
+        "1557547",
+        "1557549"
+      ]
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2027-01-02T11:04:24.555091+00:00",
+      "at_utc": "2027-01-02T13:50:07.348864+00:00",
       "enabled": true,
       "reason": "provider_access_or_subscription",
-      "eligible_frozen_forecasts": 40,
+      "eligible_frozen_forecasts": 36,
       "daily_request_limit": 36,
-      "daily_requests_used": 9,
+      "daily_requests_used": 10,
       "captured": 0,
       "matched_historical_xg_fixtures": 0
     },
@@ -31,18 +34,18 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 2546,
-    "authenticated_packets": 2546,
-    "packets_with_3_xg_rows_each_side": 219,
-    "packets_with_6_xg_rows_each_side": 201,
+    "packets_seen": 2550,
+    "authenticated_packets": 2550,
+    "packets_with_3_xg_rows_each_side": 221,
+    "packets_with_6_xg_rows_each_side": 203,
     "packets_with_both_provider_XIs": 18,
-    "unique_fixtures_with_authenticated_packets": 652
+    "unique_fixtures_with_authenticated_packets": 653
   },
-  "frozen_history_records": 195,
+  "frozen_history_records": 197,
   "comparison_uses_original_pre_kickoff_probabilities": true,
-  "independently_settled_candidate_cases": 154,
+  "independently_settled_candidate_cases": 155,
   "case_exclusions": {
-    "missing_verified_final": 23
+    "missing_verified_final": 24
   },
   "minimum_evidence": {
     "training_cases": 30,
@@ -53,10 +56,10 @@
   "status": "insufficient_matched_authenticated_evidence",
   "comparison": {
     "cutoff": "2026-12-15",
-    "received_cases": 154,
-    "verified_cases": 154,
+    "received_cases": 155,
+    "verified_cases": 155,
     "training_cases": 95,
-    "holdout_cases": 59,
+    "holdout_cases": 60,
     "factors_from_training_only": [
       1.0811444967924746,
       1.0781801678795406,
@@ -64,22 +67,22 @@
     ],
     "model_metrics": {
       "dynamic_baseline": {
-        "evaluated": 59,
-        "top1_hit_rate": 0.1016949152542373,
-        "score_log_loss": 3.2045579581433254,
-        "outcome_brier": 0.5772265190599154
+        "evaluated": 60,
+        "top1_hit_rate": 0.1,
+        "score_log_loss": 3.195672986650301,
+        "outcome_brier": 0.5769646423700722
       },
       "verified_xg": {
-        "evaluated": 59,
-        "top1_hit_rate": 0.13559322033898305,
-        "score_log_loss": 3.185427402307904,
-        "outcome_brier": 0.5792377076529533
+        "evaluated": 60,
+        "top1_hit_rate": 0.13333333333333333,
+        "score_log_loss": 3.175247519372592,
+        "outcome_brier": 0.5787457895227726
       },
       "verified_xg_calibrated": {
-        "evaluated": 59,
-        "top1_hit_rate": 0.13559322033898305,
-        "score_log_loss": 3.1754567535598275,
-        "outcome_brier": 0.5799175030396033
+        "evaluated": 60,
+        "top1_hit_rate": 0.13333333333333333,
+        "score_log_loss": 3.164959896338422,
+        "outcome_brier": 0.5794669723987408
       }
     },
     "by_lineup_availability": {
@@ -105,31 +108,31 @@
       },
       "unavailable": {
         "dynamic_baseline": {
-          "evaluated": 57,
-          "top1_hit_rate": 0.10526315789473684,
-          "score_log_loss": 3.190660677814712,
-          "outcome_brier": 0.5661662178415879
+          "evaluated": 58,
+          "top1_hit_rate": 0.10344827586206896,
+          "score_log_loss": 3.1817089362758697,
+          "outcome_brier": 0.5660860057696524
         },
         "verified_xg": {
-          "evaluated": 57,
-          "top1_hit_rate": 0.14035087719298245,
-          "score_log_loss": 3.173757322053899,
-          "outcome_brier": 0.570404146490062
+          "evaluated": 58,
+          "top1_hit_rate": 0.13793103448275862,
+          "score_log_loss": 3.163427616952783,
+          "outcome_brier": 0.5700475684444076
         },
         "verified_xg_calibrated": {
-          "evaluated": 57,
-          "top1_hit_rate": 0.14035087719298245,
-          "score_log_loss": 3.1660693773959334,
-          "outcome_brier": 0.5713570011620075
+          "evaluated": 58,
+          "top1_hit_rate": 0.13793103448275862,
+          "score_log_loss": 3.1553724108938566,
+          "outcome_brier": 0.5710385298417634
         }
       }
     },
     "paired_differences": {
       "all": {
-        "matched_cases": 59,
-        "exact_score_top1_hit_rate_delta_xg_minus_dc": 0.033898305084745756,
-        "score_log_loss_delta_xg_minus_dc": -0.019130555835421337,
-        "outcome_brier_delta_xg_minus_dc": 0.002011188593037949
+        "matched_cases": 60,
+        "exact_score_top1_hit_rate_delta_xg_minus_dc": 0.033333333333333326,
+        "score_log_loss_delta_xg_minus_dc": -0.020425467277708886,
+        "outcome_brier_delta_xg_minus_dc": 0.0017811471527003908
       },
       "by_lineup_availability": {
         "both_confirmed": {
@@ -139,10 +142,10 @@
           "outcome_brier_delta_xg_minus_dc": -0.06145090298688638
         },
         "unavailable": {
-          "matched_cases": 57,
-          "exact_score_top1_hit_rate_delta_xg_minus_dc": 0.03508771929824561,
-          "score_log_loss_delta_xg_minus_dc": -0.016903355760813366,
-          "outcome_brier_delta_xg_minus_dc": 0.004237928648474054
+          "matched_cases": 58,
+          "exact_score_top1_hit_rate_delta_xg_minus_dc": 0.034482758620689655,
+          "score_log_loss_delta_xg_minus_dc": -0.01828131932308663,
+          "outcome_brier_delta_xg_minus_dc": 0.003961562674755226
         }
       },
       "five_double": {
