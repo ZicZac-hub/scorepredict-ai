@@ -1,0 +1,372 @@
+{
+ "schema": 1,
+ "version": "V70",
+ "tag": "version/V70",
+ "commit": "8c8a4e2db56088280fd6be3dda20f2f168b5200a",
+ "commit_time_utc": "2027-01-02T06:07:30+00:00",
+ "commit_subject": "Merge pull request #547 from ZicZac-hub/v70-testing-engine",
+ "pull_request": 547,
+ "first_commit": "8c8a4e2db56088280fd6be3dda20f2f168b5200a",
+ "identified_by": "label in the commit",
+ "note": "Registered automatically when its files reached main.",
+ "summary": "V70 turns Bet365's match-result and over/under 2.5 prices into exact scores and makes at most one test card for each Sydney day: two matches, four different teams, five exact-score lines. V65 stays the official engine, and V69 goes on unchanged. V70 writes only below `data/v70`. It sends no request to a provider, an AI service or Telegram and has no key for one, so it cannot spend anything.",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "cf3ff514a058077c3041120200f811f2d9d63fd9",
+  "files_without_data": 1474
+ },
+ "own_code": [
+  {
+   "path": "research/v70/study.py",
+   "bytes": 10160,
+   "sha256": "e05e94e87396fa5711287e41fae9fe18b22c8c66ed54a752fe58e5598db7e05e"
+  },
+  {
+   "path": "tests/v70_world.py",
+   "bytes": 4293,
+   "sha256": "b3ff2e487b628312568f6beaa2f0a0f16efd9b03885b71cadca0d6264f4b138b"
+  },
+  {
+   "path": "v70_config.py",
+   "bytes": 15706,
+   "sha256": "9507b288f928d78c1b5403b52d106afadcdbf5334ff12c054275083491494da3"
+  },
+  {
+   "path": "v70_data.py",
+   "bytes": 4807,
+   "sha256": "a07fa1e5eb85e79e4096e8bd57a93c24ea2ea90d155e859be1151473e0c138ba"
+  },
+  {
+   "path": "v70_model.py",
+   "bytes": 8823,
+   "sha256": "fba9f58a9092f86f4966f0a30c2a6e8baf4bf7b3dd5423f86011424734f9870e"
+  },
+  {
+   "path": "v70_results.py",
+   "bytes": 18846,
+   "sha256": "7959be57236ca72cf7d4a9b5ee854050ae5e169f1fc15556950ce1bb2418c873"
+  },
+  {
+   "path": "v70_site.py",
+   "bytes": 18689,
+   "sha256": "8d21d07f7406cf7ba2edeb33a8241a6f1761e2bcbe7c64bb1c5751748d78e135"
+  },
+  {
+   "path": "v70_worker.py",
+   "bytes": 42487,
+   "sha256": "a492582f1b64ac02f7a0e831c8c2eb2f1b5af599267a9a751a797ab237a6fe6f"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V70_TESTING.md",
+   "bytes": 8101,
+   "sha256": "58b27afc04641dac2d01744c20b728a33ca416d30462529482458ad6d5d361a5"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v70_data.py",
+   "bytes": 6609,
+   "sha256": "a02bb35ab4c8d267b42b5f31bfec5118c1ea88e563810243ff565defb64cd867"
+  },
+  {
+   "path": "tests/test_v70_model.py",
+   "bytes": 8081,
+   "sha256": "7689cef0cc1cfda7c041e8a647b80715e27bbf059f9e3b0c28b2797bb86b48b1"
+  },
+  {
+   "path": "tests/test_v70_results.py",
+   "bytes": 16451,
+   "sha256": "6587456a0966d06b63f00412429fe72b5b6b7c8e45c215fb1a7465676065569b"
+  },
+  {
+   "path": "tests/test_v70_site.py",
+   "bytes": 10003,
+   "sha256": "f77b3cc69ade291ca8053706fa884f8fa8e2d4abac77821c90f51777d1391484"
+  },
+  {
+   "path": "tests/test_v70_worker.py",
+   "bytes": 54023,
+   "sha256": "a1ec0279edc5f27ec4a240a366934de869fe346d656f6a01bee0358190eef104"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v70-testing.yml",
+   "bytes": 4532,
+   "sha256": "8c71cd4719379e85257ea675522f16a6c8855f1f5138ecee3d2fba112f776bce"
+  }
+ ],
+ "other_own_files": [
+  {
+   "path": "v70_shape.json",
+   "bytes": 5571,
+   "sha256": "ad44ec8f6e4a20b20ca52f3ea2021f172e432be63468f73bb269cfc5f034d6db"
+  }
+ ],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2",
+   "scipy>=1.11,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/ball.js",
+  "matchday_web/chatbot.js",
+  "matchday_web/index.html",
+  "matchday_web/motion.js",
+  "matchday_web/stadium.js",
+  "matchday_web/teams.js",
+  "matchday_web/version.txt"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/claude-answer-check.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/history-archive.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/rapidapi-check.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-3-research.yml",
+  ".github/workflows/v52-4-research.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v59-research.yml",
+  ".github/workflows/v64-unofficial.yml",
+  ".github/workflows/v65-1-shadow.yml",
+  ".github/workflows/v65-research.yml",
+  ".github/workflows/v67-adaptive.yml",
+  ".github/workflows/v67-testing.yml",
+  ".github/workflows/v68-testing.yml",
+  ".github/workflows/v69-testing.yml",
+  ".github/workflows/v70-testing.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/windows-backup-test.yml",
+  ".github/workflows/ziczac-unified-audit.yml",
+  ".github/workflows/zz-agents.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V69",
+  "added": [
+   ".github/workflows/rapidapi-check.yml",
+   ".github/workflows/v70-testing.yml",
+   "V70_TESTING.md",
+   "archive/versions/V69/manifest.json",
+   "rapidapi_client.py",
+   "rapidapi_probe.py",
+   "research/auto/2027-01-01.md",
+   "research/auto/v51_bench_2027-01-01.json",
+   "research/auto/v51_bench_v69.py",
+   "research/v69/leagues.py",
+   "research/v70/study.py",
+   "tests/test_rapidapi_client.py",
+   "tests/test_v65_1_midnight.py",
+   "tests/test_v68_last.py",
+   "tests/test_v70_data.py",
+   "tests/test_v70_model.py",
+   "tests/test_v70_results.py",
+   "tests/test_v70_site.py",
+   "tests/test_v70_worker.py",
+   "tests/v70_world.py",
+   "v65_1_midnight.py",
+   "v68_last.py",
+   "v70_config.py",
+   "v70_data.py",
+   "v70_model.py",
+   "v70_results.py",
+   "v70_shape.json",
+   "v70_site.py",
+   "v70_worker.py"
+  ],
+  "changed": [
+   ".github/workflows/v68-testing.yml",
+   ".github/workflows/website-check.yml",
+   "README.md",
+   "V65_1_SHADOW.md",
+   "V68_TESTING.md",
+   "V69_TESTING.md",
+   "archive/versions/README.md",
+   "archive/versions/registry.json",
+   "archive/versions/revisions.jsonl",
+   "archive_tools/history.py",
+   "archive_tools/integrity.py",
+   "matchday_site.py",
+   "matchday_web/app.js",
+   "matchday_web/index.html",
+   "matchday_web/version.txt",
+   "research/auto/ideas.json",
+   "research/v52/DASHBOARD.md",
+   "research/v52/SETTLEMENT.md",
+   "research/v52/bug_registry.json",
+   "research/v52/failure_analysis.json",
+   "research/v52/historical_audit.json",
+   "research/v52/historical_audit.md",
+   "research/v52/registry_validation.json",
+   "research/v52/regressions_2026_12_12_13.json",
+   "research/v52/version_registry.json",
+   "scripts/check_website.py",
+   "tests/test_v64_isolation.py",
+   "tests/test_v65_1_isolation.py",
+   "tests/test_v65_1_worker.py",
+   "tests/test_v67_isolation.py",
+   "tests/test_v68_select.py",
+   "tests/test_v69_results.py",
+   "tests/test_v69_site.py",
+   "tests/test_v69_worker.py",
+   "tests/v69_world.py",
+   "v59_owner_pair.py",
+   "v65_1_config.py",
+   "v65_1_record.py",
+   "v65_1_report.py",
+   "v65_1_worker.py",
+   "v68_agents.py",
+   "v68_check.py",
+   "v68_config.py",
+   "v68_unofficial.py",
+   "v68_worker.py",
+   "v69_config.py",
+   "v69_results.py",
+   "v69_site.py",
+   "v69_worker.py"
+  ],
+  "removed": [],
+  "commits": [
+   "fb2c63c67f V70: main-markets testing engine in shadow mode",
+   "17b5ae97de V69: a closed day keeps midnight's best pair and the time of each reason; the check knows the sealed limit",
+   "3516f12801 V69: no card when the five lines have less than 10% together (owner, 2 January 2027)",
+   "da19e3e645 V69: Algeria, Egypt, Morocco, South Africa and Tunisia join the owner's leagues",
+   "fd28346b78 Allow the midnight test the V64 record helpers, as its V65.1 sisters",
+   "4d192b5303 V69: a match called off in the shared archive makes the card void; V65.1: private test of V65's pair chosen at midnight",
+   "8daf3e689a data: V52 research refit and audit [skip ci]",
+   "74e10da8eb Unofficial pick for 2 January: Birmingham v Portsmouth, Leeds v Everton (#542)",
+   "cbca184808 data: V52 research refit and audit [skip ci]",
+   "3ded12af12 Auto research 1 Jan 2027: V69 pool and rating uncertainty vs V51, scoreboard, V65 status (#541)",
+   "b170f751dd RapidAPI: no request for a match of a pair that was dropped (#540)",
+   "76951868ad RapidAPI as the last option of the data check (#539)",
+   "8f0bd0881c V69: say that cards from the chosen leagues win less often",
+   "97af781b4c V69: only matches of leagues that an Australian account should show (owner, 1 January 2027)"
+  ],
+  "commits_total": 14,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/ca79b96f4482...8c8a4e2db560"
+ },
+ "checks_on_commit": [
+  {
+   "name": "archive",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "bookmakers",
+   "conclusion": "skipped",
+   "finished_at": "2027-01-02T06:07:35Z"
+  },
+  {
+   "name": "collect",
+   "conclusion": "success",
+   "finished_at": "2027-01-02T06:09:17Z"
+  },
+  {
+   "name": "diagnose",
+   "conclusion": "success",
+   "finished_at": "2027-01-02T06:09:08Z"
+  },
+  {
+   "name": "follow",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "regression",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "stop",
+   "conclusion": "skipped",
+   "finished_at": "2027-01-02T06:07:34Z"
+  },
+  {
+   "name": "website",
+   "conclusion": null,
+   "finished_at": null
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2027-01-02T06:07:30+00:00"
+ },
+ "recorded_at_utc": "2027-01-02T06:09:49+00:00"
+}
