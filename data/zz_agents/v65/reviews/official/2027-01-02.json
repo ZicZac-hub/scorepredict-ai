@@ -1,0 +1,121 @@
+{
+ "chance_of_real_pair": 0.010658,
+ "changed_afterwards": [
+  null,
+  {
+   "away": 0.3336,
+   "draw": 0.3105,
+   "home": 0.3558,
+   "newest_receipt": "2027-01-02T11:05:41.185110+00:00"
+  }
+ ],
+ "day": "2027-01-02",
+ "decision_sha256": "ba790a06620b620e1c82da1208723d2b0dd2b6c6d88d41aba3312aba2a666835",
+ "earlier": [],
+ "engine": "V65",
+ "explanations": [
+  {
+   "kind": "normal uncertainty",
+   "status": "finding",
+   "text": "The five lines had 8.6% together, so a miss was the normal outcome (91%)."
+  },
+  {
+   "kind": "fixture or score",
+   "status": "finding",
+   "text": "The real pair of scores was ranked 19 of 10,000 with a chance of 1.07%."
+  },
+  {
+   "kind": "shared dependence",
+   "status": "finding",
+   "text": "One event would have ended every line: 3 or more goals (41%)."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Wigan v Bradford: no match statistics and no goal and card minutes from the provider."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Cagliari v Genoa: no match statistics and no goal and card minutes from the provider."
+  }
+ ],
+ "facts": [
+  {
+   "missing": [
+    "match statistics",
+    "goal and card minutes"
+   ]
+  },
+  {
+   "missing": [
+    "match statistics",
+    "goal and card minutes"
+   ]
+  }
+ ],
+ "known_before_kickoff": {
+  "any_line": 0.0864599381078135,
+  "lines": [
+   [
+    "1-1",
+    "1-1"
+   ],
+   [
+    "0-1",
+    "1-1"
+   ],
+   [
+    "1-1",
+    "1-0"
+   ],
+   [
+    "1-1",
+    "0-1"
+   ],
+   [
+    "1-1",
+    "0-0"
+   ]
+  ],
+  "locked_at": "2027-01-01T13:00:12.094279+00:00",
+  "matches": [
+   {
+    "bookmakers": 8,
+    "expected_goals": [
+     1.07,
+     1.26
+    ],
+    "kickoff": "2027-01-01T15:00:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Wigan v Bradford"
+   },
+   {
+    "bookmakers": 9,
+    "expected_goals": [
+     1.12,
+     1.07
+    ],
+    "kickoff": "2027-01-02T11:30:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Cagliari v Genoa"
+   }
+  ],
+  "needs": [
+   "All 5 lines miss if this happens in Wigan v Bradford — 3 or more goals (41%).",
+   "Assuming independent matches, the chance of at least one of these events (3 or more goals or 3 or more goals) is 63%.",
+   "The highest estimate for 3 or more goals in Wigan v Bradford is 42%, from the exact-score prices."
+  ]
+ },
+ "next_test": "Would 1-2 & 1-1 (with 3 or more goals in Wigan v Bradford) in place of 1-1 & 0-0 hit more often? Counted on matched pairs.",
+ "official": true,
+ "rank_of_real_pair": 19,
+ "result": "miss",
+ "scores": [
+  "1-1",
+  "2-1"
+ ],
+ "track": "official",
+ "winning_line": null,
+ "written_at": "2027-01-02T13:40:16.761819+00:00"
+}
