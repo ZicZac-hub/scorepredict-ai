@@ -1,6 +1,6 @@
 # V65.1 shadow record
 
-Updated Sun 03 Jan 2027, 01:35 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Sun 03 Jan 2027, 01:39 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
@@ -172,7 +172,7 @@ Not proven. The shadow run goes on. 4 of 60 days, 2 of 60 finished doubles, 102 
 
 | Day | Track | Matches | Stages | Scores | Main arm |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-03 | own | Sunderland v Hull City and Gimnastic v Rayo Majadahonda | 1, 2 | ? and ? | pending |
+| 2027-01-03 | own | Sunderland v Hull City and Gimnastic v Rayo Majadahonda | 1, 2, 3 | ? and ? | pending |
 | 2027-01-03 | official | Olympique Béja v Club Africain and US Biskra v Olympique Akbou | 2, 3 | ? and ? | pending |
 | 2027-01-02 | unofficial | Birmingham v Portsmouth and Leeds v Everton | 1, 2, 3 | 2-1 and 3-1 | miss |
 | 2027-01-02 | own | Wigan v Bradford and Cagliari v Genoa | 1, 2 | 1-1 and 2-1 | miss |
