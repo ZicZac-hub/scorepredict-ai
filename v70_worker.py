@@ -24,6 +24,7 @@ import time
 import numpy as np
 
 import v69_model as N
+import v70_compare as Q
 import v70_config as C
 import v70_data as D
 import v70_model as M
@@ -128,6 +129,10 @@ def look(root, day, at, s):
     found, passed = M.pairs(q, [x["h"] for x in f], [x["a"] for x in f], [x["ko"] for x in f], lists, books, at.timestamp(), 1 + C.NEXT_PAIRS)
     card = found[0] if found and sum(pair_chances(found[0])) >= C.LEAST_CHANCE else None       # it is the likeliest pair that can be bet on, so no other one reaches the limit either
     out = {"day": str(day), "cutoff": at.isoformat(), "bookmakers": books, "counts": counts, "refused": got["refused"], "history": V.received_late(root, at), "card": None, "forecasts": None if why or old else [logged(m) for m in got["matches"] if m["main"]]}
+    try:                                         # other ways to choose, from the very same inputs. They are logged and change nothing here
+        out["compare"], out["compare_pool"] = Q.cards(use, q, lists, books, at, fixture, text), [{"fixture_id": str(m["f"]["id"]), "league_id": m["f"]["l"], "source": m["source"], "main": m["main"], "x": None if m["main"] else m["x"]} for m in use]
+    except Exception as exc:  # noqa: BLE001  a fault in a comparison must never cost the card
+        out["compare_stopped"] = f"{type(exc).__name__}: {str(exc)[:200]}"
     if card:
         more = [{"matches": [f"{f[k]['home']} v {f[k]['away']}" for k in p["matches"]], "fixture_ids": [str(f[k]["id"]) for k in p["matches"]], "coverage": p["chance"], "bookmaker": p["offer"]["bookmaker"],
                  "lines": plain(p, f)["lines"], "similar": [(K.similar(use[k]["rates"], f[k]["l"]) or {}).get("all") for k in p["matches"]]} for p in found[1:]]
@@ -388,11 +393,15 @@ def work(root, day, s, clock):
             if not sealed and not closed(root, day):
                 found = {**found, "state": "failed", "why": [why], **({"card": None, "dropped": {k: v for k, v in found["card"].items() if k not in ("grids", "sources")}} if found.get("moved") else {})}
         listed = list_open and seal_forecasts(root, day, found, s, clock)
+        if card_open and found.get("compare") and (sealed or what == "night"):        # once: with the card, or with the first look of a night that has none yet
+            kept = Q.record(day, {**found, "card": found["card"] or found.get("dropped")}, C.utc(clock()), CODE, os.environ.get("GITHUB_SHA"))
+            if kept and not Q.faults(kept, day):
+                C.write(root, C.path_of(root, "comparisons", day), kept, once=True)
     except Exception as exc:  # noqa: BLE001  whatever went wrong: it is written down, and tried again in ten minutes
         found = {**found, "state": "failed", "why": [f"the look stopped with an error: {type(exc).__name__}: {str(exc)[:200]}"]}
     row = {"at": now.isoformat(), "cutoff": at.isoformat(), "phase": what, "state": found["state"], "why": found["why"], "settings": s["sha256"], "code": CODE, "validation": V.VERSION,
            **({"pair": [x["fixture_id"] for x in (found["card"] or found.get("dropped"))["fixtures"]], "coverage": (found["card"] or found.get("dropped"))["coverage"]} if found["card"] or found.get("dropped") else {}), **({"moved": found["moved"]} if found.get("moved") else {}), **({} if card_open else {"only": "match forecasts"})}
-    shown = {k: v for k, v in found.items() if k != "forecasts"} if card_open else {k: v for k, v in rec.items() if k not in ("looks", "sha256")}          # a locked card's preview stays as it was
+    shown = {k: v for k, v in found.items() if k not in ("forecasts", "compare", "compare_pool")} if card_open else {k: v for k, v in rec.items() if k not in ("looks", "sha256")}          # a locked card's preview stays as it was
     C.write(root, C.path_of(root, "previews", day), C.seal({**shown, "locked": False, "label": "not locked, can change", "made": C.utc(clock()).isoformat(), "code": CODE, "sealed": sealed or not card_open, "looks": [*rec["looks"], row]}))
     did = "card sealed" if sealed else found["state"] + (" (" + "; ".join(found["why"]) + ")" if found["why"] else "") if card_open else "the card was sealed before"
     return f"{day}: {did}" + (", match forecasts sealed" if listed else "")
@@ -489,7 +498,7 @@ def theirs(path):
     """Does main's version of this record win? ``path`` is the working tree's, which holds main's files here. A day that main has
     sealed stays as it is, whether with a card or without one, and so does a night's list of forecasts."""
     parts = Path(path).parts
-    if len(parts) > 3 and parts[2] == "forecasts":
+    if len(parts) > 3 and parts[2] in ("forecasts", "comparisons"):
         return Path(path).exists()
     return len(parts) > 3 and parts[2] in ONCE and any(Path(PLACE, kind, parts[3]).exists() for kind in ONCE)
 
@@ -664,6 +673,8 @@ def check(root=ROOT, now=None):
             out.append(f"forecasts/{path.stem} does not say that it was checked with {V.VERSION}")
         if not wrong and (rec["day"] != path.stem or C.utc(rec["issued"]) > now):
             out.append(f"forecasts/{path.stem} belongs to another day or comes from the future")
+    for path in sorted((C.folder(root)/"comparisons").glob("*.json")):
+        out += [f"comparisons/{path.stem}: {x}" for x in Q.faults(C.read(path), path.stem)]
     out += R.faults(root)
     if not out:
         s, day = C.settings(root), C.settings(root)["first_day"]

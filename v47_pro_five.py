@@ -768,20 +768,54 @@ def _older_than_stored(out, forecast, quotes, observed):
     return False
 
 
+def _identity(forecast, item):
+    """Which match an answer is about: what the collector asked for and what the provider says. Read by V70's evidence check."""
+    fixture, league = (x if isinstance(x, dict) else {} for x in (item.get("fixture"), item.get("league")))
+    try:
+        kickoff = utc(fixture["date"]).isoformat()
+    except (KeyError, *BAD):
+        kickoff = None
+    return {"kickoff_utc": utc(forecast["kickoff_utc"]).isoformat(), "home_team_id": str(forecast["home_team_id"]),
+            "away_team_id": str(forecast["away_team_id"]), "provider_kickoff_utc": kickoff,
+            "provider_league_id": league.get("id"), "provider_season": league.get("season")}
+
+
+def _note_withdrawn(out, forecast, raw, observed, phase, query):
+    """An answer about this match without any exact-score price, when earlier ones had some. Once per withdrawal, in a folder of
+    its own: no reader of prices sees it, and V70 learns from it that the older list does not stand any more."""
+    fid = str(forecast["fixture_id"])
+    item = next((x for x in raw if isinstance(x, dict) and str((x.get("fixture") or {}).get("id")) == fid), None) if isinstance(raw, list) else None
+    prices = max((p.name[:16] for p in (out / "odds" / fid).glob("2*.json")), default=None)
+    if item is None or not prices:
+        return
+    stamp = utc(observed).strftime("%Y%m%dT%H%M%SZ")
+    if stamp <= prices or max((p.name[:16] for p in (out / "odds_gaps" / fid).glob("2*.json")), default="") > prices:
+        return
+    from v47_archive import compact_markets, market_status
+    record = {"version": VERSION, "phase": phase, "query": query, "fixture_id": fid, "observed_at_utc": utc(observed).isoformat(),
+              "correct_score_market_quotes": [], "other_markets": compact_markets(item), "market_status": market_status(item),
+              "match_identity": _identity(forecast, item), "why": "no exact-score price in this answer"}
+    record["record_sha256"] = digest(record)
+    _once(out / "odds_gaps" / fid / f"{stamp}_{phase}.json", record)
+
+
 def _save_quotes(out, forecast, raw, observed, fetched_at, phase, query):
     from correct_score_market import parse_correct_score_quotes
     if fetched_at:                   # an answer read from the cache keeps the time it was downloaded
         observed = min(utc(observed), utc(fetched_at))
     parsed = parse_correct_score_quotes(raw, _fixture_identity(forecast), observed_at=observed,
                                         verified_provider_fetched_at=fetched_at, max_age_hours=48)
-    if not parsed.get("ready") or _older_than_stored(out, forecast, parsed["quotes"], observed):
+    if not parsed.get("ready"):
+        _note_withdrawn(out, forecast, raw, observed, phase, query)
+        return 0
+    if _older_than_stored(out, forecast, parsed["quotes"], observed):
         return 0
     record = {"version": VERSION, "phase": phase, "query": query,
               "fixture_id": str(forecast["fixture_id"]), "observed_at_utc": utc(observed).isoformat(),
               "correct_score_market_quotes": parsed["quotes"]}
     # Match-winner, over/under and both-teams-to-score prices from the same answer
     # (no extra request), kept for research on combining markets.
-    from v47_archive import compact_handicaps, compact_markets
+    from v47_archive import compact_handicaps, compact_markets, market_status
     for item in raw if isinstance(raw, list) else []:
         if isinstance(item, dict) and str((item.get("fixture") or {}).get("id")) == str(forecast["fixture_id"]):
             markets = compact_markets(item)
@@ -790,6 +824,10 @@ def _save_quotes(out, forecast, raw, observed, fetched_at, phase, query):
             handicaps = compact_handicaps(item)
             if handicaps:                      # its own field: nothing that reads ``other_markets`` sees it
                 record["handicap_markets"] = handicaps
+            record["match_identity"] = _identity(forecast, item)
+            status = market_status(item)
+            if status:                         # only when a market is not open. Its own field too
+                record["market_status"] = status
             break
     record["record_sha256"] = digest(record)
     stamp = utc(observed).strftime("%Y%m%dT%H%M%SZ")

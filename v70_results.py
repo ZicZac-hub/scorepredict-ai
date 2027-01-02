@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 import v69_model as N
+import v70_compare as Q
 import v70_config as C
 import v70_model as M
 import v70_worker as W
@@ -325,7 +326,7 @@ def board(root, now, found, s):
             continue
         card = g.get("card") or {}
         state = "no card" if kind == "no card" else card.get("state") or "pending"
-        rows.append({"day": day, "state": state, "disputed": state == "pending" and any(m["state"] == "disputed" for m in card.get("matches", ())), "matches": [f"{f['home_team']} v {f['away_team']}" for f in rec["fixtures"]] if kind == "card" else [], "stated": rec["coverage"] if kind == "card" else None, "bookmaker": rec.get("bookmaker"),
+        rows.append({"day": day, "state": state, "cutoff": rec.get("cutoff"), "disputed": state == "pending" and any(m["state"] == "disputed" for m in card.get("matches", ())), "matches": [f"{f['home_team']} v {f['away_team']}" for f in rec["fixtures"]] if kind == "card" else [], "stated": rec["coverage"] if kind == "card" else None, "bookmaker": rec.get("bookmaker"),
                      "scores": card.get("scores") if state in DONE else None, "line": card.get("line"), "returned": (card.get("paper") or {}).get("returned"), "missed": (card.get("missed") or {}).get("kind"),
                      "why": rec["why"] if kind == "no card" else [card["why"]] if card.get("why") else []})
     count = {k: sum(r["state"] == k for r in rows) for k in (*STATES, "no card")}
@@ -337,7 +338,7 @@ def board(root, now, found, s):
             "calibration": calibration(rows), "scheduled_days": over, "won_per_100_scheduled_days": 100*count["won"]/over if over else None,
             "missed": {k: sum(r["missed"] == k for r in rows) for k in ("one score", "both scores", "not together")},
             "paper": {"staked": 100*n, "returned": back, "return_per_100": back/n if n else None, "longest_losing_run": longest_loss(done.values())},
-            "against": compared(root, done, found), "forecasts": review(root, now, s), "history": rows[::-1]}
+            "against": compared(root, done, found), "comparisons": Q.tally(root, rows, lambda f, lines, issued: grade(f, lines, issued, found)["state"]), "forecasts": review(root, now, s), "history": rows[::-1]}
 
 
 def update(root, now, s):

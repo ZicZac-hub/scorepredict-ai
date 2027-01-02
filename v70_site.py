@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 
+import v70_compare as Q
 import v70_config as C
 import v70_results as R
 import v70_risk as K
@@ -273,6 +274,16 @@ def comparison(st, board):
          + "<p><small>Only days on which both cards are settled. V65 stays official until the owner decides otherwise.</small></p>")
 
 
+def tried(st, board):
+    """The logged experiments. Their cards are never shown as picks."""
+    st.subheader("Other ways to choose, logged only")
+    some = (board or {}).get("comparisons") or {}
+    zero = {"days": 0, "cards": 0, "settled": 0, "won": 0, "both_settled": 0, "only_V70_won": 0, "only_it_won": 0}
+    rows = [(n[:1].upper() + n[1:], *((some.get(n) or zero)[k] for k in ("days", "cards", "settled", "won", "both_settled", "only_V70_won", "only_it_won"))) for n in Q.METHODS]
+    html(st, table(("Method", "Nights", "Cards", "Settled", "Won", "Both settled", "Only V70 won", "Only it won"), rows, range(1, 8))
+         + "<p><small>Each one chooses from the same matches and prices at the same moment as V70, and is written down before the kickoffs. They are experiments, not picks. No method replaces V70 by itself, and a few days prove nothing.</small></p>")
+
+
 def empty_days(st, board):
     some = [r for r in (board or {}).get("history") or () if r["state"] == "no card"]
     st.subheader("Days without a card")
@@ -311,6 +322,7 @@ def render(st, root):
     forecasts(st, board)
     record(st, board)
     comparison(st, board)
+    tried(st, board)
     empty_days(st, board)
     replays(st)
     books = " or ".join(settings["bookmakers"]) if settings else "the owner's bookmaker"

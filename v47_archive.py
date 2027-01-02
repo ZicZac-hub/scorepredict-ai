@@ -25,6 +25,8 @@ from pathlib import Path
 import random
 import statistics
 
+from correct_score_market import _FULL_TIME_NAMES
+
 ARCHIVE_NAME = "archive"
 DAYS_BACK = 6                    # odds history is kept for ~7 days; stay inside it
 DAILY_MAX = 250                  # archive requests per UTC day
@@ -191,6 +193,28 @@ def compact_markets(item):
                     prices[label] = price
             if prices:
                 out.setdefault(name, {})[kind] = {"update_utc": update, "prices": prices}
+    return out
+
+
+def market_status(item):
+    """{bookmaker: {market: {"suspended": True, "values": [labels]}}} for the markets that are not open. Empty when all are.
+
+    ``compact_markets`` keeps prices alone. This says which of them the provider marked as suspended."""
+    out = {}
+    for book in (item.get("bookmakers") if isinstance(item, dict) else None) or []:
+        if not isinstance(book, dict) or not str(book.get("name") or "").strip():
+            continue
+        for bet in book.get("bets") or []:
+            if not isinstance(bet, dict):
+                continue
+            name = " ".join(str(bet.get("name") or "").casefold().split())
+            kind = OTHER_MARKETS.get(name) or ("correct_score" if name in _FULL_TIME_NAMES else None)
+            whole = bet.get("suspended") is True or book.get("suspended") is True
+            shut = [" ".join(str(v.get("value") or "").split())[:20] for v in bet.get("values") or [] if isinstance(v, dict) and v.get("suspended") is True]
+            if kind and whole:
+                out.setdefault(str(book["name"]).strip()[:90], {})[kind] = {"suspended": True, "values": shut}
+            elif kind and kind != "correct_score" and shut:          # a single exact score carries its own flag already
+                out.setdefault(str(book["name"]).strip()[:90], {})[kind] = {"suspended": False, "values": shut}
     return out
 
 

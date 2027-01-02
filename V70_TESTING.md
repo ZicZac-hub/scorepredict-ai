@@ -32,11 +32,21 @@ An audit on 2 January 2027 found that the first version could lock a card on pri
 - **The same match.** Number, kickoff to the second, bookmaker, 90-minute market, exact score. Teams, league and season where the answer names them.
 - **The same prices at the seal.** The workflow fetches main once more, and the newest prices are compared with the ones behind the card. When one moved, the card is dropped, and the whole day is ranked again at the next permitted look. At 11 pm and at midnight the moment of the look is fixed for ten minutes, so that is ten minutes later. A match at midnight can only be locked with the 11 pm look. The preview file keeps both sets of prices, their times and their answers.
 - **The proof.** Each card keeps which answers it used, both times of each price, and a checksum of the code that made it (`python v70_validation.py` prints it). `--check` reads all of it again.
+- **From the collector on.** The shared collector keeps what the provider says about a match (kickoff, league, season), which of its markets are suspended (`match_identity`, `market_status`), and once per withdrawal that an answer had no exact scores any more (`odds_gaps/`). Those are fields and folders of their own. No other engine reads them, and a test checks that the official engine's readers see the same prices with and without them. It costs no extra request.
 - **Since when.** `data/v70/validation.json` is written once, by the first pass. Records from before it keep their own rules. A later record without its evidence counts as damaged.
 
 ## What could break a card
 
 The page and the record name it, and it changes no pick: what all five lines need at once, which results end every line, how many of 156,498 past matches looked the same to the prices (both teams' expected goals within 0.10, `v70_similar.npz`, without scores), the draw as the prices and as V70 see it, the sixth line, the second pair, and what is known about line-ups and absences. Those are not in V70's scores.
+
+## Other ways to choose, logged only (`v70-compare-1`)
+
+Four experiments choose from the same matches, prices, moment, leagues, bookmaker and 10% limit as V70. Their cards are written once, together with V70's card or with the first look of a night without one (`data/v70/comparisons/`), graded with the same scores, and counted on the same days. They never change a card, and no program promotes one.
+
+- **Prices alone:** no correction of the score shape.
+- **Smaller correction:** the correction counts less when fewer than 100 past matches looked the same to the prices.
+- **League draws:** each draw is multiplied by how often the league drew more or less than V70 said, 22 leagues, September 2023 to September 2026, pulled towards 1 (`v70_leagues.json`). The five African leagues are not in that data, so nothing changes there.
+- **No draw-only match:** V70's own chances, the likeliest pair in which no match needs a draw in all five lines.
 
 ## The forecasts of single matches
 
@@ -102,11 +112,13 @@ Do not edit `data/v70/settings.json` by hand. It is sealed, and V70 stops when t
 | `v70_results.py` | Grades, match scores, record, comparison |
 | `v70_site.py` | The page |
 | `research/v70/study.py` | The replay, the stored-match check and the fit |
+| `v70_compare.py`, `v70_leagues.json` | The four logged experiments |
+| `research/v70/league_draws.py` | Builds `v70_leagues.json` from the public data set |
 | `research/v70/similar.py` | Builds `v70_similar.npz` from the public data set |
 
 `v69_model.py`, `v69_atlas.json` and `v69_data.py` are part of V70's sealed kit. They are frozen for V69 as well.
 
-Saved below `data/v70`: `settings.json`, `protocol.json`, `validation.json`, `switch.json`, `decisions/`, `skips/` and `forecasts/` (written once), `previews/`, `results/`, `scores/`, `scoreboard.json`.
+Saved below `data/v70`: `settings.json`, `protocol.json`, `validation.json`, `switch.json`, `decisions/`, `skips/`, `forecasts/` and `comparisons/` (written once), `previews/`, `results/`, `scores/`, `scoreboard.json`.
 
 ```
 python v70_worker.py --check
