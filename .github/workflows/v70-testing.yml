@@ -1,0 +1,104 @@
+name: V70 testing engine
+
+# V70 makes one test card a day beside the official engine, from prices and results that are stored already. It gets no key of a provider,
+# an AI service or Telegram, so it cannot spend anything. It writes only data/v70. Stop it: repository variable V70_ENGINE=off.
+# Change the bookmakers: "Run workflow" with the names in the field. See V70_TESTING.md.
+on:
+  schedule:
+    - cron: '3,18,33,48 * * * *'
+  workflow_dispatch:
+    inputs:
+      bookmakers:
+        description: 'Only to change the list: your bookmakers, separated by commas (for example: Bet365, Unibet)'
+        required: false
+        default: ''
+  push:
+    branches: [main]
+    paths: ['v70_*.py', 'v70_shape.json', 'data/v70/settings.json', 'data/v70/switch.json', 'data/v70/protocol.json', 'tests/test_v70_*.py', '.github/workflows/v70-testing.yml']
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  # A pass in progress is never cut off by the next run. Switching off and a new list of bookmakers do not wait for it.
+  group: ${{ vars.V70_ENGINE == 'off' && 'v70-stop' || inputs.bookmakers && 'v70-bookmakers' || 'v70-testing' }}
+  cancel-in-progress: false
+
+jobs:
+  follow:
+    if: github.ref == 'refs/heads/main' && vars.V70_ENGINE != 'off' && !inputs.bookmakers
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
+      - name: Test V70 before a new version starts
+        if: github.event_name == 'push'
+        run: python -m pytest -q tests/test_v70_*.py
+      - name: Look, seal, check and grade
+        id: follow
+        env:
+          V70_ENGINE: ${{ vars.V70_ENGINE }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python v70_worker.py --watch 290
+      # Only after a good run: after a failing one the timer starts the next, never a tight circle. Before the check, so that one damaged
+      # old record does not end the chain: GitHub's timer can be hours late.
+      - name: Go on with the next run
+        if: ${{ !cancelled() && steps.follow.outcome == 'success' && steps.follow.outputs.again == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          waiting=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/v70-testing.yml/runs?per_page=20" \
+            --jq '[.workflow_runs[] | select(.status == "pending" or .status == "queued" or .status == "waiting")] | length' || echo 0)
+          if [ "$waiting" = "0" ]; then
+            gh workflow run v70-testing.yml --ref main || echo '::warning::The next scheduled run will go on'
+          fi
+      - name: Check every saved record
+        if: ${{ !cancelled() }}
+        run: python v70_worker.py --check
+
+  # The running job read the variable when it started. So the first run after the change stops it: "Run workflow", or the timer.
+  stop:
+    if: vars.V70_ENGINE == 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Stop the V70 job that is still running
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for status in in_progress queued pending waiting; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/v70-testing.yml/runs?status=$status&per_page=50" --jq '.workflow_runs[].id'
+          done | sort -u | { grep -vx "$GITHUB_RUN_ID" || true; } | while read -r id; do
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel" > /dev/null && echo "stopped $id" || echo "::warning::$id could not be stopped"
+          done
+
+  bookmakers:
+    if: github.ref == 'refs/heads/main' && vars.V70_ENGINE != 'off' && inputs.bookmakers != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Seal the new list
+        env:
+          BOOKMAKERS: ${{ inputs.bookmakers }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python v70_worker.py --bookmakers "$BOOKMAKERS" --publish

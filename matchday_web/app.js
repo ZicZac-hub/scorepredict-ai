@@ -519,6 +519,7 @@
               ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), liveText(next.live))
               : el('small', {}, `1 game pick · ${onDay(next.day, { weekday: 'short' })}`)), num(time(next.ko), 'time')))),
         el('div', { cls: 'links' },
+        link('V70 Testing Engine', 'Scores from Bet365 prices, one test card a day', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v70', '_blank', 'noopener')),
         link('V69 Testing Engine', 'Football results only, one test card a day', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v69', '_blank', 'noopener')),
         link('V68 Testing Engine', 'V65, V66 and V67 compared and combined, one test pick a day', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v68', '_blank', 'noopener')),
         link('V67 Testing Engine', 'Football and bookmakers, one test pick a day', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v67', '_blank', 'noopener')),
