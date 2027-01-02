@@ -303,6 +303,17 @@ def longest_loss(wins):
 
 
 
+def calibration(rows):
+    """Stated chance against real wins, in bands. With few cards the two differ by chance alone."""
+    out = []
+    for low, high in ((0., .12), (.12, .14), (.14, .16), (.16, 1.01)):
+        some = [r for r in rows if r["state"] in DONE and low <= r["stated"] < high]
+        if some:
+            out.append({"from": low, "to": high, "cards": len(some), "won": sum(r["state"] == "won" for r in some), "expected": sum(r["stated"] for r in some)})
+    return out
+
+
+
 def board(root, now, found, s):
     """V70's own sealed days only. No replay is ever added."""
     rows, damaged = [], []
@@ -314,16 +325,16 @@ def board(root, now, found, s):
             continue
         card = g.get("card") or {}
         state = "no card" if kind == "no card" else card.get("state") or "pending"
-        rows.append({"day": day, "state": state, "matches": [f"{f['home_team']} v {f['away_team']}" for f in rec["fixtures"]] if kind == "card" else [], "stated": rec["coverage"] if kind == "card" else None, "bookmaker": rec.get("bookmaker"),
+        rows.append({"day": day, "state": state, "disputed": state == "pending" and any(m["state"] == "disputed" for m in card.get("matches", ())), "matches": [f"{f['home_team']} v {f['away_team']}" for f in rec["fixtures"]] if kind == "card" else [], "stated": rec["coverage"] if kind == "card" else None, "bookmaker": rec.get("bookmaker"),
                      "scores": card.get("scores") if state in DONE else None, "line": card.get("line"), "returned": (card.get("paper") or {}).get("returned"), "missed": (card.get("missed") or {}).get("kind"),
                      "why": rec["why"] if kind == "no card" else [card["why"]] if card.get("why") else []})
     count = {k: sum(r["state"] == k for r in rows) for k in (*STATES, "no card")}
     done = {r["day"]: r["state"] == "won" for r in rows if r["state"] in DONE}
     n, over = len(done), len(done) + count["void"] + count["no card"]
     back = sum(r["returned"] for r in rows if r["state"] in DONE)
-    return {"version": C.VERSION, "kind": "live: every card was sealed before its first kickoff. No replay is counted", "first_day": s["first_day"], "bookmakers": s["bookmakers"], "days": {"sealed": len(rows), **count}, "damaged": damaged,
+    return {"version": C.VERSION, "kind": "live: every card was sealed before its first kickoff. No replay is counted", "first_day": s["first_day"], "bookmakers": s["bookmakers"], "days": {"sealed": len(rows), **count, "disputed": sum(r["disputed"] for r in rows)}, "damaged": damaged,
             "settled": n, "won": count["won"], "won_per_100_cards": 100*count["won"]/n if n else None, "range_per_100_cards": n and [100*x for x in wilson(count["won"], n)] or None, "expected_wins": sum(r["stated"] for r in rows if r["state"] in DONE),
-            "scheduled_days": over, "won_per_100_scheduled_days": 100*count["won"]/over if over else None,
+            "calibration": calibration(rows), "scheduled_days": over, "won_per_100_scheduled_days": 100*count["won"]/over if over else None,
             "missed": {k: sum(r["missed"] == k for r in rows) for k in ("one score", "both scores", "not together")},
             "paper": {"staked": 100*n, "returned": back, "return_per_100": back/n if n else None, "longest_losing_run": longest_loss(done.values())},
             "against": compared(root, done, found), "forecasts": review(root, now, s), "history": rows[::-1]}

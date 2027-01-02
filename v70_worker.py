@@ -10,6 +10,8 @@
 The first pass seals the settings and the comparison rules. It sends no request to a provider, an AI service or Telegram, and needs no key
 for one. It writes only below ``data/v70``, publishes only that folder, and opens no forecast of V65 to V69. ``v70_results`` opens the
 other engines' card of a day after V70's own is sealed and settled.
+
+What counts as evidence is decided by ``v70_validation`` (version 2), for every record from the moment ``data/v70/validation.json`` names.
 """
 import argparse
 from datetime import datetime, timedelta, timezone
@@ -25,6 +27,8 @@ import v69_model as N
 import v70_config as C
 import v70_data as D
 import v70_model as M
+import v70_risk as K
+import v70_validation as V
 
 ROOT = Path(__file__).resolve().parent/"data"
 PLACE = f"data/{C.DIR}"
@@ -33,7 +37,8 @@ PAUSE = 300                                  # seconds between passes. A step th
 TRIES = 5                                    # passes in a row that may fail before the job gives up
 CLOSE, EXTRA = 1200, 1500                    # no hand-over within 20 minutes of a seal, for at most 25 minutes more
 ONCE = ("decisions", "skips")
-SEALED = ("settings", "protocol", "switch")
+SEALED = ("settings", "protocol", "switch", "validation")
+AGAIN = None                                 # in the workflow: fetches main once more right before a seal, so that the check sees the newest prices
 OPEN = ("NS",)                               # the provider's word for "not started". A match without a fixed kickoff time is not enough for a seal
 
 
@@ -114,18 +119,20 @@ def look(root, day, at, s):
     results are older than 24 hours there is no football forecast that day, and the prices go on alone."""
     at, books, mine = C.utc(at), s["bookmakers"], {x["id"] for x in s["leagues"]}
     why, old = stale(root, day, at), stale_results(root, at)
-    got = D.day(root, day, at, football=not old)
+    got = V.day(root, day, at, books, football=not old, mine=mine)
     here = [n for n, m in enumerate(got["matches"]) if m["f"]["l"] in mine]
     use, q = [got["matches"][n] for n in here], got["tables"][here]
     f = [m["f"] for m in use]
-    lists = [N.newest_lists(D.quotes(root, x["id"]), at, C.ODDS_AGE) for x in f]
+    lists = [m["seen"]["lists"] for m in use]
     counts = {**got["counts"], "usable_in_my_leagues": len(use), "with_my_bookmakers": sum(any(b in x for b in books) for x in lists)}
     found, passed = M.pairs(q, [x["h"] for x in f], [x["a"] for x in f], [x["ko"] for x in f], lists, books, at.timestamp(), 1 + C.NEXT_PAIRS)
     card = found[0] if found and sum(pair_chances(found[0])) >= C.LEAST_CHANCE else None       # it is the likeliest pair that can be bet on, so no other one reaches the limit either
-    out = {"day": str(day), "cutoff": at.isoformat(), "bookmakers": books, "counts": counts, "card": None, "forecasts": None if why or old else [logged(m) for m in got["matches"] if m["main"]]}
+    out = {"day": str(day), "cutoff": at.isoformat(), "bookmakers": books, "counts": counts, "refused": got["refused"], "history": V.received_late(root, at), "card": None, "forecasts": None if why or old else [logged(m) for m in got["matches"] if m["main"]]}
     if card:
-        more = [{"matches": [f"{f[k]['home']} v {f[k]['away']}" for k in p["matches"]], "fixture_ids": [str(f[k]["id"]) for k in p["matches"]], "coverage": p["chance"], "bookmaker": p["offer"]["bookmaker"]} for p in found[1:]]
-        out["card"] = {**plain(card, f), **priced(card, lists), **sources(use, q, card), "fixed_goals": M.fixed_goals(plain(card, f)["lines"]), "likelier_pairs_without_my_bookmakers": passed, "next_pairs": more}
+        more = [{"matches": [f"{f[k]['home']} v {f[k]['away']}" for k in p["matches"]], "fixture_ids": [str(f[k]["id"]) for k in p["matches"]], "coverage": p["chance"], "bookmaker": p["offer"]["bookmaker"],
+                 "lines": plain(p, f)["lines"], "similar": [(K.similar(use[k]["rates"], f[k]["l"]) or {}).get("all") for k in p["matches"]]} for p in found[1:]]
+        body = {**plain(card, f), **priced(card, lists), **sources(use, q, card), "fixed_goals": M.fixed_goals(plain(card, f)["lines"]), "likelier_pairs_without_my_bookmakers": passed, "next_pairs": more}
+        out["card"] = {**body, "validation": V.proof([use[i] for i in card["matches"]], body["lines"], body["bookmaker"]), "risk": K.report(body), "team_news": [K.news(root, x, at) for x in body["fixtures"]]}
         return {**out, "state": "failed" if why else "card", "why": why}
     failed = bool(why)
     if found:
@@ -135,6 +142,8 @@ def look(root, day, at, s):
         why.append(f"only {len(use)} usable matches in the chosen leagues, at least {C.LEAST_MATCHES} are needed")
     else:
         why.append("no pair of two matches that start at least an hour later has all five lines at " + " or ".join(books) + " in the chosen leagues")
+    if got["refused"] and len(use) < C.LEAST_MATCHES:
+        why.append(f"{len(got['refused'])} matches in the chosen leagues were left out because their prices failed a check, for example {got['refused'][0]['match']}: {got['refused'][0]['why']}")
     return {**out, "state": "failed" if failed else "no card", "why": [*why, *old]}
 
 
@@ -142,7 +151,7 @@ def look(root, day, at, s):
 
 
 def changed(root, card, at, books):
-    """What no longer holds for this card at ``at``, in words: both matches and the newest list of its bookmaker, read again."""
+    """What no longer holds for both matches of this card at ``at``, in words. Its prices: ``v70_validation.moved``."""
     import v67_select as S
     at, out, found = C.utc(at), [], S.slate(root, at)[0]
     for f in card["fixtures"]:
@@ -155,12 +164,8 @@ def changed(root, card, at, books):
             out.append(f"{name} is no longer marked as not started ({new['status']})")
         elif any(fixture(new)[k] != f[k] for k in ("kickoff_utc", "home_team_id", "away_team_id")):
             out.append(f"{name} has another kickoff or other teams now")
-        elif card["sources"][card["fixtures"].index(f)]["source"] == "prices" and D.main_prices(root, f["fixture_id"], C.utc(f["kickoff_utc"]), at) is None:
-            out.append(f"{D.PRICE_BOOK}'s match-result and over/under prices of {name} do not stand any more, or are older than 12 hours")
-    lines = [(score(a), score(b), c) for (a, b), c in zip(card["lines"], card["chances"])]
-    lists = [N.newest_lists(D.quotes(root, f["fixture_id"]), at, C.ODDS_AGE) for f in card["fixtures"]]
-    if card["bookmaker"] not in books or not N.offer(lines, *lists, [card["bookmaker"]]):
-        out.append(f"{card['bookmaker']}'s newest lists do not have all five lines, or are older than 12 hours")
+    if card["bookmaker"] not in books:
+        out.append(f"{card['bookmaker']} is no longer in the list of bookmakers")
     return out
 
 
@@ -183,7 +188,9 @@ def seal_card(root, day, found, s, clock, route):
     if closed(root, day):
         return False, "this day is sealed already"
     card, at = found["card"], C.utc(clock())
-    why = [*stale(root, day, at), *changed(root, card, at, s["bookmakers"])]
+    moved = V.moved(root, card, at)
+    found["moved"] = moved
+    why = [*stale(root, day, at), *changed(root, card, at, s["bookmakers"]), *(f"{x['match']}: {w}" for x in moved for w in x["why"])]
     first = first_kickoff(card["fixtures"])
     if at > first - C.LAST_SEAL:
         why.append("the first kickoff is too close")
@@ -243,7 +250,7 @@ def faults(rec):
             out.append("the day had too few usable matches")
     except (*C.BAD, StopIteration) as exc:
         out.append(f"it cannot be read ({type(exc).__name__})")
-    return out
+    return out + V.faults(rec)
 
 
 def main_faults(main, cutoff):
@@ -267,7 +274,7 @@ def saved(root, day):
         path = C.path_of(root, kind, day)
         if path.exists():
             rec = C.read(path)
-            return ("damaged", None) if test(rec) or rec["day"] != str(day) else (name, rec)
+            return ("damaged", None) if test(rec) or rec["day"] != str(day) or V.unmarked(root, rec) else (name, rec)
     return None, None
 
 
@@ -285,7 +292,7 @@ def seal_forecasts(root, day, found, s, clock):
     if found["forecasts"] is None or not C.midnight(day) <= C.utc(found["cutoff"]) or at >= C.ends(day):
         return False
     rows = [m for m in found["forecasts"] if C.utc(m["kickoff_utc"]) > at]
-    rec = C.seal({"day": str(day), "engine": "V70", "version": C.VERSION, "testing": True, "official": False, "cutoff": found["cutoff"], "issued": at.isoformat(), "matches": rows, "settings_sha256": s["sha256"], "code": CODE,
+    rec = C.seal({"day": str(day), "engine": "V70", "version": C.VERSION, "testing": True, "official": False, "cutoff": found["cutoff"], "issued": at.isoformat(), "matches": rows, "validation": {"version": V.VERSION, "manifest": V.MARK}, "settings_sha256": s["sha256"], "code": CODE,
                   "revision": os.environ.get("GITHUB_SHA")})
     return not forecast_faults(rec) and C.write(root, C.path_of(root, "forecasts", day), rec, once=True)
 
@@ -306,7 +313,7 @@ def forecast_faults(rec):
         for m in rec["matches"]:
             if C.sydney_day(m["kickoff_utc"]) != day or C.utc(m["kickoff_utc"]) <= issued:
                 out.append(f"match {m['fixture_id']} is not on this day or had started")
-            if main_faults(m["main"], cutoff):
+            if main_faults(m["main"], cutoff) or rec.get("validation") and V.timing(C.utc(m["main"]["updated"]), C.utc(m["main"]["received"]), cutoff):
                 out.append(f"match {m['fixture_id']} has no Bet365 prices from the right time")
             if m["x"] is not None and (len(m["x"]) != 18 or not np.isfinite(m["x"]).all()):
                 out.append(f"match {m['fixture_id']} has V69 numbers that cannot be used")
@@ -318,7 +325,7 @@ def forecast_faults(rec):
 def forecasts(root, day):
     """The genuine list of a night, or None."""
     rec = C.read(C.path_of(root, "forecasts", day))
-    return rec if rec is not None and not forecast_faults(rec) and rec["day"] == str(day) else None
+    return rec if rec is not None and not forecast_faults(rec) and rec["day"] == str(day) and not V.unmarked(root, rec) else None
 
 
 # ------------------------------------------------------------------ the evening and the night
@@ -368,24 +375,39 @@ def work(root, day, s, clock):
     what, at = phase(day, now), cutoff(day, now)
     card_open, list_open = waiting_for(root, day, now)
     changed_rules = what == "preview" and bool(rec["looks"]) and rec["looks"][-1].get("settings") != s["sha256"]         # a preview of the old list would mislead him for up to an hour
-    if not (card_open or list_open) or next_look(day, now, rec["looks"]) > now and not changed_rules:
+    other_code = what == "preview" and bool(rec["looks"]) and rec.get("code") != CODE                                 # a preview of older code is made again once, and the looks say so
+    if not (card_open or list_open) or next_look(day, now, rec["looks"]) > now and not (changed_rules or other_code):
         return None
     found, sealed, listed = {"day": str(day), "cutoff": at.isoformat(), "bookmakers": s["bookmakers"], "counts": {}, "card": None, "forecasts": None}, False, False
     try:
         found = look(root, day, at, s)
         early = what == "early" and found["card"] and first_kickoff(found["card"]["fixtures"]) < C.one_am(day)
         if card_open and found["state"] == "card" and (what == "night" or early):
+            found["card"]["prices_fetched_again"] = fetched_again()
             sealed, why = seal_card(root, day, found, s, clock, "early" if early else "midnight" if at == C.midnight(day) else "retry")
             if not sealed and not closed(root, day):
-                found = {**found, "state": "failed", "why": [why]}
+                found = {**found, "state": "failed", "why": [why], **({"card": None, "dropped": {k: v for k, v in found["card"].items() if k not in ("grids", "sources")}} if found.get("moved") else {})}
         listed = list_open and seal_forecasts(root, day, found, s, clock)
     except Exception as exc:  # noqa: BLE001  whatever went wrong: it is written down, and tried again in ten minutes
         found = {**found, "state": "failed", "why": [f"the look stopped with an error: {type(exc).__name__}: {str(exc)[:200]}"]}
-    row = {"at": now.isoformat(), "cutoff": at.isoformat(), "phase": what, "state": found["state"], "why": found["why"], "settings": s["sha256"], **({} if card_open else {"only": "match forecasts"})}
+    row = {"at": now.isoformat(), "cutoff": at.isoformat(), "phase": what, "state": found["state"], "why": found["why"], "settings": s["sha256"], "code": CODE, "validation": V.VERSION,
+           **({"pair": [x["fixture_id"] for x in (found["card"] or found.get("dropped"))["fixtures"]], "coverage": (found["card"] or found.get("dropped"))["coverage"]} if found["card"] or found.get("dropped") else {}), **({"moved": found["moved"]} if found.get("moved") else {}), **({} if card_open else {"only": "match forecasts"})}
     shown = {k: v for k, v in found.items() if k != "forecasts"} if card_open else {k: v for k, v in rec.items() if k not in ("looks", "sha256")}          # a locked card's preview stays as it was
     C.write(root, C.path_of(root, "previews", day), C.seal({**shown, "locked": False, "label": "not locked, can change", "made": C.utc(clock()).isoformat(), "code": CODE, "sealed": sealed or not card_open, "looks": [*rec["looks"], row]}))
     did = "card sealed" if sealed else found["state"] + (" (" + "; ".join(found["why"]) + ")" if found["why"] else "") if card_open else "the card was sealed before"
     return f"{day}: {did}" + (", match forecasts sealed" if listed else "")
+
+
+def fetched_again():
+    """Were main's newest prices fetched between the look and the seal? When GitHub does not answer, the stored ones are compared and their ages still count."""
+    if AGAIN is None:
+        return None
+    try:
+        AGAIN()
+        return True
+    except RuntimeError as exc:
+        print(f"::warning::right before the seal: {exc}", flush=True)
+        return False
 
 
 def close(root, s, now):
@@ -401,7 +423,7 @@ def close(root, s, now):
                     first.setdefault(w, f"{C.utc(x['cutoff']).astimezone(C.SYDNEY):%H:%M}")
             why = [w if len(first) == 1 else f"at {at}: {w}" for w, at in first.items()]                   # several reasons: each with the first look that gave it
             why = [*why[:1], *why[1:][-3:]] or ["V70 made no look between midnight and 4 am: it was off, or its job did not run"]
-            made = C.write(root, C.path_of(root, "skips", day), C.seal({"day": day, "engine": "V70", "version": C.VERSION, "testing": True, "official": False, "state": "no card", "issued": now.isoformat(), "why": why,
+            made = C.write(root, C.path_of(root, "skips", day), C.seal({"day": day, "engine": "V70", "version": C.VERSION, "testing": True, "official": False, "state": "no card", "issued": now.isoformat(), "why": why, "validation": {"version": V.VERSION, "manifest": V.MARK},
                                                                        "looks": rec["looks"], "counts": rec.get("counts") or {},
                                                                        "my_bookmakers": s["bookmakers"], "settings_sha256": s["sha256"], "code": CODE, "revision": os.environ.get("GITHUB_SHA")}), once=True)
             if made:
@@ -438,6 +460,8 @@ def run(root=ROOT, clock=_now, env=None):
     wrong = C.kit_problems()
     if wrong:
         raise ValueError("; ".join(wrong))
+    if V.since(root) is None and V.begin(root, clock()):
+        out["validation"] = f"{V.VERSION} is in force"
     day = C.open_day(clock())
     if day and day >= s["first_day"]:
         out["look"] = work(root, day, s, clock)
@@ -550,9 +574,12 @@ def may_stop(left, over):
 
 def watch(minutes):
     """``passes``, and whatever ends them: what is sealed is sent before this machine goes."""
+    global AGAIN
+    AGAIN = lambda: refresh(2)               # noqa: E731
     try:
         return passes(minutes)
     finally:
+        AGAIN = None
         publish()
 
 
@@ -607,7 +634,7 @@ def check(root=ROOT, now=None):
     root, now, out = Path(root), C.utc(now or _now()), C.kit_problems()
     if not C.begun(root):
         return out                               # not started yet
-    for name, get in (("settings.json", C.settings), ("protocol.json", C.protocol)):
+    for name, get in (("settings.json", C.settings), ("protocol.json", C.protocol), ("validation.json", V.since)):
         try:
             get(root)
         except (*C.BAD, OSError) as exc:
@@ -623,6 +650,8 @@ def check(root=ROOT, now=None):
         rec = C.read(C.path_of(root, there[0], day))
         wrong = (faults if there[0] == "decisions" else skip_faults)(rec)
         out += [f"{there[0]}/{day}: {x}" for x in wrong]
+        if not wrong and V.unmarked(root, rec):
+            out.append(f"{there[0]}/{day} does not say that it was checked with {V.VERSION}")
         if not wrong and rec["day"] != day:
             out.append(f"{there[0]}/{day} belongs to another day")
         if not wrong and C.utc(rec["issued"]) > now:
@@ -631,6 +660,8 @@ def check(root=ROOT, now=None):
         rec = C.read(path)
         wrong = forecast_faults(rec)
         out += [f"forecasts/{path.stem}: {x}" for x in wrong]
+        if not wrong and V.unmarked(root, rec):
+            out.append(f"forecasts/{path.stem} does not say that it was checked with {V.VERSION}")
         if not wrong and (rec["day"] != path.stem or C.utc(rec["issued"]) > now):
             out.append(f"forecasts/{path.stem} belongs to another day or comes from the future")
     out += R.faults(root)
@@ -650,6 +681,8 @@ def status(root=ROOT, now=None):
     out = {"mode": C.mode(root), "check": check(root, now), "sealed": {d: saved(root, d)[0] for d in days_of(root)[-7:]}}
     try:
         s = C.settings(root)
+        start = V.since(root)
+        out["validation"] = {"version": V.VERSION, "in_force_since": start and start.isoformat(), "manifest": V.MARK, "code": CODE}
         out.update(bookmakers=s["bookmakers"], leagues=[f"{x['country']}: {x['league']}" for x in s["leagues"]], first_day=s["first_day"], next_step=next_step(root, s, now).isoformat())
     except ValueError as exc:
         out["settings"] = str(exc)

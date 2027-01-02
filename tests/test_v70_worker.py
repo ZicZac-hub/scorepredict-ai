@@ -15,6 +15,7 @@ import v70_data as D
 import v70_model as M
 import v69_model as N
 import v70_results as R
+import v70_validation as V
 import v70_worker as W
 from v70_world import DAY, LEAGUE, LIMIT, MINE, at, finish, go, lists, locked, low_limit, odds, scores_of, world  # noqa: F401  low_limit works by being here
 
@@ -47,7 +48,7 @@ def test_one_card_at_midnight_with_everything_it_needs(tmp_path):
     assert W.faults(rec) == [] and W.saved(tmp_path, DAY) == ("card", rec) and rec["route"] == "midnight" and rec["cutoff"] == NIGHT.isoformat() and rec["issued"] == (NIGHT + S20).isoformat()
     assert len(rec["fixtures"]) == 2 and len({tuple(x) for x in rec["lines"]}) == 5 == len(rec["odds"]) and rec["bookmaker"] == MINE and rec["testing"] and rec["official"] is False
     assert all(f["league"] == "First Division" and f["kickoff_utc"] for f in rec["fixtures"]) and len(rec["next_pairs"]) == 5 and [x["source"] for x in rec["sources"]] == ["prices"]*2
-    assert rec["counts"] == {"listed": 8, "not_started": 8, "senior_leagues": 8, "dates_fine": 8, "without_a_fixed_kickoff": 0, "from_prices": 8, "from_football": 0, "usable_in_my_leagues": 8, "with_my_bookmakers": 8}
+    assert rec["counts"] == {"listed": 8, "not_started": 8, "senior_leagues": 8, "dates_fine": 8, "without_a_fixed_kickoff": 0, "from_prices": 8, "from_football": 0, "usable_in_my_leagues": 8, "with_my_bookmakers": 8, "refused": 0}
     assert rec["coverage"] == pytest.approx(sum(rec["chances"])) and rec["needed_to_break_even"] == pytest.approx(sum(1/o for o in rec["odds"]))
     assert rec["expected_back_per_100"] == pytest.approx(100*sum(c*o for c, o in zip(rec["chances"], rec["odds"]))/5)
     assert rec["next_pairs"] == sorted(rec["next_pairs"], key=lambda p: -p["coverage"]) and rec["next_pairs"][0]["coverage"] <= rec["coverage"] + 1e-12
@@ -121,7 +122,7 @@ def test_a_damaged_card_is_never_replaced_graded_or_called_genuine(tmp_path, har
 
 def test_the_hourly_preview_is_no_card(tmp_path):
     world(tmp_path)
-    assert go(tmp_path, C.opens(DAY) - MINUTE) == ({}, C.opens(DAY)) and not (tmp_path/"v70/previews").exists()
+    assert go(tmp_path, C.opens(DAY) - MINUTE) == ({"validation": f"{V.VERSION} is in force"}, C.opens(DAY)) and not (tmp_path/"v70/previews").exists()
     for n in range(5):
         for late in (S20, 30*MINUTE):                                    # the second pass of the same hour has nothing to do
             go(tmp_path, C.opens(DAY) + n*HOUR + late)
@@ -159,11 +160,11 @@ def test_at_11_pm_a_later_card_waits_for_midnight(tmp_path):
 
 def test_a_failed_11_pm_look_is_tried_again(tmp_path, monkeypatch):
     world(tmp_path, hours=0)
-    real = D.day
-    monkeypatch.setattr(D, "day", lambda *a, **k: 1/0)
+    real = V.day
+    monkeypatch.setattr(V, "day", lambda *a, **k: 1/0)
     go(tmp_path, C.early(DAY) + S20)
     assert read(tmp_path, f"previews/{DAY}.json")["looks"][-1]["state"] == "failed" and "ZeroDivisionError" in read(tmp_path, f"previews/{DAY}.json")["why"][0]
-    monkeypatch.setattr(D, "day", real)
+    monkeypatch.setattr(V, "day", real)
     go(tmp_path, C.early(DAY) + 5*MINUTE)
     assert not W.closed(tmp_path, DAY)
     go(tmp_path, C.early(DAY) + 11*MINUTE)
@@ -221,13 +222,13 @@ def test_nothing_is_made_for_a_day_before_the_first_one(tmp_path):
     world(tmp_path, first_day=C.later(DAY, 1))
     for moment in (C.opens(DAY) + S20, C.early(DAY) + S20, NIGHT + S20, C.ends(DAY) + S20):
         go(tmp_path, moment)
-    assert files(tmp_path) == ["protocol.json", "settings.json", "switch.json"]
+    assert files(tmp_path) == ["protocol.json", "settings.json", "switch.json", "validation.json"]
 
 
 # ------------------------------------------------------------------ what is checked before a seal
 
 def test_old_lists_results_and_odds_make_no_card(tmp_path):
-    for name, hours, word in (("lists", 17, "the fixture list of"), ("odds", 13, "all five lines at Bet365")):
+    for name, hours, word in (("lists", 17, "the fixture list of"), ("odds", 13, "the bookmaker's update is 13.5 hours old, more than 12")):
         root = tmp_path/name
         world(root, hours_before=hours)
         go(root, NIGHT + S20)
@@ -278,7 +279,7 @@ def test_the_bookmakers_newest_list_must_still_have_all_five(tmp_path):
     one, gone = found["card"]["fixtures"][0]["fixture_id"], tuple(map(int, found["card"]["lines"][0][0].split("-")))
     odds(tmp_path, next(r for r in rows if r["fixture_id"] == one), NIGHT + timedelta(seconds=10), without=(gone,))
     done, why = W.seal_card(tmp_path, DAY, found, s, at(NIGHT + S20), "midnight")
-    assert not done and "do not have all five lines" in why
+    assert not done and "exact-score prices of" in why and "do not stand any more" in why
 
 
 def test_a_look_that_took_too_long_is_not_sealed(tmp_path):
@@ -293,7 +294,7 @@ def test_a_card_that_fails_its_own_check_is_a_failed_look_and_no_crash(tmp_path)
     """Odds that were just young enough at midnight, a newer list right after it, and a look that starts five minutes late."""
     rows = world(tmp_path, hours=8, hours_before=7, priced=lambda rows: [])
     for r in rows:
-        odds(tmp_path, r, NIGHT - 12*HOUR + 4*MINUTE)
+        odds(tmp_path, r, NIGHT - 12*HOUR + 34*MINUTE)                    # the bookmaker set them half an hour before
         odds(tmp_path, r, NIGHT + 2*MINUTE)
     go(tmp_path, NIGHT + 5*MINUTE)
     p = read(tmp_path, f"previews/{DAY}.json")
@@ -483,9 +484,9 @@ def test_the_check_works_the_scores_out_again_from_the_prices(tmp_path):
         return C.seal({**rec, "sources": [{**rec["sources"][0], **k}, rec["sources"][1]]})
     main = rec["sources"][0]["main"]
     other = {**main, "prices": {**main["prices"], "1x2": {**main["prices"]["1x2"], "Home": main["prices"]["1x2"]["Home"] + .05}}}
-    assert W.faults(but(main=other)) == ["a score table does not follow from its prices or from V69's numbers"]
+    assert W.faults(but(main=other))[0] == "a score table does not follow from its prices or from V69's numbers"
     for bad in ({"bookmaker": "Bravo"}, {"received": (NIGHT - 13*HOUR).isoformat()}, {"received": (NIGHT + S20).isoformat()}, {"updated": NIGHT.isoformat()}):
-        assert W.faults(but(main={**main, **bad})) == ["its match-result and goal prices are not Bet365's from the right time"], bad
+        assert W.faults(but(main={**main, **bad}))[0].startswith("its match-result and goal prices are not Bet365's from the right time"), bad
 
 
 # ------------------------------------------------------------------ what arrives later
@@ -583,7 +584,7 @@ def test_the_first_pass_starts_it_and_no_later_one_does(tmp_path):
     assert W.check(tmp_path, NIGHT) == []
     did, after = go(tmp_path, C.opens(DAY) - 3*HOUR)
     s = C.settings(tmp_path)
-    assert did == {"started": f"the first card can be for {DAY}"} and after == C.opens(DAY) and s["first_day"] == DAY and s["bookmakers"] == ["Bet365"] and len(s["leagues"]) == 45 and read(tmp_path, "switch.json")["note"] == "as it was released"
+    assert did == {"started": f"the first card can be for {DAY}", "validation": f"{V.VERSION} is in force"} and after == C.opens(DAY) and s["first_day"] == DAY and s["bookmakers"] == ["Bet365"] and len(s["leagues"]) == 45 and read(tmp_path, "switch.json")["note"] == "as it was released"
     go(tmp_path, C.opens(DAY) - 2*HOUR)
     assert C.settings(tmp_path) == s
     (tmp_path/"v70/settings.json").unlink()                                 # lost later: a fault for a person, never a new start
