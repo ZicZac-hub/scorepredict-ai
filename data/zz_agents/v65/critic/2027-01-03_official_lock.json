@@ -1,0 +1,220 @@
+{
+ "day": "2027-01-03",
+ "engine": "V65",
+ "kind": "lock",
+ "own_view_first": true,
+ "review": {
+  "alternative": {
+   "chance": 0.024019,
+   "change_in_expected_hits": -0.000258,
+   "instead_of": [
+    "0-1",
+    "1-1"
+   ],
+   "its_chance": 0.024278,
+   "line": [
+    "1-1",
+    "0-0"
+   ],
+   "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
+   "used": false
+  },
+  "changes_scores": false,
+  "either_match_ends_all": {
+   "assumes": "the two matches are independent",
+   "chance": 0.71045,
+   "event": "2 or more goals or 3 or more goals"
+  },
+  "matches": [
+   {
+    "distinct_scores": 2,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.61993,
+       "V64": 0.61799,
+       "exact-score prices": 0.62246
+      },
+      "chance": 0.61925,
+      "event": "2 or more goals",
+      "match": "Olympique Béja v Club Africain"
+     },
+     {
+      "by_source": {
+       "V63": 0.50015,
+       "V64": 0.49013,
+       "exact-score prices": 0.50407
+      },
+      "chance": 0.49664,
+      "event": "Olympique Béja score",
+      "match": "Olympique Béja v Club Africain"
+     },
+     {
+      "by_source": {
+       "V63": 0.40864,
+       "V64": 0.40984,
+       "exact-score prices": 0.41213
+      },
+      "chance": 0.40906,
+      "event": "Club Africain score 2 or more",
+      "match": "Olympique Béja v Club Africain"
+     },
+     {
+      "by_source": {
+       "V63": 0.38377,
+       "V64": 0.3776,
+       "exact-score prices": 0.39021
+      },
+      "chance": 0.38161,
+      "event": "both teams score",
+      "match": "Olympique Béja v Club Africain"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.61925,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 1
+    },
+    "lines": 5,
+    "match": "Olympique Béja v Club Africain",
+    "teams": {
+     "Club Africain": {
+      "chance_of_exactly_that": 0.34706,
+      "chance_of_no_goal": 0.24388,
+      "lines_needing_no_goal": 1,
+      "lines_with_it": 4,
+      "most_repeated_goals": 1
+     },
+     "Olympique Béja": {
+      "chance_of_exactly_that": 0.50336,
+      "chance_of_no_goal": 0.50336,
+      "lines_needing_no_goal": 5,
+      "lines_with_it": 5,
+      "most_repeated_goals": 0
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.53857,
+      "lines": 4
+     },
+     "draw": {
+      "chance": 0.28681,
+      "lines": 1
+     },
+     "home": {
+      "chance": 0.17463,
+      "lines": 0
+     }
+    }
+   },
+   {
+    "distinct_scores": 4,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.24237,
+       "V64": 0.23424,
+       "exact-score prices": 0.24799
+      },
+      "chance": 0.23953,
+      "event": "3 or more goals",
+      "match": "US Biskra v Olympique Akbou"
+     },
+     {
+      "by_source": {
+       "V63": 0.21176,
+       "V64": 0.20451,
+       "exact-score prices": 0.21515
+      },
+      "chance": 0.20922,
+      "event": "US Biskra score 2 or more",
+      "match": "US Biskra v Olympique Akbou"
+     },
+     {
+      "by_source": {
+       "V63": 0.20411,
+       "V64": 0.19983,
+       "exact-score prices": 0.20714
+      },
+      "chance": 0.20261,
+      "event": "Olympique Akbou score 2 or more",
+      "match": "US Biskra v Olympique Akbou"
+     },
+     {
+      "by_source": {
+       "V63": 0.09609,
+       "V64": 0.08817,
+       "exact-score prices": 0.10406
+      },
+      "chance": 0.09332,
+      "event": "4 or more goals",
+      "match": "US Biskra v Olympique Akbou"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.23953,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
+    },
+    "lines": 5,
+    "match": "US Biskra v Olympique Akbou",
+    "teams": {
+     "Olympique Akbou": {
+      "chance_of_exactly_that": 0.4298,
+      "chance_of_no_goal": 0.4298,
+      "lines_needing_no_goal": 3,
+      "lines_with_it": 3,
+      "most_repeated_goals": 0
+     },
+     "US Biskra": {
+      "chance_of_exactly_that": 0.4234,
+      "chance_of_no_goal": 0.4234,
+      "lines_needing_no_goal": 3,
+      "lines_with_it": 3,
+      "most_repeated_goals": 0
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.31529,
+      "lines": 1
+     },
+     "draw": {
+      "chance": 0.36056,
+      "lines": 3
+     },
+     "home": {
+      "chance": 0.32415,
+      "lines": 1
+     }
+    }
+   }
+  ],
+  "must_stay_scoreless_on_every_line": [
+   "Olympique Béja"
+  ],
+  "no_line_hits": 0.86693,
+  "one_event_ends_all": {
+   "chance": 0.61925,
+   "event": "2 or more goals",
+   "match": "Olympique Béja v Club Africain"
+  },
+  "strongest_contrary_evidence": {
+   "event": "2 or more goals",
+   "its_chance": 0.62246,
+   "match": "Olympique Béja v Club Africain",
+   "source": "exact-score prices",
+   "spread_between_sources": 0.00447,
+   "used_chance": 0.61925
+  },
+  "version": "zz-critic-2"
+ },
+ "source_sha256": "9983a5569909dc441289b0c569a868a9453f438bc3486d0cf1f2d55cf221f5fa",
+ "text": [
+  "All 5 lines need Olympique Béja to stay scoreless.",
+  "All 5 lines miss if this happens in Olympique Béja v Club Africain — 2 or more goals (62%)."
+ ],
+ "track": "official",
+ "written_at": "2027-01-02T12:01:45.633775+00:00"
+}
