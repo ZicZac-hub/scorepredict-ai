@@ -365,10 +365,10 @@ def test_only_a_card_at_or_above_the_limit_is_sealed(tmp_path, monkeypatch):
         monkeypatch.setattr(C, "LEAST_CHANCE", limit)
         root = tmp_path/name
         world(root)
-        for moment in (NIGHT - 3*HOUR, NIGHT + S20):
+        for moment in (NIGHT - 3*HOUR, NIGHT + S20, NIGHT + 12*MINUTE):
             go(root, moment)
         p = read(root, f"previews/{DAY}.json")
-        assert [x["state"] for x in p["looks"]] == [["no card", "card"][sealed]]*2 and W.closed(root, DAY) == sealed == bool(p["card"]) and p["research_only"]["coverage"] == pytest.approx(chance)
+        assert [x["state"] for x in p["looks"]] == (["card"]*2 if sealed else ["no card"]*3) and W.closed(root, DAY) == sealed == bool(p["card"]) and p["research_only"]["coverage"] == pytest.approx(chance)
         if sealed:
             rec = read(root, f"decisions/{DAY}.json")
             assert rec["least_chance"] == limit <= rec["coverage"] and W.faults(rec) == []
@@ -401,9 +401,22 @@ def test_a_likelier_pair_that_is_priced_in_the_night_can_still_be_the_card(tmp_p
     assert [f["fixture_id"] for f in rec["fixtures"]] == some and rec["route"] == "retry" and W.faults(rec) == []
 
 
+def test_the_closed_day_keeps_midnights_best_pair_and_says_when_each_reason_was_given(tmp_path, monkeypatch):
+    free = locked(tmp_path/"free", hours=1.5)[1]
+    root = tmp_path/"limit"
+    world(root, hours=1.5)
+    monkeypatch.setattr(C, "LEAST_CHANCE", LIMIT)
+    for minutes in (*range(0, 240, 10), 241):
+        go(root, NIGHT + minutes*MINUTE + S20)
+    rec = read(root, f"skips/{DAY}.json")
+    assert rec["research_cutoff"] == NIGHT.isoformat() and rec["research_only"] == {**free["research_only"], "same_as_the_card": False}
+    assert len(rec["why"]) > 1 and rec["why"][0].startswith("at 00:00: the likeliest pair") and all(w.startswith("at 0") for w in rec["why"]) and W.check(root, C.ends(DAY) + HOUR) == []
+
+
 def test_the_check_knows_the_limit_and_the_cards_from_before_it(tmp_path):
     rec = locked(tmp_path)[1]
-    assert W.faults(C.seal({**rec, "least_chance": .10})) == ["its stated chance is below the limit"]
+    for wrong in (.10, .04):
+        assert W.faults(C.seal({**rec, "least_chance": wrong})) == ["its stated chance is below the limit, or its limit is not the sealed one"]
     bare = {k: v for k, v in rec.items() if k != "least_chance"}
     assert W.faults(C.seal(bare)) and W.faults(C.seal({**bare, "version": "v69-testing-2"})) == []
 

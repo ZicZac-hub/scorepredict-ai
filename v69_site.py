@@ -159,7 +159,7 @@ def comparison(st, board):
         if x["days"]:
             says.append("V69 against {}: between {:+.0f} and {:+.0f} wins in 100 days (95% interval), exact paired test {}.".format(name, *(100*v for v in x["gain_95"]), "–" if x["p"] is None else f"{x['p']:.2f}"))
     html(st, table(("Engine", "Same days", "V69 won", "It won", "Only V69", "Only it"), rows, range(1, 6)) + "".join(f"<p>{escape(x)}</p>" for x in says)
-         + f"<p><small>Only days on which both cards are settled. First review after {C.FIRST_REVIEW} settled V69 cards. V65 may be replaced only if the whole 95% interval of V69's gain lies above zero and the owner approves it. If V65 wins 10% and V69 wins 14%, it takes about 1,000 days to show that.</small></p>")
+         + f"<p><small>Only days on which both cards are settled. First review after {C.FIRST_REVIEW} settled V69 cards. V65 may be replaced only if the whole 95% interval of V69's gain lies above zero and the owner approves it. If V65 wins 10% and V69 wins 14%, it takes about 1,000 days with both cards to show that. V69 has no card on many days, so in practice it takes longer.</small></p>")
 
 
 def empty_days(st, board):
@@ -210,7 +210,7 @@ def render(st, root):
     books = " or ".join(settings["bookmakers"]) if settings else "the owner's bookmaker"
     leagues = f", in {len(settings['leagues'])} well-known leagues of " + ", ".join(sorted({x["country"] if x["country"] != "World" else "the big continental cups" for x in settings["leagues"]}, key=lambda c: (c[0].islower(), c))) if settings else ""
     html(st, "<b>How it works</b><p>V69 is the equal average of four football forecasts. Only results of finished matches count. Prices, injuries, line-ups and AI opinions have no weight. "
-         f"The card is the likeliest pair of two matches for which {escape(books)} prices all five lines{escape(leagues)}. When they have less than {100*C.LEAST_CHANCE:g}% together, there is no card that day. It locks at midnight Sydney, or at 11 pm when one of its matches starts before 1 am. A locked card never changes. A win needs both exact 90-minute scores on the same line.</p>")
+         f"The card is the likeliest pair of two matches for which {escape(books)} prices all five lines{escape(leagues)}. When the five lines have less than {100*C.LEAST_CHANCE:g}% together, there is no card that day. It locks at midnight Sydney, or at 11 pm when one of its matches starts before 1 am. A locked card never changes. A win needs both exact 90-minute scores on the same line.</p>")
     st.caption(f"{C.VERSION} · mode {C.mode(root)}")
 
 

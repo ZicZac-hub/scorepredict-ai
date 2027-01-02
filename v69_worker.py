@@ -233,8 +233,8 @@ def faults(rec):
             out.append("a match is not on this Sydney day")
         if rec["version"] != "v69-testing-1" and any(f["league_id"] not in rec["my_leagues"] for f in fixtures):
             out.append("a match is not from the owner's leagues")
-        if rec["version"] not in ("v69-testing-1", "v69-testing-2") and not rec["coverage"] >= rec["least_chance"] > 0:
-            out.append("its stated chance is below the limit")
+        if rec["version"] not in ("v69-testing-1", "v69-testing-2") and (rec["coverage"] < rec["least_chance"] or rec["version"] == C.VERSION and rec["least_chance"] != C.LEAST_CHANCE):
+            out.append("its stated chance is below the limit, or its limit is not the sealed one")
         if len(lines) != C.LINES or len({tuple(x) for x in lines}) != C.LINES:
             out.append("it needs five different lines")
         if not cutoff <= issued <= first - C.LAST_SEAL or first < cutoff + C.LEAD or C.utc(rec["first_kickoff"]) != first:
@@ -338,7 +338,8 @@ def work(root, day, s, clock):
     except Exception as exc:  # noqa: BLE001  whatever went wrong: it is written down, and tried again in ten minutes
         found = {**found, "state": "failed", "why": [f"the look stopped with an error: {type(exc).__name__}: {str(exc)[:200]}"]}
     row = {"at": now.isoformat(), "cutoff": at.isoformat(), "phase": what, "state": found["state"], "why": found["why"], "settings": s["sha256"]}
-    C.write(root, C.path_of(root, "previews", day), C.seal({**found, "locked": False, "label": "not locked, can change", "made": C.utc(clock()).isoformat(), "code": CODE, "sealed": sealed, "looks": [*rec["looks"], row]}))
+    research = rec.get("night_research") or ({"research_only": found["research_only"], "cutoff": found["cutoff"]} if what == "night" and found["research_only"] else None)     # midnight's, also when the day is closed at 4 am
+    C.write(root, C.path_of(root, "previews", day), C.seal({**found, "night_research": research, "locked": False, "label": "not locked, can change", "made": C.utc(clock()).isoformat(), "code": CODE, "sealed": sealed, "looks": [*rec["looks"], row]}))
     return f"{day}: {'card sealed' if sealed else found['state'] + (' (' + '; '.join(found['why']) + ')' if found['why'] else '')}"
 
 
@@ -349,9 +350,15 @@ def close(root, s, now):
         if not closed(root, day):
             rec = notes(root, day)
             night = [x for x in rec["looks"] if x["phase"] == "night"]
-            why = list(dict.fromkeys(w for x in night for w in x["why"]))[-4:] or ["V69 made no look between midnight and 4 am: it was off, or its job did not run"]
+            first = {}
+            for x in night:
+                for w in x["why"]:
+                    first.setdefault(w, f"{C.utc(x['cutoff']).astimezone(C.SYDNEY):%H:%M}")
+            why = [w if len(first) == 1 else f"at {at}: {w}" for w, at in first.items()]                   # several reasons: each with the first look that gave it
+            why = [*why[:1], *why[1:][-3:]] or ["V69 made no look between midnight and 4 am: it was off, or its job did not run"]
+            research = rec.get("night_research") or {}
             made = C.write(root, C.path_of(root, "skips", day), C.seal({"day": day, "engine": "V69", "version": C.VERSION, "testing": True, "official": False, "state": "no card", "issued": now.isoformat(), "why": why,
-                                                                       "looks": rec["looks"], "counts": rec.get("counts") or {}, "research_only": rec.get("research_only") if night else None, "research_cutoff": rec.get("cutoff") if night else None,
+                                                                       "looks": rec["looks"], "counts": rec.get("counts") or {}, "research_only": research.get("research_only"), "research_cutoff": research.get("cutoff"),
                                                                        "my_bookmakers": s["bookmakers"], "settings_sha256": s["sha256"], "code": CODE, "revision": os.environ.get("GITHUB_SHA")}), once=True)
             if made:
                 out.append(f"{day}: no card")

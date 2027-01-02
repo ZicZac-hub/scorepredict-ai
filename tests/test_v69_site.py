@@ -95,7 +95,7 @@ def test_a_day_below_the_limit_says_so(tmp_path, monkeypatch):
     go(tmp_path, C.opens(DAY) + S20)
     words = text(page(tmp_path, C.opens(DAY) + HOUR))
     always(words)
-    assert "has a stated chance of 8." in words and "At least 10% is needed" in words and "When they have less than 10% together, there is no card that day" in words
+    assert "has a stated chance of 8." in words and "At least 10% is needed" in words and "When the five lines have less than 10% together, there is no card that day" in words
 
 
 @pytest.mark.parametrize("line, word", [(1, "won"), (None, "lost")])
