@@ -1,6 +1,8 @@
 {
- "as_of": "2027-01-02T13:43:15.981983+00:00",
+ "as_of": "2027-01-02T13:47:45.904947+00:00",
+ "coverage": 0.08621472999589061,
  "day": "2027-01-04",
+ "expires": "2027-01-02T14:15:27+00:00",
  "fixtures": [
   {
    "away_team": "Getafe",
@@ -27,6 +29,44 @@
    "league_id": 135
   }
  ],
+ "lines": [
+  {
+   "first_probability": 0.13945092466355782,
+   "joint_probability": 0.01845692748545051,
+   "score1": "3-0",
+   "score2": "1-1",
+   "second_probability": 0.13235428542320588
+  },
+  {
+   "first_probability": 0.13945092466355782,
+   "joint_probability": 0.018134866219065782,
+   "score1": "3-0",
+   "score2": "0-1",
+   "second_probability": 0.13004479004221975
+  },
+  {
+   "first_probability": 0.13428425867253715,
+   "joint_probability": 0.01777309710018859,
+   "score1": "2-0",
+   "score2": "1-1",
+   "second_probability": 0.13235428542320588
+  },
+  {
+   "first_probability": 0.13428425867253715,
+   "joint_probability": 0.01746296822504522,
+   "score1": "2-0",
+   "score2": "0-1",
+   "second_probability": 0.13004479004221975
+  },
+  {
+   "first_probability": 0.10869969884343482,
+   "joint_probability": 0.014386870966140494,
+   "score1": "4-0",
+   "score2": "1-1",
+   "second_probability": 0.13235428542320588
+  }
+ ],
+ "prediction_engine": "V63",
  "preview_only": true,
  "readiness": [
   {
@@ -52,16 +92,77 @@
   {
    "books": 9,
    "id": "1550248",
-   "lineup": null,
+   "lineup": false,
    "match": "Bologna v Juventus",
    "next_refresh": "2027-01-02T14:05:27+00:00",
    "prices": "AGEING",
-   "reason": "waiting for current forecast",
    "refused": {},
    "stored": 9,
+   "support": {
+    "accepted": 24,
+    "books": {
+     "1x2": 9,
+     "btts": 7,
+     "over_under": 8
+    },
+    "rejected": {}
+   },
    "usable_until": "2027-01-02T14:15:27+00:00"
   }
  ],
- "record_sha256": "b582703a83e98bfa096da07c78a0b8ce66ad740693d06b3319b3ebe34ddbb794",
- "state": "waiting for inputs"
+ "record_sha256": "93831e65a90968f6b8582e4246224411c4b97591371f32360916453a3aac1c8b",
+ "risk": {
+  "any_line": 0.086215,
+  "matches": [
+   {
+    "covered": 0.382435,
+    "left_out": 0.617565,
+    "left_out_by_result": {
+     "away": 0.033789,
+     "draw": 0.087803,
+     "home": 0.495972
+    },
+    "match": "Real Madrid v Getafe",
+    "repeated": [],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.616753,
+      "goals": 0,
+      "no_goal_chance": 0.616753,
+      "team": "Getafe"
+     }
+    ],
+    "scores": [
+     "3-0",
+     "2-0",
+     "4-0"
+    ]
+   },
+   {
+    "covered": 0.262399,
+    "left_out": 0.737601,
+    "left_out_by_result": {
+     "away": 0.350737,
+     "draw": 0.14702,
+     "home": 0.239843
+    },
+    "match": "Bologna v Juventus",
+    "repeated": [],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.346956,
+      "goals": 1,
+      "no_goal_chance": 0.228074,
+      "team": "Juventus"
+     }
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ]
+   }
+  ],
+  "no_line": 0.913785
+ },
+ "state": "preview only"
 }
