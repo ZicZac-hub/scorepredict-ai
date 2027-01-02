@@ -1,0 +1,125 @@
+{
+ "chance_of_real_pair": 0.002148,
+ "changed_afterwards": [
+  {
+   "away": 0.5354,
+   "draw": 0.2889,
+   "home": 0.1757,
+   "newest_receipt": "2027-01-02T12:42:06.934723+00:00"
+  },
+  {
+   "away": 0.3146,
+   "draw": 0.3619,
+   "home": 0.3235,
+   "newest_receipt": "2027-01-02T12:32:02.903481+00:00"
+  }
+ ],
+ "day": "2027-01-03",
+ "decision_sha256": "9983a5569909dc441289b0c569a868a9453f438bc3486d0cf1f2d55cf221f5fa",
+ "earlier": [],
+ "engine": "V65",
+ "explanations": [
+  {
+   "kind": "normal uncertainty",
+   "status": "finding",
+   "text": "The five lines had 13.3% together, so a miss was the normal outcome (87%)."
+  },
+  {
+   "kind": "fixture or score",
+   "status": "finding",
+   "text": "The real pair of scores was ranked 97 of 10,000 with a chance of 0.21%."
+  },
+  {
+   "kind": "shared dependence",
+   "status": "finding",
+   "text": "Every line needed Olympique Béja to stay scoreless. Olympique Béja scored."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Olympique Béja v Club Africain: no match statistics and no goal and card minutes from the provider."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "US Biskra v Olympique Akbou: no match statistics and no goal and card minutes from the provider."
+  }
+ ],
+ "facts": [
+  {
+   "missing": [
+    "match statistics",
+    "goal and card minutes"
+   ]
+  },
+  {
+   "missing": [
+    "match statistics",
+    "goal and card minutes"
+   ]
+  }
+ ],
+ "known_before_kickoff": {
+  "any_line": 0.13306840259561345,
+  "lines": [
+   [
+    "0-1",
+    "0-0"
+   ],
+   [
+    "0-1",
+    "1-0"
+   ],
+   [
+    "0-1",
+    "0-1"
+   ],
+   [
+    "0-0",
+    "0-0"
+   ],
+   [
+    "0-1",
+    "1-1"
+   ]
+  ],
+  "locked_at": "2027-01-02T12:00:14.015632+00:00",
+  "matches": [
+   {
+    "bookmakers": 8,
+    "expected_goals": [
+     0.68,
+     1.4
+    ],
+    "kickoff": "2027-01-02T13:00:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Olympique Béja v Club Africain"
+   },
+   {
+    "bookmakers": 7,
+    "expected_goals": [
+     0.85,
+     0.84
+    ],
+    "kickoff": "2027-01-02T13:00:00+00:00",
+    "lineup_confirmed": false,
+    "match": "US Biskra v Olympique Akbou"
+   }
+  ],
+  "needs": [
+   "All 5 lines need Olympique Béja to stay scoreless.",
+   "All 5 lines miss if this happens in Olympique Béja v Club Africain — 2 or more goals (62%)."
+  ]
+ },
+ "next_test": "Would 1-1 & 0-0 (with 2 or more goals in Olympique Béja v Club Africain) in place of 0-1 & 1-1 hit more often? Counted on matched pairs.",
+ "official": true,
+ "rank_of_real_pair": 97,
+ "result": "miss",
+ "scores": [
+  "1-3",
+  "1-2"
+ ],
+ "track": "official",
+ "winning_line": null,
+ "written_at": "2027-01-02T15:25:20.344117+00:00"
+}
