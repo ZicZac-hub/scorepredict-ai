@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 31690,
+   "completed": 31691,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-02T13:15:31.089438+00:00",
-   "last_result": "V66 shadow · 3199 fixtures across 15 dates · 0 invalid sources",
-   "last_success": "2027-01-02T13:15:31.089438+00:00",
+   "last_heartbeat": "2027-01-02T13:18:30.803204+00:00",
+   "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-04: saved, not locked, 2 of 2 matches have prices the lock accepts",
+   "last_success": "2027-01-02T13:18:30.803204+00:00",
    "learning": {
     "anomalous": false,
     "at": "2027-01-02T13:15:25.187441+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 33597,
+   "completed": 33599,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-02T13:15:42.096456+00:00",
-   "last_result": "V66 shadow · 3199 fixtures checked · 0 updates · 1 dates need review",
-   "last_success": "2027-01-02T13:15:42.096456+00:00",
+   "last_heartbeat": "2027-01-02T13:18:30.647237+00:00",
+   "last_result": "V65 Exact Five Double · Decision recorded",
+   "last_success": "2027-01-02T13:18:30.647237+00:00",
    "learning": {
     "anomalous": false,
     "at": "2027-01-02T13:05:03.368437+00:00",
@@ -2101,13 +2101,16 @@
   }
  ],
  "orchestrator": {
-  "agents": [],
-  "executor": "workflow_dispatch",
+  "agents": [
+   "zz-data",
+   "zz-pairs"
+  ],
+  "executor": "continuous",
   "independent": true,
-  "last_tick": "2027-01-02T13:17:44.343612+00:00",
+  "last_tick": "2027-01-02T13:18:30.813165+00:00",
   "left": 0,
-  "ran": 0,
-  "seconds": 0.0
+  "ran": 3,
+  "seconds": 2.0
  },
  "reviews": [
   {
@@ -2675,7 +2678,7 @@
   "zz-pairs.daily_pick": 1998772,
   "zz-pairs.early_pick": 2998159,
   "zz-pairs.five_select": 5996319,
-  "zz-pairs.study": 499692,
+  "zz-pairs.study": 499693,
   "zz-pairs.v66": 5996319,
   "zz-pairs.week_plan": 999386,
   "zz-scores.compare_models": 499693,
