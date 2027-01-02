@@ -12,7 +12,7 @@ Page: `https://ziczacscorepredict-ai.streamlit.app/?view=v69`
 - **Results only.** Prices, injuries, line-ups, head-to-head records and AI opinions have no weight. Odds decide one thing: can the card be bet on?
 - **Lines.** The five likeliest. Never a sixth line or a second card.
 - **Bet on.** The card is the likeliest pair for which one bookmaker of the owner's list prices all five lines.
-- **Leagues.** Only matches of the leagues in the owner's list can be on the card (owner, 1 January 2027, before the first card). The list holds 40 well-known competitions that a Bet365 account in Australia should show. There is no official list, so it is a careful start and not a guarantee. The model and every forecast stay as they are.
+- **Leagues.** Only matches of the leagues in the owner's list can be on the card (owner, 1 January 2027, before the first card). The list began with 40 well-known competitions that a Bet365 account in Australia should show. On 2 January 2027 the owner added five leagues that he sees in his own account: Algeria Ligue 1, Egypt Premier League, Morocco Botola Pro, South Africa Premier Soccer League and Tunisia Ligue 1. They count from the 3 January 2027 card on. The model and every forecast stay as they are.
 - **Saved beside it.** The best pair of every league, priced or not, marked "research only, not a card". It is graded and counted apart.
 
 ## A day, in Sydney time
@@ -57,21 +57,21 @@ These tests were made with every league, before the list of leagues came. **Card
 | Same period, leagues where the provider lists prices | 43 of 297 (14.5%) |
 | Real Bet365 odds at midnight, 19 November to 31 December 2026 | Card on 41 of 43 days, 7 won, stated 11.4%, needed 13.4% to break even |
 
-**With the 40 chosen leagues expect about 7 winning cards in 100**, not the 12 to 14 of the tests with every league. In a replay of 2025 and 2026 without odds 41 of 579 cards won (7.1%), stated 10.2%, and the longest losing run was 64 cards. So the stated chance has been too high for this list. In the Bet365 test of every league each $100 staked was expected to return about $72 to $88. Seven wins is too few to show a profit. These are replays. They are never counted as live results.
+**With the 45 leagues of today expect about 10 to 12 winning cards in 100**, and still a loss of about $11 per $100. With the first 40 it was about 7. In a replay of those 40 of 2025 and 2026 without odds 41 of 579 cards won (7.1%), stated 10.2%, and the longest losing run was 64 cards. So the stated chance was too high for that list. In the Bet365 test of every league each $100 staked was expected to return about $72 to $88. Seven wins is too few to show a profit. These are replays. They are never counted as live results.
 
 `python research/v69/check.py --replay` repeats the second row: 320 cards, 53 won, 320 identical. It uses the results that are stored today, so an old result that a collector adds later can turn a day on which two pairs were almost level. That happened on 1 January 2027: three results of July 2024 arrived (matches 1232388, 1232393 and 1232402), and 28 October 2026 took its second-best pair (13.453% against 13.450%), which won. The replay then gave 54 won and 319 identical, and without the three results exactly 53 and 320 again. The model and the measured numbers stay as they are.
 
-### What other leagues would change
+### Why five leagues were added
 
-The list is what holds V69 back: it leaves out most low-scoring leagues. `python research/v69/leagues.py --add 186,233,288,202,200` repeats this table. Same model, 1 January 2025 to 1 January 2027, without looking at odds:
+The first list held V69 back: it left out most low-scoring leagues. `python research/v69/leagues.py --add 186,233,288,202,200` repeats this table. Same model, 1 January 2025 to 1 January 2027, without looking at odds:
 
 | Leagues | Cards won | Stated | On the same days |
 | --- | --- | --- | --- |
-| The 40 of the list | 41 of 579 (7.1%) | 10.2% | |
+| The first 40 | 41 of 579 (7.1%) | 10.2% | |
 | and Algeria Ligue 1 (186), Egypt Premier League (233), South Africa Premiership (288) | 72 of 600 (12.0%) | 11.8% | 40 days gained, 13 lost |
 | and Tunisia Ligue 1 (202), Morocco Botola Pro (200) | 78 of 613 (12.7%) | 12.4% | 50 days gained, 19 lost |
 
-The leagues were proposed after a look at 2026. 2025 alone says the same: 22 of 289, 37 of 302 and 38 of 303. With stored Bet365 odds from 19 November 2026 to 1 January 2027 it was 2 of 38, 3 of 40 and 5 of 41, too few to prove anything, and the expected return stayed at about $87 to $89 per $100. **No league was added with this.** The owner adds those that his own Bet365 account shows with correct-score odds.
+The leagues were proposed after a look at 2026. 2025 alone says the same: 22 of 289, 37 of 302 and 38 of 303. The table was worked out on the morning of 2 January 2027. By the afternoon 408 older results had arrived, two almost level days of 2025 took another pair, and the last row became 76 of 613 (12.4%), 48 days gained and 19 lost, longest losing run 44 cards. The first row stayed. With stored Bet365 odds from 19 November 2026 to 1 January 2027 it was 2 of 38, 3 of 40 and 5 of 41, too few to prove anything, and the expected return stayed at about $87 to $89 per $100. The owner confirmed on 2 January 2027 that his Bet365 account shows all five, and they were added that day.
 
 ## The record, and when V65 may be replaced
 

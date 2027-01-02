@@ -173,7 +173,9 @@ def replays(st):
     html(st, table(("Test", "Result"), REPLAYS) + "<small>Finished matches, worked out again with what was known before them. They are never counted in the live record. In the Bet365 test of every league each $100 staked "
          "was expected to return about $72 to $88. Seven wins is too few to show a profit.</small>"
          "<p>All of these tests used every league. Cards from the chosen leagues win less often and pay more when they win. In a replay of them with real Bet365 odds, 19 November to 31 December 2026, 3 of 39 cards won (7.7%), stated 8.1%, needed 9.4% to break even. "
-         "Without looking at odds, 41 of 579 won in 2025 and 2026 (7.1%), stated 10.2%. <b>With the 40 leagues chosen on 1 January 2027 expect about 7 winning cards in 100.</b></p>")
+         "Without looking at odds, 41 of 579 won in 2025 and 2026 (7.1%), stated 10.2%. That was with the first 40 leagues. "
+         "On 2 January 2027, before the second card, the owner added Algeria, Egypt, Morocco, South Africa and Tunisia. With them 76 of 613 won (12.4%), stated 12.4%, and with real Bet365 odds 5 of 41, stated 10.1%. "
+         "<b>Expect about 10 to 12 winning cards in 100. The cards are still expected to lose money: about $89 back per $100.</b></p>")
 
 
 def render(st, root):
