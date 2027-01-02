@@ -753,7 +753,11 @@ def _week(root, now):
     """The coming days: the pair V65 named or, further ahead, its favourite, which is no pick. Or None."""
     try:
         import v65_week
-        return v65_week.view(root, now)
+        rows = v65_week.view(root, now)
+        if not rows:
+            return rows
+        # The week panel only needs the prices-only warning. Keep engine names in the research records.
+        return [{**row, "basis": "prices" if row.get("basis") == "prices" else None} for row in rows]
     except Exception:  # noqa: BLE001
         LOG.exception("The week ahead is unavailable")
         return None
