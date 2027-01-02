@@ -43,7 +43,7 @@
   },
   "version": "v65-beside-1"
  },
- "checked_at": "2027-01-02T11:55:11.889459+00:00",
+ "checked_at": "2027-01-02T12:10:18.650840+00:00",
  "coverage_trial": {
   "changed": 0,
   "gained": 0,
@@ -81,6 +81,11 @@
     "engine_state": "combined",
     "sha256": "ba790a06620b620e1c82da1208723d2b0dd2b6c6d88d41aba3312aba2a666835",
     "state": "pending"
+   },
+   "2027-01-03": {
+    "engine_state": "combined",
+    "sha256": "9983a5569909dc441289b0c569a868a9453f438bc3486d0cf1f2d55cf221f5fa",
+    "state": "pending"
    }
   },
   "unofficial": {
@@ -117,71 +122,71 @@
  "matches": {
   "arms": {
    "market": {
-    "brier": 0.92314,
-    "log_loss": 2.99615
+    "brier": 0.92298,
+    "log_loss": 2.99416
    },
    "v63": {
-    "brier": 0.92307,
-    "log_loss": 2.87114
+    "brier": 0.92289,
+    "log_loss": 2.8695
    },
    "v64": {
-    "brier": 0.92285,
-    "log_loss": 2.86026
+    "brier": 0.92267,
+    "log_loss": 2.85866
    },
    "v65": {
-    "brier": 0.92298,
-    "log_loss": 2.86649
+    "brier": 0.9228,
+    "log_loss": 2.86487
    }
   },
   "challenger": {
    "gain_on_v65": {
     "days": 6,
-    "high": 0.00404,
-    "low": 0.00156,
-    "mean": 0.00267,
-    "n": 297
+    "high": 0.00403,
+    "low": 0.00154,
+    "mean": 0.00266,
+    "n": 298
    },
-   "log_loss": 2.86382,
+   "log_loss": 2.86221,
    "shares": {
     "v63": 0.4,
     "v64": 0.6
    },
    "used": false
   },
-  "compared": 297,
+  "compared": 298,
   "days": 6,
   "gain_on": {
    "market": {
     "days": 6,
     "high": 0.23023,
-    "low": 0.00718,
-    "mean": 0.12966,
-    "n": 297
+    "low": 0.00731,
+    "mean": 0.1293,
+    "n": 298
    },
    "v63": {
     "days": 6,
     "high": 0.00703,
-    "low": 0.00259,
-    "mean": 0.00465,
-    "n": 297
+    "low": 0.00255,
+    "mean": 0.00463,
+    "n": 298
    },
    "v64": {
     "days": 6,
-    "high": -0.00364,
+    "high": -0.00361,
     "low": -0.00976,
-    "mean": -0.00623,
-    "n": 297
+    "mean": -0.00621,
+    "n": 298
    }
   },
   "issued": {
-   "log_loss": 2.86649,
-   "matches": 297,
+   "log_loss": 2.86487,
+   "matches": 298,
    "without_v64": 0
   },
   "states": {
    "earlier_inputs": 2,
-   "pending": 23,
-   "verified": 297,
+   "pending": 36,
+   "verified": 298,
    "void": 4
   }
  },
@@ -253,7 +258,7 @@
     ]
    },
    "states": {
-    "pending": 1,
+    "pending": 2,
     "skipped": 0,
     "verified": 4
    },
@@ -516,6 +521,6 @@
   "V65 clearly behind V63": false,
   "a V65 record fails its own validation": false
  },
- "sha256": "5902c98d80ec7421096ccaf2158ab56e1c30d8150d761a3fa3122201c41455ab",
+ "sha256": "f39d73a6bae0265cfa2555ece35b2215a5ed90fc6ec09edcafe2bc8f22c51c8a",
  "superiority_proven": false
 }
