@@ -1,7 +1,7 @@
 """What other leagues would have done for V69: the daily card of 2025 and 2026 again, from stored results, without odds. Reads only.
 
     python research/v69/leagues.py                              the owner's list today
-    python research/v69/leagues.py --add 186,233,288            and with these leagues added, compared day by day
+    python research/v69/leagues.py --add 186,233,288            the list without these leagues and with them, day by day
 
 It changes no setting. The leagues themselves are changed with ``python v69_worker.py --leagues``. A replay is never a live result, and it
 does not know whether a bookmaker priced the match. The score corrections were fitted on 2025, the same for every list compared here.
@@ -46,13 +46,14 @@ def study(root, add, first="2025-01-01", end="2027-01-02"):
     rows = D.history(root, datetime.now(timezone.utc))
     x, frozen = N.walk(rows), N.settings()
     mine = {v["id"] for v in json.loads((Path(root)/"v69/settings.json").read_text(encoding="utf-8"))["leagues"]}
+    mine -= add
     now = cards(rows, x, frozen, mine, first, end)
-    out = {"replay": True, "days": [first, end], "list_today": {"leagues": len(mine), **say(now)}}
+    out = {"replay": True, "days": [first, end], "list_without_them" if add else "list_today": {"leagues": len(mine), **say(now)}}
     if add:
         new = cards(rows, x, frozen, mine | add, first, end)
         both = [d for d in now if d in new]
         gained, lost = sum(new[d][0] and not now[d][0] for d in both), sum(now[d][0] and not new[d][0] for d in both)
-        out["with_added"] = {"added": sorted(add - mine), **say(new)}
+        out["with_them"] = {"leagues": sorted(add), **say(new)}
         out["same_days"] = {"days": len(both), "gained": gained, "lost": lost, "p": R.exact_test(gained, lost), "gain_95_per_100": [round(100*v, 1) for v in R.gain_interval(gained, lost, len(both)) or ()]}
     return out
 

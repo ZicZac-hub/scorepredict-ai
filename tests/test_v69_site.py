@@ -36,7 +36,7 @@ def text(at):
 
 
 def always(words):
-    for x in (P.TOP, P.NOTE, "1,334 of 8,469", "(15.8%)", "53 of 320", "(16.6%)", "43 of 297", "(14.5%)", "Card on 41 of 43 days, 7 won, stated 11.4%, needed 13.4% to break even", "expect about 7 winning cards in 100", "41 of 579 won in 2025 and 2026 (7.1%)", "$72 to $88", "about 1,000 days", "3 of 39 cards won (7.7%)"):
+    for x in (P.TOP, P.NOTE, "1,334 of 8,469", "(15.8%)", "53 of 320", "(16.6%)", "43 of 297", "(14.5%)", "Card on 41 of 43 days, 7 won, stated 11.4%, needed 13.4% to break even", "Expect about 10 to 12 winning cards in 100", "76 of 613 won (12.4%)", "41 of 579 won in 2025 and 2026 (7.1%)", "$72 to $88", "about 1,000 days", "3 of 39 cards won (7.7%)"):
         assert x in words, x
     assert not re.search(r"undefined|\bnan\b|\bNone\b|guarantee|sure win", words)
 
