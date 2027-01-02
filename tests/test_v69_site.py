@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 import v69_config as C
 import v69_site as P
 import v69_worker as W
-from v69_world import DAY, finish, go, locked, scores_of, world
+from v69_world import DAY, finish, go, locked, low_limit, scores_of, world  # noqa: F401  low_limit works by being here
 
 NIGHT = C.midnight(DAY)
 HOUR, S20 = timedelta(hours=1), timedelta(seconds=20)
@@ -36,7 +36,7 @@ def text(at):
 
 
 def always(words):
-    for x in (P.TOP, P.NOTE, "1,334 of 8,469", "(15.8%)", "53 of 320", "(16.6%)", "43 of 297", "(14.5%)", "Card on 41 of 43 days, 7 won, stated 11.4%, needed 13.4% to break even", "Expect about 10 to 12 winning cards in 100", "76 of 613 won (12.4%)", "41 of 579 won in 2025 and 2026 (7.1%)", "$72 to $88", "about 1,000 days", "3 of 39 cards won (7.7%)"):
+    for x in (P.TOP, P.NOTE, "1,334 of 8,469", "(15.8%)", "53 of 320", "(16.6%)", "43 of 297", "(14.5%)", "Card on 41 of 43 days, 7 won, stated 11.4%, needed 13.4% to break even", "Expect about 12 to 14 winning cards in 100", "69 of them won (14.0%)", "76 of 613 won (12.4%)", "41 of 579 won in 2025 and 2026 (7.1%)", "$72 to $88", "about 1,000 days", "3 of 39 cards won (7.7%)"):
         assert x in words, x
     assert not re.search(r"undefined|\bnan\b|\bNone\b|guarantee|sure win", words)
 
@@ -87,6 +87,15 @@ def test_a_day_without_a_card_says_why(tmp_path):
     words = text(page(tmp_path, C.ends(DAY) + HOUR))
     always(words)
     assert words.count("No pair of two matches") == 1 and "no pair of two matches" in words and ">No card</span>" in words
+
+
+def test_a_day_below_the_limit_says_so(tmp_path, monkeypatch):
+    world(tmp_path)
+    monkeypatch.setattr(C, "LEAST_CHANCE", .10)
+    go(tmp_path, C.opens(DAY) + S20)
+    words = text(page(tmp_path, C.opens(DAY) + HOUR))
+    always(words)
+    assert "has a stated chance of 8." in words and "At least 10% is needed" in words and "When the five lines have less than 10% together, there is no card that day" in words
 
 
 @pytest.mark.parametrize("line, word", [(1, "won"), (None, "lost")])

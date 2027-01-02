@@ -159,7 +159,7 @@ def comparison(st, board):
         if x["days"]:
             says.append("V69 against {}: between {:+.0f} and {:+.0f} wins in 100 days (95% interval), exact paired test {}.".format(name, *(100*v for v in x["gain_95"]), "–" if x["p"] is None else f"{x['p']:.2f}"))
     html(st, table(("Engine", "Same days", "V69 won", "It won", "Only V69", "Only it"), rows, range(1, 6)) + "".join(f"<p>{escape(x)}</p>" for x in says)
-         + f"<p><small>Only days on which both cards are settled. First review after {C.FIRST_REVIEW} settled V69 cards. V65 may be replaced only if the whole 95% interval of V69's gain lies above zero and the owner approves it. If V65 wins 10% and V69 wins 14%, it takes about 1,000 days to show that.</small></p>")
+         + f"<p><small>Only days on which both cards are settled. First review after {C.FIRST_REVIEW} settled V69 cards. V65 may be replaced only if the whole 95% interval of V69's gain lies above zero and the owner approves it. If V65 wins 10% and V69 wins 14%, it takes about 1,000 days with both cards to show that. V69 has no card on many days, so in practice it takes longer.</small></p>")
 
 
 def empty_days(st, board):
@@ -175,7 +175,8 @@ def replays(st):
          "<p>All of these tests used every league. Cards from the chosen leagues win less often and pay more when they win. In a replay of them with real Bet365 odds, 19 November to 31 December 2026, 3 of 39 cards won (7.7%), stated 8.1%, needed 9.4% to break even. "
          "Without looking at odds, 41 of 579 won in 2025 and 2026 (7.1%), stated 10.2%. That was with the first 40 leagues. "
          "On 2 January 2027, before the second card, the owner added Algeria, Egypt, Morocco, South Africa and Tunisia. With them 76 of 613 won (12.4%), stated 12.4%, and with real Bet365 odds 5 of 41, stated 10.1%. "
-         "<b>Expect about 10 to 12 winning cards in 100. The cards are still expected to lose money: about $89 back per $100.</b></p>")
+         "The same day he set the 10% limit. Of those 613 cards, 494 had 10% or more and 69 of them won (14.0%). Of the 119 below it 7 won (5.9%). With real Bet365 odds the limit left 17 cards on 44 days, 2 won, stated 12.2%, needed 14.6%. "
+         "<b>Expect about 12 to 14 winning cards in 100, and many days without a card. The cards are still expected to lose money: about $87 back per $100.</b></p>")
 
 
 def render(st, root):
@@ -209,7 +210,7 @@ def render(st, root):
     books = " or ".join(settings["bookmakers"]) if settings else "the owner's bookmaker"
     leagues = f", in {len(settings['leagues'])} well-known leagues of " + ", ".join(sorted({x["country"] if x["country"] != "World" else "the big continental cups" for x in settings["leagues"]}, key=lambda c: (c[0].islower(), c))) if settings else ""
     html(st, "<b>How it works</b><p>V69 is the equal average of four football forecasts. Only results of finished matches count. Prices, injuries, line-ups and AI opinions have no weight. "
-         f"The card is the likeliest pair of two matches for which {escape(books)} prices all five lines{escape(leagues)}. It locks at midnight Sydney, or at 11 pm when one of its matches starts before 1 am. A locked card never changes. A win needs both exact 90-minute scores on the same line.</p>")
+         f"The card is the likeliest pair of two matches for which {escape(books)} prices all five lines{escape(leagues)}. When the five lines have less than {100*C.LEAST_CHANCE:g}% together, there is no card that day. It locks at midnight Sydney, or at 11 pm when one of its matches starts before 1 am. A locked card never changes. A win needs both exact 90-minute scores on the same line.</p>")
     st.caption(f"{C.VERSION} · mode {C.mode(root)}")
 
 

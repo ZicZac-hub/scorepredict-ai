@@ -16,7 +16,8 @@ from pathlib import Path
 import tempfile
 from zoneinfo import ZoneInfo
 
-VERSION = "v69-testing-2"                    # 2: only leagues of the owner's list can be on a card (owner, 1 January 2027, before the first card)
+VERSION = "v69-testing-3"                    # 2: only leagues of the owner's list can be on a card (owner, 1 January 2027, before the first card)
+                                             # 3: and only a card with a stated chance of 10% or more (owner, 2 January 2027, before the second card)
 DIR = "v69"
 MODES = ("off", "shadow")
 UTC, SYDNEY = timezone.utc, ZoneInfo("Australia/Sydney")
@@ -31,6 +32,7 @@ LIST_AGE = timedelta(hours=16)               # the day's fixture lists
 RESULT_AGE = timedelta(hours=24)             # the newest stored result
 ODDS_AGE = timedelta(hours=12)               # the same limit as ``v69_data.ODDS_AGE``
 LEAST_MATCHES, LINES, NEXT_PAIRS = 4, 5, 5
+LEAST_CHANCE = .10                           # the five lines together. Below it there is no card that day
 RECHECK = timedelta(days=10)                 # how long a finished card is looked at again for a corrected score
 FIRST_REVIEW = 100                           # settled V69 cards
 
@@ -54,7 +56,7 @@ RULES = {"model": "the equal average of four football forecasts. Results only: p
          "card": "at most one a Sydney day: two matches, four different teams, the five likeliest lines",
          "priced": "the likeliest pair for which one bookmaker of the list prices all five lines",
          "leagues": "only matches of the leagues in the owner's list can be on the card. The best pair of every league is still saved for research",
-         "least_usable_matches": LEAST_MATCHES, "lines": LINES, "preview_from": "18:00", "lock": "midnight Sydney", "early_lock": "23:00 when the chosen card has a match before 01:00",
+         "least_chance": LEAST_CHANCE, "least_usable_matches": LEAST_MATCHES, "lines": LINES, "preview_from": "18:00", "lock": "midnight Sydney", "early_lock": "23:00 when the chosen card has a match before 01:00",
          "retry_minutes": 10, "retry_until": "04:00", "least_minutes_to_kickoff": 60, "fixture_list_hours": 16, "newest_result_hours": 24, "odds_hours": 12,
          "no_forced_pick": "a day without a valid card says no card and why. It is never filled in later"}
 

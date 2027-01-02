@@ -2,6 +2,7 @@
 
     python research/v69/leagues.py                              the owner's list today
     python research/v69/leagues.py --add 186,233,288            the list without these leagues and with them, day by day
+    python research/v69/leagues.py --least 10                   the same cards at or above this stated chance, and those below it
 
 It changes no setting. The leagues themselves are changed with ``python v69_worker.py --leagues``. A replay is never a live result, and it
 does not know whether a bookmaker priced the match. The score corrections were fitted on 2025, the same for every list compared here.
@@ -42,13 +43,24 @@ def say(c):
             "range_per_100": [round(100*v, 1) for v in R.wilson(won, len(c)) or ()], "longest_losing_run": R.longest_loss([w for w, _ in c.values()])}
 
 
-def study(root, add, first="2025-01-01", end="2027-01-02"):
+def split(c, least):
+    """The cards at or above a stated chance in percent, and those below it, of each year."""
+    out = {}
+    for year in ("", *sorted({d[:4] for d in c})):
+        for name, high in ((f"{least:g}% or more", True), (f"below {least:g}%", False)):
+            out[f"{year or 'all'}, {name}"] = say({d: v for d, v in c.items() if d.startswith(year) and (v[1] >= least/100) == high})
+    return out
+
+
+def study(root, add, first="2025-01-01", end="2027-01-02", least=None):
     rows = D.history(root, datetime.now(timezone.utc))
     x, frozen = N.walk(rows), N.settings()
     mine = {v["id"] for v in json.loads((Path(root)/"v69/settings.json").read_text(encoding="utf-8"))["leagues"]}
     mine -= add
     now = cards(rows, x, frozen, mine, first, end)
     out = {"replay": True, "days": [first, end], "list_without_them" if add else "list_today": {"leagues": len(mine), **say(now)}}
+    if least is not None:
+        out["split"] = split(now, least)
     if add:
         new = cards(rows, x, frozen, mine | add, first, end)
         both = [d for d in now if d in new]
@@ -64,5 +76,6 @@ if __name__ == "__main__":
     p.add_argument("--add", default="", help="the provider's league numbers, separated by commas")
     p.add_argument("--first", default="2025-01-01")
     p.add_argument("--end", default="2027-01-02", help="the first day that is not counted")
+    p.add_argument("--least", type=float, help="a stated chance in percent: show the cards at or above it apart from those below it")
     a = p.parse_args()
-    print(json.dumps(study(a.root, {int(v) for v in a.add.split(",") if v.strip()}, a.first, a.end), indent=1))
+    print(json.dumps(study(a.root, {int(v) for v in a.add.split(",") if v.strip()}, a.first, a.end, a.least), indent=1))
